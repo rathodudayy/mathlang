@@ -1,0 +1,283 @@
+import "examples/zf_157_core.mspec";
+
+// Part A: Doubled Cantor pairing identities and evenness witnesses.
+proof examples.zf_157_core.cantor_base_zero |- cantor_d(0, 0) = 0 := by {
+    unfold cantor_d;
+    nat_ring;
+};
+
+proof examples.zf_157_core.cantor_diag_step (x: Nat) (y: Nat)
+    |- cantor_d(x, y + 1) = cantor_d(x + 1, y) + 2 := by {
+    unfold cantor_d;
+    nat_ring;
+};
+
+proof examples.zf_157_core.cantor_diag_wrap (y: Nat)
+    |- cantor_d(y + 1, 0) = cantor_d(0, y) + 2 := by {
+    unfold cantor_d;
+    nat_ring;
+};
+
+proof examples.zf_157_core.cantor_swap_diff (x: Nat) (y: Nat)
+    |- cantor_d(x, y) + 2 * x = cantor_d(y, x) + 2 * y := by {
+    unfold cantor_d;
+    nat_ring;
+};
+
+proof examples.zf_157_core.cantor_even_even_sum (q: Nat) (y: Nat)
+    |- (2 * q) * (2 * q + 1) + 2 * y = 2 * (q * (2 * q + 1) + y) := by {
+    nat_ring;
+};
+
+proof examples.zf_157_core.cantor_even_odd_sum (q: Nat) (y: Nat)
+    |- (2 * q + 1) * (2 * q + 2) + 2 * y = 2 * ((2 * q + 1) * (q + 1) + y) := by {
+    nat_ring;
+};
+
+proof examples.zf_157_core.cantor_even_ex_even (q: Nat) (y: Nat)
+    |- is_even((2 * q) * (2 * q + 1) + 2 * y) := by {
+    unfold is_even with k;
+    have h1: sb_nat(k, q * (2 * q + 1) + y, (2 * q) * (2 * q + 1) + 2 * y) = (2 * q) * (2 * q + 1) + 2 * y := by {
+        apply sb_const(k, q * (2 * q + 1) + y, (2 * q) * (2 * q + 1) + 2 * y);
+    };
+    have h2: sb_nat(k, q * (2 * q + 1) + y, 2 * k) = 2 * (q * (2 * q + 1) + y) := by {
+        calc {
+            sb_nat(k, q * (2 * q + 1) + y, 2 * k)
+                = sb_nat(k, q * (2 * q + 1) + y, 2) * sb_nat(k, q * (2 * q + 1) + y, k) by { rw sb_mul; };
+                = 2 * sb_nat(k, q * (2 * q + 1) + y, k) by { rw sb_const; };
+                = 2 * (q * (2 * q + 1) + y) by { rw sb_var; };
+        };
+    };
+    have h3: (2 * q) * (2 * q + 1) + 2 * y = 2 * (q * (2 * q + 1) + y) := by {
+        apply cantor_even_even_sum(q, y);
+    };
+    have h4: sb_nat(k, q * (2 * q + 1) + y, (2 * q) * (2 * q + 1) + 2 * y) = sb_nat(k, q * (2 * q + 1) + y, 2 * k) := by {
+        trans (2 * q) * (2 * q + 1) + 2 * y;
+        exact h1;
+        trans 2 * (q * (2 * q + 1) + y);
+        exact h3;
+        symm;
+        exact h2;
+    };
+    have h5: sb_prop(q * (2 * q + 1) + y, k, (2 * q) * (2 * q + 1) + 2 * y = 2 * k) := by {
+        apply sb_eq_intro(k, q * (2 * q + 1) + y, (2 * q) * (2 * q + 1) + 2 * y, 2 * k) using h4;
+    };
+    apply ex_intro(k, (2 * q) * (2 * q + 1) + 2 * y = 2 * k, q * (2 * q + 1) + y) using h5;
+};
+
+proof examples.zf_157_core.cantor_even_ex_odd (q: Nat) (y: Nat)
+    |- is_even((2 * q + 1) * (2 * q + 2) + 2 * y) := by {
+    unfold is_even with k;
+    have h1: sb_nat(k, (2 * q + 1) * (q + 1) + y, (2 * q + 1) * (2 * q + 2) + 2 * y) = (2 * q + 1) * (2 * q + 2) + 2 * y := by {
+        apply sb_const(k, (2 * q + 1) * (q + 1) + y, (2 * q + 1) * (2 * q + 2) + 2 * y);
+    };
+    have h2: sb_nat(k, (2 * q + 1) * (q + 1) + y, 2 * k) = 2 * ((2 * q + 1) * (q + 1) + y) := by {
+        calc {
+            sb_nat(k, (2 * q + 1) * (q + 1) + y, 2 * k)
+                = sb_nat(k, (2 * q + 1) * (q + 1) + y, 2) * sb_nat(k, (2 * q + 1) * (q + 1) + y, k) by { rw sb_mul; };
+                = 2 * sb_nat(k, (2 * q + 1) * (q + 1) + y, k) by { rw sb_const; };
+                = 2 * ((2 * q + 1) * (q + 1) + y) by { rw sb_var; };
+        };
+    };
+    have h3: (2 * q + 1) * (2 * q + 2) + 2 * y = 2 * ((2 * q + 1) * (q + 1) + y) := by {
+        apply cantor_even_odd_sum(q, y);
+    };
+    have h4: sb_nat(k, (2 * q + 1) * (q + 1) + y, (2 * q + 1) * (2 * q + 2) + 2 * y) = sb_nat(k, (2 * q + 1) * (q + 1) + y, 2 * k) := by {
+        trans (2 * q + 1) * (2 * q + 2) + 2 * y;
+        exact h1;
+        trans 2 * ((2 * q + 1) * (q + 1) + y);
+        exact h3;
+        symm;
+        exact h2;
+    };
+    have h5: sb_prop((2 * q + 1) * (q + 1) + y, k, (2 * q + 1) * (2 * q + 2) + 2 * y = 2 * k) := by {
+        apply sb_eq_intro(k, (2 * q + 1) * (q + 1) + y, (2 * q + 1) * (2 * q + 2) + 2 * y, 2 * k) using h4;
+    };
+    apply ex_intro(k, (2 * q + 1) * (2 * q + 2) + 2 * y = 2 * k, (2 * q + 1) * (q + 1) + y) using h5;
+};
+
+// Part B: Mod-4 syntax tag bases, universal non-zero separation, stripping, and offsets.
+proof examples.zf_157_core.tag_eq_base |- tag_eq(0, 0) = 0 := by {
+    unfold tag_eq; unfold cantor_d; nat_ring;
+};
+proof examples.zf_157_core.tag_mem_base |- tag_mem(0, 0) = 1 := by {
+    unfold tag_mem; unfold cantor_d; nat_ring;
+};
+proof examples.zf_157_core.tag_neg_base |- tag_neg(0) = 2 := by {
+    unfold tag_neg; nat_ring;
+};
+proof examples.zf_157_core.tag_imp_base |- tag_imp(0, 0) = 3 := by {
+    unfold tag_imp; unfold cantor_d; nat_ring;
+};
+
+proof examples.zf_157_core.tag_mem_eq_add (a: Nat) (b: Nat) |- tag_mem(a, b) = 4 * cantor_d(a, b) + 1 := by {
+    unfold tag_mem; rw <- add_one_eq_succ;
+};
+proof examples.zf_157_core.tag_neg_eq_add (a: Nat) |- tag_neg(a) = 4 * a + 2 := by {
+    unfold tag_neg; nat_ring;
+};
+proof examples.zf_157_core.tag_imp_eq_add (a: Nat) (b: Nat) |- tag_imp(a, b) = 4 * cantor_d(a, b) + 3 := by {
+    unfold tag_imp; nat_ring;
+};
+
+proof examples.zf_157_core.tag_mem_ne_zero (a: Nat) (b: Nat) |- neg(tag_mem(a, b) = 0) := by {
+    unfold tag_mem;
+    apply succ_ne_zero(4 * cantor_d(a, b));
+};
+
+proof examples.zf_157_core.tag_neg_ne_zero (a: Nat) |- neg(tag_neg(a) = 0) := by {
+    unfold tag_neg;
+    apply succ_ne_zero(succ(4 * a));
+};
+
+proof examples.zf_157_core.tag_imp_ne_zero (a: Nat) (b: Nat) |- neg(tag_imp(a, b) = 0) := by {
+    unfold tag_imp;
+    apply succ_ne_zero(succ(succ(4 * cantor_d(a, b))));
+};
+
+proof examples.zf_157_core.imp_base_zero |- (tag_imp(0, 0) = 3) /\ neg(tag_imp(0, 0) = 0) := by {
+    have h1: tag_imp(0, 0) = 3 := by { apply tag_imp_base; };
+    have h2: neg(tag_imp(0, 0) = 0) := by { apply tag_imp_ne_zero(0, 0); };
+    apply and_intro(tag_imp(0, 0) = 3, neg(tag_imp(0, 0) = 0)) using h1, h2;
+};
+
+proof examples.zf_157_core.tag_step_eq_mem (a: Nat) (b: Nat) |- tag_mem(a, b) = tag_eq(a, b) + 1 := by {
+    unfold tag_mem; unfold tag_eq; rw <- add_one_eq_succ;
+};
+proof examples.zf_157_core.tag_step_mem_neg (a: Nat) (b: Nat) |- tag_neg(cantor_d(a, b)) = tag_mem(a, b) + 1 := by {
+    unfold tag_neg; unfold tag_mem; rw <- add_one_eq_succ;
+};
+proof examples.zf_157_core.tag_step_neg_imp (a: Nat) (b: Nat) |- tag_imp(a, b) = tag_neg(cantor_d(a, b)) + 1 := by {
+    unfold tag_imp; unfold tag_neg; rw <- add_one_eq_succ;
+};
+proof examples.zf_157_core.tag_step_wrap (a: Nat) (b: Nat) |- tag_eq(a, b) + 4 = 4 * (cantor_d(a, b) + 1) := by {
+    unfold tag_eq; nat_ring;
+};
+
+proof examples.zf_157_core.tag_mem_strip (a: Nat) (b: Nat) (c: Nat) (d: Nat)
+    [h: tag_mem(a, b) = tag_mem(c, d)]
+    |- 4 * cantor_d(a, b) = 4 * cantor_d(c, d) := by {
+    have hs: succ(4 * cantor_d(a, b)) = succ(4 * cantor_d(c, d)) := by {
+        calc {
+            succ(4 * cantor_d(a, b)) = tag_mem(a, b) by { unfold tag_mem; refl; };
+                                     = tag_mem(c, d) by { rw h; };
+                                     = succ(4 * cantor_d(c, d)) by { unfold tag_mem; refl; };
+        };
+    };
+    apply succ_inj(4 * cantor_d(a, b), 4 * cantor_d(c, d)) using hs;
+};
+
+proof examples.zf_157_core.tag_neg_strip (a: Nat) (b: Nat)
+    [h: tag_neg(a) = tag_neg(b)]
+    |- 4 * a = 4 * b := by {
+    have hs2: succ(succ(4 * a)) = succ(succ(4 * b)) := by {
+        calc {
+            succ(succ(4 * a)) = tag_neg(a) by { unfold tag_neg; refl; };
+                              = tag_neg(b) by { rw h; };
+                              = succ(succ(4 * b)) by { unfold tag_neg; refl; };
+        };
+    };
+    have hs1: succ(4 * a) = succ(4 * b) := by { apply succ_inj(succ(4 * a), succ(4 * b)) using hs2; };
+    apply succ_inj(4 * a, 4 * b) using hs1;
+};
+
+proof examples.zf_157_core.tag_imp_strip (a: Nat) (b: Nat) (c: Nat) (d: Nat)
+    [h: tag_imp(a, b) = tag_imp(c, d)]
+    |- 4 * cantor_d(a, b) = 4 * cantor_d(c, d) := by {
+    have hs3: succ(succ(succ(4 * cantor_d(a, b)))) = succ(succ(succ(4 * cantor_d(c, d)))) := by {
+        calc {
+            succ(succ(succ(4 * cantor_d(a, b)))) = tag_imp(a, b) by { unfold tag_imp; refl; };
+                                                 = tag_imp(c, d) by { rw h; };
+                                                 = succ(succ(succ(4 * cantor_d(c, d)))) by { unfold tag_imp; refl; };
+        };
+    };
+    have hs2: succ(succ(4 * cantor_d(a, b))) = succ(succ(4 * cantor_d(c, d))) := by {
+        apply succ_inj(succ(succ(4 * cantor_d(a, b))), succ(succ(4 * cantor_d(c, d)))) using hs3;
+    };
+    have hs1: succ(4 * cantor_d(a, b)) = succ(4 * cantor_d(c, d)) := by {
+        apply succ_inj(succ(4 * cantor_d(a, b)), succ(4 * cantor_d(c, d))) using hs2;
+    };
+    apply succ_inj(4 * cantor_d(a, b), 4 * cantor_d(c, d)) using hs1;
+};
+
+proof examples.zf_157_core.z4_offset_12_reduce (m: Nat) (n: Nat)
+    [h: 4 * m + 1 = 4 * n + 2] |- 4 * m = 4 * n + 1 := by {
+    have hs: succ(4 * m) = succ(4 * n + 1) := by {
+        calc {
+            succ(4 * m) = 4 * m + 1 by { rw <- add_one_eq_succ; };
+                        = 4 * n + 2 by { rw h; };
+                        = succ(4 * n + 1) by { rw add_succ; };
+        };
+    };
+    apply succ_inj(4 * m, 4 * n + 1) using hs;
+};
+
+proof examples.zf_157_core.z4_offset_13_reduce (m: Nat) (n: Nat)
+    [h: 4 * m + 1 = 4 * n + 3] |- 4 * m = 4 * n + 2 := by {
+    have hs: succ(4 * m) = succ(4 * n + 2) := by {
+        calc {
+            succ(4 * m) = 4 * m + 1 by { rw <- add_one_eq_succ; };
+                        = 4 * n + 3 by { rw h; };
+                        = succ(4 * n + 2) by { rw add_succ; };
+        };
+    };
+    apply succ_inj(4 * m, 4 * n + 2) using hs;
+};
+
+proof examples.zf_157_core.z4_offset_23_reduce (m: Nat) (n: Nat)
+    [h: 4 * m + 2 = 4 * n + 3] |- 4 * m = 4 * n + 1 := by {
+    have hs2: succ(4 * m + 1) = succ(4 * n + 2) := by {
+        calc {
+            succ(4 * m + 1) = 4 * m + 2 by { rw <- add_succ; };
+                            = 4 * n + 3 by { rw h; };
+                            = succ(4 * n + 2) by { rw add_succ; };
+        };
+    };
+    have h1: 4 * m + 1 = 4 * n + 2 := by { apply succ_inj(4 * m + 1, 4 * n + 2) using hs2; };
+    apply z4_offset_12_reduce(m, n) using h1;
+};
+
+// Part C: Minimal propositional / Hilbert logic tautologies (zero new axioms).
+proof examples.zf_157_core.zf_imp_self (p: Prop) |- p ==> p := by {
+    have h1: p ==> ((p ==> p) ==> p) := by { apply ax_k(p, p ==> p); };
+    have h2: (p ==> ((p ==> p) ==> p)) ==> ((p ==> (p ==> p)) ==> (p ==> p)) := by { apply ax_s(p, p ==> p, p); };
+    have h3: (p ==> (p ==> p)) ==> (p ==> p) := by { apply ax_mp(p ==> ((p ==> p) ==> p), (p ==> (p ==> p)) ==> (p ==> p)) using h1, h2; };
+    have h4: p ==> (p ==> p) := by { apply ax_k(p, p); };
+    apply ax_mp(p ==> (p ==> p), p ==> p) using h4, h3;
+};
+
+proof examples.zf_157_core.zf_imp_trans (p: Prop) (q: Prop) (r: Prop)
+    [h1: p ==> q] [h2: q ==> r] |- p ==> r := by {
+    have hk: (q ==> r) ==> (p ==> (q ==> r)) := by { apply ax_k(q ==> r, p); };
+    have hpqr: p ==> (q ==> r) := by { apply ax_mp(q ==> r, p ==> (q ==> r)) using h2, hk; };
+    have hs: (p ==> (q ==> r)) ==> ((p ==> q) ==> (p ==> r)) := by { apply ax_s(p, q, r); };
+    have hpqpr: (p ==> q) ==> (p ==> r) := by { apply ax_mp(p ==> (q ==> r), (p ==> q) ==> (p ==> r)) using hpqr, hs; };
+    apply ax_mp(p ==> q, p ==> r) using h1, hpqpr;
+};
+
+proof examples.zf_157_core.zf_and_comm_rule (p: Prop) (q: Prop) [h: p /\ q] |- q /\ p := by {
+    have hp: p := by { apply and_left(p, q) using h; };
+    have hq: q := by { apply and_right(p, q) using h; };
+    apply and_intro(q, p) using hq, hp;
+};
+
+proof examples.zf_157_core.zf_and_assoc_l (p: Prop) (q: Prop) (r: Prop)
+    [h: (p /\ q) /\ r] |- p /\ (q /\ r) := by {
+    have hpq: p /\ q := by { apply and_left(p /\ q, r) using h; };
+    have hr: r := by { apply and_right(p /\ q, r) using h; };
+    have hp: p := by { apply and_left(p, q) using hpq; };
+    have hq: q := by { apply and_right(p, q) using hpq; };
+    have hqr: q /\ r := by { apply and_intro(q, r) using hq, hr; };
+    apply and_intro(p, q /\ r) using hp, hqr;
+};
+
+proof examples.zf_157_core.zf_iff_refl (p: Prop) |- p <=> p := by {
+    have hid: p ==> p := by { apply imp_self(p); };
+    apply iff_intro(p, p) using hid, hid;
+};
+
+proof examples.zf_157_core.zf_mp_chain (p: Prop) (q: Prop) (r: Prop)
+    [hp: p] [h1: p ==> q] [h2: q ==> r] |- r := by {
+    have hq: q := by { apply ax_mp(p, q) using hp, h1; };
+    apply ax_mp(q, r) using hq, h2;
+};

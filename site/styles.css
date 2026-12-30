@@ -511,6 +511,16 @@ h3 { margin: 0 0 0.4rem; font-size: 0.96rem; }
   gap: 0.42rem;
 }
 .card-title { font-weight: 700; word-break: break-word; }
+.card-stmt {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.79rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.3rem 0.45rem;
+  word-break: break-word;
+}
 .card-meta { font-size: 0.81rem; color: var(--muted); }
 .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-block-start: auto; padding-block-start: 0.3rem; }
 
@@ -520,10 +530,109 @@ h3 { margin: 0 0 0.4rem; font-size: 0.96rem; }
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--bg);
+}
+.receipt-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin-block-end: 0.55rem; }
+.receipt-mono {
+  margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.82rem;
   white-space: pre-wrap;
   word-break: break-word;
+}
+.readable-details {
+  margin-block-start: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.readable-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5ch;
+  padding: 0.55rem 0.8rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.readable-summary::-webkit-details-marker { display: none; }
+.readable-summary::before {
+  content: "";
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  flex-shrink: 0;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  rotate: -45deg;
+  margin-inline-end: 0.2rem;
+}
+.readable-details[open] > .readable-summary::before { rotate: 45deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .readable-summary::before { transition: rotate 0.18s ease; }
+  .readable-details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+    transition: block-size 0.24s ease, content-visibility 0.24s ease allow-discrete, display 0.24s ease allow-discrete;
+  }
+}
+.readable-details:not([open])::details-content { block-size: 0; }
+.readable-body {
+  padding: 0 0.85rem 0.85rem;
+  border-block-start: 1px solid var(--border);
+}
+.readable-stmt {
+  margin-block-start: 0.7rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 7px;
+  background: var(--surface-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  word-break: break-word;
+}
+.readable-desc { margin: 0.55rem 0; font-size: 0.89rem; color: var(--muted); }
+.readable-steps {
+  list-style: none;
+  margin: 0.55rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.readable-step {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  padding: 0.32rem 0.55rem;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.readable-idx {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.readable-expr {
+  flex: 1 1 240px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  word-break: break-word;
+}
+.readable-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.projection-note {
+  margin: 0.65rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 /* ==================== LEADERBOARD TABLE ==================== */

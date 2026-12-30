@@ -9,6 +9,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
+const { READABLE_PROOFS } = require('./readable_proofs');
 
 const ROOT = path.resolve(__dirname, '..');
 const MATH = path.join(ROOT, 'compiler', 'build', process.platform === 'win32' ? 'math.exe' : 'math');
@@ -92,6 +93,52 @@ function main() {
           'collision_p3_f1', 'collision_p3_f2', 'collision_p3_f3',
         ],
       },
+      {
+        math: 'examples/brocard_ramanujan_2026.math',
+        spec: 'examples/brocard_ramanujan_2026.mspec',
+        domain: 'Brocard-Ramanujan 2026',
+        descriptions: {
+          brocard_sol_4: 'Brocard-Ramanujan (arXiv:2612.26449): solution n=4 (4! + 1 = 5^2). Note: n >= 10^6 bound lives in Lean 4',
+          brocard_sol_5: 'Brocard-Ramanujan (arXiv:2612.26449): solution n=5 (5! + 1 = 11^2)',
+          fact_7_eq: 'Brocard-Ramanujan DAG step: 7! = 10*(10*50 + 4) (1.66 MB raw -> 33.8 KB)',
+          ten_50_plus_4: 'Brocard-Ramanujan DAG step: 10*50 + 4 = 10*(7*7) + (7*1 + 1*7)',
+          ten_7_plus_1: 'Brocard-Ramanujan DAG step: 10*7 + 1 = 71',
+          brocard_sol_7: 'Brocard-Ramanujan (arXiv:2612.26449): solution n=7 (7! + 1 = 71^2, finite range only)',
+          brocard_excl_6_mod7: 'Brocard-Ramanujan exclusion n=6: 6! + 1 = 7 * 103 (0 mod 7)',
+          brocard_mod_n2_p7: 'Brocard-Ramanujan mod witness n=2: 2! + 1 + 2^2 = 7 * 1 (p=7 == 3 mod 4)',
+          brocard_mod_n8_p11: 'Brocard-Ramanujan stepwise mod witness n=8: f8 + 1 + 4^2 = 11 * 3667 (via mf_p11_k8, mc_n8_p11, mod_close)',
+          brocard_mod_n9_p11: 'Brocard-Ramanujan stepwise mod witness n=9: f9 + 1 + 3^2 = 11 * 32990 (via mf_p11_k9, mc_n9_p11, mod_close)',
+          brocard_mod_n10_p19: 'Brocard-Ramanujan stepwise mod witness n=10: f10 + 1 + 3^2 = 19 * 190990 (via mf_p19_k10, mc_n10_p19, mod_close)',
+          brocard_mod_n15_p43: 'Brocard-Ramanujan stepwise mod witness n=15: f15 + 1 + 1^2 = 43 * 30411031814 (via mf_p43_k15, mc_n15_p43, mod_close)',
+          z4_sq_rem_3: 'Representative residue class (full mod-4 cover in examples/brocard_ramanujan_2026.math): (4k+3)^2 = 4*(...) + 1 (zero new axioms)',
+          z7_neg1_nsq_3: 'Representative residue class (full mod-7 cover in examples/brocard_ramanujan_2026.math): (7k+3)^2 + 1 = 7*(...) + 3 (zero new axioms)',
+          z11_neg1_nsq_4: 'Representative residue class (full mod-11 cover in examples/brocard_ramanujan_2026.math): (11k+4)^2 + 1 = 11*(...) + 6 (zero new axioms)',
+          z19_neg1_nsq_3: 'Representative residue class (full mod-19 cover in examples/brocard_ramanujan_2026.math): (19k+3)^2 + 1 = 19*(...) + 10 (zero new axioms)',
+        },
+        pick: [
+          'brocard_sol_4', 'brocard_sol_5', 'fact_7_eq', 'ten_50_plus_4', 'ten_7_plus_1', 'brocard_sol_7',
+          'brocard_excl_6_mod7', 'brocard_mod_n2_p7', 'brocard_mod_n8_p11', 'brocard_mod_n9_p11',
+          'brocard_mod_n10_p19', 'brocard_mod_n15_p43',
+          'z4_sq_rem_3', 'z7_neg1_nsq_3', 'z11_neg1_nsq_4', 'z19_neg1_nsq_3',
+        ],
+      },
+      {
+        math: 'examples/zf_157_core.math',
+        spec: 'examples/zf_157_core.mspec',
+        domain: 'zf_157 Core',
+        descriptions: {
+          cantor_base_zero: 'zf_157 core (google-deepmind/cryptids): D(0,0) = 0. Note: full 157-state TM & BB(157) live in Lean 4',
+          cantor_even_ex_even: 'zf_157 core: existential evenness witness on even-sum diagonals via ex_intro (zero new axioms)',
+          cantor_diag_wrap: 'zf_157 core: diagonal wrap D(y+1, 0) = D(0, y) + 2',
+          tag_mem_ne_zero: 'zf_157 core: universal separation tag_mem(a, b) != 0 via Peano succ_ne_zero',
+          imp_base_zero: 'zf_157 core: implication tag base equals 3 and is non-zero',
+          zf_imp_self: 'zf_157 core: Hilbert p -> p (converges to exact std.core.logic.imp_self hash f8f31b4ca74a)',
+        },
+        pick: [
+          'cantor_base_zero', 'cantor_even_ex_even', 'cantor_diag_wrap',
+          'tag_mem_ne_zero', 'imp_base_zero', 'zf_imp_self',
+        ],
+      },
     ];
 
     for (const mod of stdMods) {
@@ -121,6 +168,7 @@ function main() {
           id,
           name: nm,
           ...(mod.descriptions && mod.descriptions[nm] ? { description: mod.descriptions[nm] } : {}),
+          ...(READABLE_PROOFS[nm] ? { readable: READABLE_PROOFS[nm] } : {}),
           module: mod.spec,
           domain: mod.domain,
           kind: 'formal',

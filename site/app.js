@@ -174,10 +174,10 @@
     return btoa(s);
   }
 
-  function showReceipt(container, title, r) {
+  function showReceipt(container, title, r, entry) {
     container.hidden = false;
     container.textContent = '';
-    const hdr = mk('div', '', '');
+    const hdr = mk('div', 'receipt-head', '');
     const badge = mk('span', 'badge ' + (r.verdict === 'ACCEPT' ? 'badge-accept' : 'badge-reject'),
       r.verdict === 'ACCEPT' ? 'WASM VERIFIED: ACCEPT' : 'WASM REJECT: ' + r.error_name);
     hdr.appendChild(badge);
@@ -191,7 +191,34 @@
       'direct_axioms: ' + r.axiom_hashes.length + ' | direct_deps: ' + r.dependency_hashes.length,
       'step_gas_used: ' + r.step_gas_used.toLocaleString() + ' | byte_size: ' + r.byte_size.toLocaleString() + ' B | elapsed: ' + r.elapsed_ms + ' ms',
     ];
-    container.appendChild(mk('div', '', '\n' + lines.join('\n')));
+    container.appendChild(mk('pre', 'receipt-mono', lines.join('\n')));
+
+    if (entry && entry.readable) {
+      const rd = entry.readable;
+      const det = document.createElement('details');
+      det.className = 'readable-details';
+      det.open = true;
+      const sum = mk('summary', 'readable-summary', 'Human-Readable Proof Walkthrough');
+      det.appendChild(sum);
+      const body = mk('div', 'readable-body', '');
+      body.appendChild(mk('div', 'readable-stmt', rd.statement));
+      if (rd.summary) body.appendChild(mk('p', 'readable-desc', rd.summary));
+      if (Array.isArray(rd.steps) && rd.steps.length > 0) {
+        const list = mk('ol', 'readable-steps', '');
+        for (let i = 0; i < rd.steps.length; i++) {
+          const st = rd.steps[i];
+          const li = mk('li', 'readable-step', '');
+          li.appendChild(mk('span', 'readable-idx', (i + 1) + '.'));
+          li.appendChild(mk('span', 'readable-expr', st.expr));
+          if (st.note) li.appendChild(mk('span', 'readable-note', st.note));
+          list.appendChild(li);
+        }
+        body.appendChild(list);
+      }
+      body.appendChild(mk('p', 'projection-note', 'Projection note: This readable walkthrough is a presentation view alongside the binary certificate. Frozen libmathv.wasm checks only the canonical MSP1 + MPB1 bytes above.'));
+      det.appendChild(body);
+      container.appendChild(det);
+    }
   }
 
   async function verifyEntry(entry) {
@@ -223,6 +250,7 @@
     for (const e of rows) {
       const card = mk('article', 'card');
       card.appendChild(mk('div', 'card-title', e.name));
+      if (e.readable && e.readable.statement) card.appendChild(mk('div', 'card-stmt', e.readable.statement));
       if (e.description) card.appendChild(mk('div', 'card-meta', e.description));
       card.appendChild(mk('div', 'card-meta', e.domain + ' | ' + e.module));
       card.appendChild(mk('div', 'card-meta mono', e.byte_size.toLocaleString() + ' B | gas ' + e.step_gas_used.toLocaleString() + (e.compression_pct > 0 ? ' | -' + e.compression_pct + '%' : '')));
@@ -234,14 +262,14 @@
       } else {
         foot.appendChild(mk('span', 'badge badge-neutral', 'Ready'));
       }
-      const btn = mk('button', 'btn btn-sm', 'Verify WASM');
+      const btn = mk('button', 'btn btn-sm', e.readable ? 'Read & Verify' : 'Verify WASM');
       btn.type = 'button';
       btn.disabled = !window.MathLangWasm.wasmReady;
       btn.addEventListener('click', async () => {
         btn.disabled = true;
         try {
           const out = await verifyEntry(e);
-          showReceipt(activeReceipt, e.name, out.receipt);
+          showReceipt(activeReceipt, e.name, out.receipt, e);
           activeReceipt.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (err) {
           activeReceipt.hidden = false;

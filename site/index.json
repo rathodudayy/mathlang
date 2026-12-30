@@ -143,6 +143,28 @@
     {
       "id": "gps_gnomon_identity",
       "name": "gnomon_identity",
+      "readable": {
+        "statement": "∀ s ∈ ℕ: s² + gnomon(s) = (s + 1)²",
+        "summary": "Adding the L-shaped gnomon (2s + 1) advances the square chamber [s², (s+1)²] with zero custom GPS axioms.",
+        "steps": [
+          {
+            "expr": "s² + gnomon(s) = s² + (2s + 1)",
+            "note": "Unfold gnomon"
+          },
+          {
+            "expr": "= s·s + ((s + s) + 1) = (s·s + s) + (s + 1)",
+            "note": "pow_two, two_mul, add_assoc"
+          },
+          {
+            "expr": "= s(s + 1) + 1·(s + 1) = (s + 1)(s + 1)",
+            "note": "mul_add_left, mul_add_right"
+          },
+          {
+            "expr": "= (s + 1)²",
+            "note": "Fold pow_two"
+          }
+        ]
+      },
       "module": "std/gps/chamber.mspec",
       "domain": "GPS",
       "kind": "formal",
@@ -161,6 +183,20 @@
     {
       "id": "gps_pronic_chamber_split",
       "name": "pronic_chamber_split",
+      "readable": {
+        "statement": "∀ s ∈ ℕ: pronic(s) + (s + 1) = (s + 1)²",
+        "summary": "Splits the upper edge of chamber [s², (s+1)²] at the pronic midpoint s(s + 1).",
+        "steps": [
+          {
+            "expr": "pronic(s) + (s + 1) = s(s + 1) + 1·(s + 1)",
+            "note": "Unfold pronic, one_mul"
+          },
+          {
+            "expr": "= (s + 1)(s + 1) = (s + 1)²",
+            "note": "mul_add_right, pow_two"
+          }
+        ]
+      },
       "module": "std/gps/chamber.mspec",
       "domain": "GPS",
       "kind": "formal",
@@ -305,6 +341,20 @@
     {
       "id": "ring_identities_euclid_pythagorean",
       "name": "euclid_pythagorean",
+      "readable": {
+        "statement": "∀ m, n ∈ R: (m² + n²)² = (m² − n²)² + (2mn)²",
+        "summary": "Euclid parameterization of Pythagorean triples proved in any commutative ring.",
+        "steps": [
+          {
+            "expr": "(m² − n²)² + (2mn)² = (m⁴ − 2m²n² + n⁴) + 4m²n²",
+            "note": "Expand squares"
+          },
+          {
+            "expr": "= m⁴ + 2m²n² + n⁴ = (m² + n²)²",
+            "note": "Combine middle terms"
+          }
+        ]
+      },
       "module": "std/algebra/identities.mspec",
       "domain": "Ring Identities",
       "kind": "formal",
@@ -342,6 +392,20 @@
       "id": "jacobian_2026_det_row3_cofactor",
       "name": "det_row3_cofactor",
       "description": "Jacobian 2026 DAG step 1: generic row-3 cofactor expansion for any 3x3 matrix",
+      "readable": {
+        "statement": "det(A) = a31·M31 − a32·M32 + a33·M33",
+        "summary": "Generic Laplace expansion along row 3 for any 3×3 matrix over a commutative ring.",
+        "steps": [
+          {
+            "expr": "a11(a22·a33 − a23·a32) − a12(a21·a33 − a23·a31) + a13(a21·a32 − a22·a31)",
+            "note": "Row-1 expansion"
+          },
+          {
+            "expr": "= a31(a12·a23 − a13·a22) − a32(a11·a23 − a13·a21) + a33(a11·a22 − a12·a21)",
+            "note": "Regroup by ring laws (row 3)"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -361,6 +425,20 @@
       "id": "jacobian_2026_m31_ts",
       "name": "m31_ts",
       "description": "Jacobian 2026 DAG step 2: cofactor M31 factored in t = xy, u = 1+xy, s = x^2*z",
+      "readable": {
+        "statement": "M31 = u²·(3su² − 1 − t + 12t² + 9t³)",
+        "summary": "Factors the first row-3 minor in invariants t = xy, u = 1 + xy, s = x²z.",
+        "steps": [
+          {
+            "expr": "M31 = J12·J23 − J13·J22",
+            "note": "Definition of minor M31"
+          },
+          {
+            "expr": "= u²·(3su² − 1 − t + 12t² + 9t³)",
+            "note": "Substitute t = xy, u = 1 + t, s = x²z and normalize in R"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -380,6 +458,20 @@
       "id": "jacobian_2026_neg_j32_m32_ts",
       "name": "neg_j32_m32_ts",
       "description": "Jacobian 2026 DAG step 3: -J32*M32 factored in t, u, s",
+      "readable": {
+        "statement": "−J32·M32 = −9u²·(su² + t²(4 + 3t))",
+        "summary": "Multiplies minor M32 by −J32 = 3x² and factors in t, u, s.",
+        "steps": [
+          {
+            "expr": "−(−3x²)·(J11·J23 − J13·J21)",
+            "note": "Second row-3 cofactor term"
+          },
+          {
+            "expr": "= −9u²·(su² + t²(4 + 3t))",
+            "note": "Factor u² and collect in t = xy, s = x²z"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -399,6 +491,24 @@
       "id": "jacobian_2026_j33_m33_ts",
       "name": "j33_m33_ts",
       "description": "Jacobian 2026 DAG step 4: J33*M33 factored in t, u, s via entry lemmas",
+      "readable": {
+        "statement": "J33·M33 = −(3tu²s + t³(7+6t))(1+6su+24t+27t²) + (3su²+t(8+21t+12t²))(3su(1+3t)+6t²(2+3t))",
+        "summary": "Distributes x³ from J33 = −x³ across both terms of M33 using entry lemmas j11_ts..j21_ts.",
+        "steps": [
+          {
+            "expr": "(−x³)·(J11·J22 − J12·J21)",
+            "note": "Third row-3 cofactor term"
+          },
+          {
+            "expr": "= −((x³·J11)·J22) + (x·J12)·(x²·J21)",
+            "note": "j33_distrib"
+          },
+          {
+            "expr": "= −(3tu²s + t³(7+6t))(1+6su+24t+27t²) + (3su²+t(8+21t+12t²))(3su(1+3t)+6t²(2+3t))",
+            "note": "Apply j11_ts, j22_ts, j12_ts, j21_ts"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -418,6 +528,32 @@
       "id": "jacobian_2026_collapse_ts",
       "name": "collapse_ts",
       "description": "Jacobian 2026 DAG step 5: 2-variable (t, s) collapse = -2 (16.5 MB raw -> 288 KB)",
+      "readable": {
+        "statement": "J31·M31 + (−J32·M32) + J33·M33 = −2",
+        "summary": "Full 2-variable (t, s) collapse proving all coefficients of s², s¹, and tᵏ (k ≥ 1) vanish, leaving −2. Compresses 16.5 MB raw to 288 KB (−98.3%).",
+        "steps": [
+          {
+            "expr": "(2 − 6t − 3s)·u²·(3su² − 1 − t + 12t² + 9t³)",
+            "note": "Row-3 term 1 (J31·M31)"
+          },
+          {
+            "expr": "  − 9u²·(su² + t²(4 + 3t))",
+            "note": "Row-3 term 2 (−J32·M32)"
+          },
+          {
+            "expr": "  + J33·M33(t, s)",
+            "note": "Row-3 term 3"
+          },
+          {
+            "expr": "= 0·s² + 0·s + (−2)",
+            "note": "Degree-in-s normalization in commutative ring R"
+          },
+          {
+            "expr": "= −2",
+            "note": "All higher terms cancel identically"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -437,6 +573,28 @@
       "id": "jacobian_2026_jacobian_det_eq_neg2",
       "name": "jacobian_det_eq_neg2",
       "description": "2026 Jacobian Conjecture Counterexample (Alpoge-Fable, dim >= 3): det J(F) = -2",
+      "readable": {
+        "statement": "∀ x, y, z ∈ R: det J(F)(x, y, z) = −2",
+        "summary": "Top-level constant nonzero Jacobian theorem for the July 2026 Alpoge-Fable map (dim ≥ 3). Note: checking J_ij = ∂F_i/∂x_j is by inspection.",
+        "steps": [
+          {
+            "expr": "det J(x, y, z)",
+            "note": "Un-abbreviated 3×3 determinant of explicit J_ij"
+          },
+          {
+            "expr": "= J31·M31 − J32·M32 + J33·M33",
+            "note": "det_row3_cofactor"
+          },
+          {
+            "expr": "= J31·M31(t,u,s) + (−J32·M32)(t,u,s) + (J33·M33)(t,u,s)",
+            "note": "m31_ts, neg_sub_mul_l, neg_j32_m32_ts, j33_m33_ts"
+          },
+          {
+            "expr": "= −2",
+            "note": "collapse_ts (16.5 MB raw -> 288 KB DAG)"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -456,6 +614,20 @@
       "id": "jacobian_2026_eval_p1_f1",
       "name": "eval_p1_f1",
       "description": "Jacobian 2026 collision point p1 = (0, 0, -h^2): F1(p1) = -h^2",
+      "readable": {
+        "statement": "F1(0, 0, −h²) = −h²",
+        "summary": "Unconditional evaluation of F1 at collision point p1 = (0, 0, −h²).",
+        "steps": [
+          {
+            "expr": "(1 + 0·0)³·(−h²) + 0²·(1 + 0·0)·(4 + 3·0·0)",
+            "note": "Substitute x = 0, y = 0, z = −h²"
+          },
+          {
+            "expr": "= −h²",
+            "note": "ring normalization"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -475,6 +647,20 @@
       "id": "jacobian_2026_eval_p1_f2",
       "name": "eval_p1_f2",
       "description": "Jacobian 2026 collision point p1 = (0, 0, -h^2): F2(p1) = 0",
+      "readable": {
+        "statement": "F2(0, 0, −h²) = 0",
+        "summary": "Unconditional evaluation of F2 at collision point p1 = (0, 0, −h²).",
+        "steps": [
+          {
+            "expr": "0 + 3·0·(1 + 0·0)²·(−h²) + 3·0·0²·(4 + 3·0·0)",
+            "note": "Substitute x = 0, y = 0, z = −h²"
+          },
+          {
+            "expr": "= 0",
+            "note": "ring normalization"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -494,6 +680,20 @@
       "id": "jacobian_2026_eval_p1_f3",
       "name": "eval_p1_f3",
       "description": "Jacobian 2026 collision point p1 = (0, 0, -h^2): F3(p1) = 0",
+      "readable": {
+        "statement": "F3(0, 0, −h²) = 0",
+        "summary": "Unconditional evaluation of F3 at collision point p1 = (0, 0, −h²).",
+        "steps": [
+          {
+            "expr": "2·0 − 3·0²·0 − 0³·(−h²)",
+            "note": "Substitute x = 0, y = 0, z = −h²"
+          },
+          {
+            "expr": "= 0",
+            "note": "ring normalization"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -513,6 +713,24 @@
       "id": "jacobian_2026_collision_p2_f1",
       "name": "collision_p2_f1",
       "description": "2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F1(1, -3h, 13h) = -h^2",
+      "readable": {
+        "statement": "2h = 1  ⇒  F1(1, −3h, 13h) = −h²",
+        "summary": "First coordinate of the 3-to-1 collision at p2 = (1, −3h, 13h), matching F1(p1).",
+        "steps": [
+          {
+            "expr": "F1(1, −3h, 13h) + h² = h·(13 − 54h + 54h²)·(1 − 2h)",
+            "note": "rem_p2_f1 (exact factorization)"
+          },
+          {
+            "expr": "= h·(13 − 54h + 54h²)·(1 − 1) = 0",
+            "note": "Substitute hypothesis 2h = 1"
+          },
+          {
+            "expr": "F1(1, −3h, 13h) = −h²",
+            "note": "Subtract h² from both sides"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -532,6 +750,20 @@
       "id": "jacobian_2026_collision_p2_f2",
       "name": "collision_p2_f2",
       "description": "2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F2(1, -3h, 13h) = 0",
+      "readable": {
+        "statement": "2h = 1  ⇒  F2(1, −3h, 13h) = 0",
+        "summary": "Second coordinate of the 3-to-1 collision at p2 = (1, −3h, 13h), matching F2(p1).",
+        "steps": [
+          {
+            "expr": "F2(1, −3h, 13h) = 18h·(2 − 3h)·(1 − 2h)",
+            "note": "rem_p2_f2 (exact factorization)"
+          },
+          {
+            "expr": "= 18h·(2 − 3h)·(1 − 1) = 0",
+            "note": "Substitute hypothesis 2h = 1"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -551,6 +783,20 @@
       "id": "jacobian_2026_collision_p2_f3",
       "name": "collision_p2_f3",
       "description": "2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F3(1, -3h, 13h) = 0",
+      "readable": {
+        "statement": "2h = 1  ⇒  F3(1, −3h, 13h) = 0",
+        "summary": "Third coordinate of the 3-to-1 collision at p2 = (1, −3h, 13h), matching F3(p1).",
+        "steps": [
+          {
+            "expr": "F3(1, −3h, 13h) = −2·(2h − 1)",
+            "note": "rem_p2_f3 (exact factorization)"
+          },
+          {
+            "expr": "= −2·(1 − 1) = 0",
+            "note": "Substitute hypothesis 2h = 1"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -570,6 +816,20 @@
       "id": "jacobian_2026_collision_p3_f1",
       "name": "collision_p3_f1",
       "description": "2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F1(-1, 3h, 13h) = -h^2",
+      "readable": {
+        "statement": "2h = 1  ⇒  F1(−1, 3h, 13h) = −h²",
+        "summary": "First coordinate of the 3-to-1 collision at p3 = (−1, 3h, 13h), matching F1(p1).",
+        "steps": [
+          {
+            "expr": "F1(−1, 3h, 13h) + h² = h·(13 − 54h + 54h²)·(1 − 2h)",
+            "note": "rem_p3_f1 (exact factorization)"
+          },
+          {
+            "expr": "= 0  ⇒  F1(−1, 3h, 13h) = −h²",
+            "note": "Substitute hypothesis 2h = 1"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -589,6 +849,20 @@
       "id": "jacobian_2026_collision_p3_f2",
       "name": "collision_p3_f2",
       "description": "2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F2(-1, 3h, 13h) = 0",
+      "readable": {
+        "statement": "2h = 1  ⇒  F2(−1, 3h, 13h) = 0",
+        "summary": "Second coordinate of the 3-to-1 collision at p3 = (−1, 3h, 13h), matching F2(p1).",
+        "steps": [
+          {
+            "expr": "F2(−1, 3h, 13h) = −18h·(2 − 3h)·(1 − 2h)",
+            "note": "rem_p3_f2 (exact factorization)"
+          },
+          {
+            "expr": "= −18h·(2 − 3h)·(1 − 1) = 0",
+            "note": "Substitute hypothesis 2h = 1"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -608,6 +882,20 @@
       "id": "jacobian_2026_collision_p3_f3",
       "name": "collision_p3_f3",
       "description": "2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F3(-1, 3h, 13h) = 0",
+      "readable": {
+        "statement": "2h = 1  ⇒  F3(−1, 3h, 13h) = 0",
+        "summary": "Third coordinate of the 3-to-1 collision at p3 = (−1, 3h, 13h), matching F3(p1).",
+        "steps": [
+          {
+            "expr": "F3(−1, 3h, 13h) = 2·(2h − 1)",
+            "note": "rem_p3_f3 (exact factorization)"
+          },
+          {
+            "expr": "= 2·(1 − 1) = 0",
+            "note": "Substitute hypothesis 2h = 1"
+          }
+        ]
+      },
       "module": "examples/jacobian_2026.mspec",
       "domain": "Jacobian 2026",
       "kind": "formal",
@@ -622,6 +910,784 @@
       "byte_size": 1488,
       "raw_bytes": 3009,
       "compression_pct": 50.5
+    },
+    {
+      "id": "brocard-ramanujan_2026_brocard_sol_4",
+      "name": "brocard_sol_4",
+      "description": "Brocard-Ramanujan (arXiv:2612.26449): solution n=4 (4! + 1 = 5^2). Note: n >= 10^6 bound lives in Lean 4",
+      "readable": {
+        "statement": "4·3·2·1 + 1 = 5·5",
+        "summary": "Ramanujan solution n = 4 (4! + 1 = 25 = 5²). Scope: finite range & modular sieve; n ≥ 10⁶ bound lives in Lean 4.",
+        "steps": [
+          {
+            "expr": "4·3·2·1 + 1 = 24 + 1 = 25",
+            "note": "Direct ring normalization"
+          },
+          {
+            "expr": "= 5·5",
+            "note": "Matches 5²"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_brocard_sol_4.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_brocard_sol_4.mpb",
+      "spec_hash": "bad876c7e31e9c90a44e3ceaeb2759535fb3a320326d13fdb502f24f1991af59",
+      "theorem_hash": "5049a0e6a1ec2c3b1203a773d3ec1989255e62785be7126aba02ed1bc7802e17",
+      "proof_hash": "aecc13f55cc7d7320e67d50ffb0e40481033d9375fed0f8bd08cedb0ea115e99",
+      "direct_axioms": 13,
+      "transitive_axioms": 14,
+      "step_gas_used": 22025,
+      "byte_size": 3038,
+      "raw_bytes": 15170,
+      "compression_pct": 80
+    },
+    {
+      "id": "brocard-ramanujan_2026_brocard_sol_5",
+      "name": "brocard_sol_5",
+      "description": "Brocard-Ramanujan (arXiv:2612.26449): solution n=5 (5! + 1 = 11^2)",
+      "readable": {
+        "statement": "5·4·3·2·1 + 1 = 11·11",
+        "summary": "Ramanujan solution n = 5 (5! + 1 = 121 = 11²).",
+        "steps": [
+          {
+            "expr": "5·4·3·2·1 + 1 = 120 + 1 = 121",
+            "note": "Direct ring normalization"
+          },
+          {
+            "expr": "= 11·11",
+            "note": "Matches 11²"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_brocard_sol_5.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_brocard_sol_5.mpb",
+      "spec_hash": "9ae2873fd0785f4cd440ed58f4a5a9976750c78380c27ff977dbc3b7e3c3ab45",
+      "theorem_hash": "a5203d95790f1f733fbb17f0d6852bfedcdccedbdf7ae03acc157c61abf05b74",
+      "proof_hash": "8d0b8971bd44195840b49501bccda429b277c8e99c55737380bffb9069ab9c96",
+      "direct_axioms": 13,
+      "transitive_axioms": 14,
+      "step_gas_used": 29939,
+      "byte_size": 6359,
+      "raw_bytes": 95408,
+      "compression_pct": 93.3
+    },
+    {
+      "id": "brocard-ramanujan_2026_fact_7_eq",
+      "name": "fact_7_eq",
+      "description": "Brocard-Ramanujan DAG step: 7! = 10*(10*50 + 4) (1.66 MB raw -> 33.8 KB)",
+      "readable": {
+        "statement": "7·6·5·4·3·2·1 = 10·(10·50 + 4)",
+        "summary": "Factors 7! = 5040 in base 10 via small steps (1.66 MB raw compressed to 33.8 KB, −98%).",
+        "steps": [
+          {
+            "expr": "7·6·5·4·3·2·1 = (((42·5)·4)·3)·2",
+            "note": "r_mul_one + 7·6 = 42"
+          },
+          {
+            "expr": "= (((10·21)·4)·3)·2 = 10·((84·3)·2)",
+            "note": "42·5 = 10·21 + r_mul_assoc + 21·4 = 84"
+          },
+          {
+            "expr": "= 10·((10·25 + 2)·2) = 10·(10·50 + 4)",
+            "note": "84·3 = 252, 252·2 = 504"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_fact_7_eq.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_fact_7_eq.mpb",
+      "spec_hash": "6eec2bdee5a51e8eac1d8a4cd9561728e30893bd9e099a6d0ba964cfdafe8a7c",
+      "theorem_hash": "08fdfffecf12fa8f66a890978473278a949a568a64a283d88e8c8c73d0118d2a",
+      "proof_hash": "809c701a0e155e3daf60cf8f2b31179cb551576fda6ba189147178fdff960308",
+      "direct_axioms": 13,
+      "transitive_axioms": 14,
+      "step_gas_used": 98598,
+      "byte_size": 33761,
+      "raw_bytes": 1660940,
+      "compression_pct": 98
+    },
+    {
+      "id": "brocard-ramanujan_2026_ten_50_plus_4",
+      "name": "ten_50_plus_4",
+      "description": "Brocard-Ramanujan DAG step: 10*50 + 4 = 10*(7*7) + (7*1 + 1*7)",
+      "readable": {
+        "statement": "10·50 + 4 = 10·(7·7) + (7·1 + 1·7)",
+        "summary": "Rewrites 504 into the cross-term form used by scale10_step(7, 1, 7, 1).",
+        "steps": [
+          {
+            "expr": "10·50 + 4 = 504",
+            "note": "Expand tens digit"
+          },
+          {
+            "expr": "= 490 + 14 = 10·(7·7) + (7·1 + 1·7)",
+            "note": "Ring normalization"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_ten_50_plus_4.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_ten_50_plus_4.mpb",
+      "spec_hash": "329fd6fde37ed276601ad1537400115c059f3746f100faf9f4b28fc28734cef4",
+      "theorem_hash": "6ccd9d1ad12e096028f3ac3a5d3476be8d21fe8adb7c5685fd7442b4c920eaa3",
+      "proof_hash": "28cda90bfe96ec361bb310baa274f30ab41587391ed1362b43d9ecbcd5a3e826",
+      "direct_axioms": 13,
+      "transitive_axioms": 14,
+      "step_gas_used": 60765,
+      "byte_size": 20178,
+      "raw_bytes": 1142501,
+      "compression_pct": 98.2
+    },
+    {
+      "id": "brocard-ramanujan_2026_ten_7_plus_1",
+      "name": "ten_7_plus_1",
+      "description": "Brocard-Ramanujan DAG step: 10*7 + 1 = 71",
+      "readable": {
+        "statement": "10·7 + 1 = 71",
+        "summary": "Small base-10 identity used to close brocard_sol_7.",
+        "steps": [
+          {
+            "expr": "10·7 + 1 = 70 + 1 = 71",
+            "note": "Ring normalization"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_ten_7_plus_1.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_ten_7_plus_1.mpb",
+      "spec_hash": "03584623dbf1106bdee22eb14579bd417f5bcc759adc2bc1aa7b1f52cec8e8e6",
+      "theorem_hash": "fcb314a4d6fdc5a3db77f044638df177751ae49d0bcdda8765c2717a97d04a1a",
+      "proof_hash": "826d7d2e25201c05fbcc2e0a59f90a775a0fabc21df51ed7d4a676bc1dff7d3a",
+      "direct_axioms": 13,
+      "transitive_axioms": 14,
+      "step_gas_used": 19418,
+      "byte_size": 2094,
+      "raw_bytes": 17170,
+      "compression_pct": 87.8
+    },
+    {
+      "id": "brocard-ramanujan_2026_brocard_sol_7",
+      "name": "brocard_sol_7",
+      "description": "Brocard-Ramanujan (arXiv:2612.26449): solution n=7 (7! + 1 = 71^2, finite range only)",
+      "readable": {
+        "statement": "7·6·5·4·3·2·1 + 1 = 71·71",
+        "summary": "Ramanujan solution n = 7 (7! + 1 = 5041 = 71²) in 1,057 B via factored base-10 steps. Note: n ≥ 10⁶ bound lives in Lean 4.",
+        "steps": [
+          {
+            "expr": "7! + 1 = 10·(10·50 + 4) + 1",
+            "note": "fact_7_eq"
+          },
+          {
+            "expr": "= 10·(10·(7·7) + (7·1 + 1·7)) + 1",
+            "note": "ten_50_plus_4"
+          },
+          {
+            "expr": "= 10·(10·(7·7) + (7·1 + 1·7)) + 1·1",
+            "note": "r_mul_one"
+          },
+          {
+            "expr": "= (10·7 + 1)·(10·7 + 1)",
+            "note": "scale10_step(7, 1, 7, 1)"
+          },
+          {
+            "expr": "= 71·71",
+            "note": "ten_7_plus_1"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_brocard_sol_7.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_brocard_sol_7.mpb",
+      "spec_hash": "ce547b88c283ff84c2059b28fe82315afdbaa830a6d8acfdf6ed32bbc145c354",
+      "theorem_hash": "f0b0530497d426b0ed6be1c68bf0cb41932183b3632015170e109556bf1efc83",
+      "proof_hash": "e3f60957ea8eaf0f960cc1ea17fa68f780967898ff727e9d2b537e04a1171511",
+      "direct_axioms": 6,
+      "transitive_axioms": 14,
+      "step_gas_used": 17948,
+      "byte_size": 1057,
+      "raw_bytes": 3945,
+      "compression_pct": 73.2
+    },
+    {
+      "id": "brocard-ramanujan_2026_brocard_excl_6_mod7",
+      "name": "brocard_excl_6_mod7",
+      "description": "Brocard-Ramanujan exclusion n=6: 6! + 1 = 7 * 103 (0 mod 7)",
+      "readable": {
+        "statement": "6·5·4·3·2·1 + 1 = 7·103",
+        "summary": "Shows 6! + 1 = 721 is divisible by 7 (also ruled out strictly between 26² and 27²).",
+        "steps": [
+          {
+            "expr": "6! + 1 = 10·72 + 1",
+            "note": "fact_6_eq"
+          },
+          {
+            "expr": "= 10·(7·10 + 2) + 1 = 7·(10·10) + (10·2 + 1)",
+            "note": "r_mul_add_l + mul_swap_l"
+          },
+          {
+            "expr": "= 7·(10·10 + 3) = 7·103",
+            "note": "21 = 7·3 + r_mul_add_l"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_brocard_excl_6_mod7.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_brocard_excl_6_mod7.mpb",
+      "spec_hash": "9c25b553596dc03d5bc33c30845d047013e43267f22e5645f8598469fef7cad4",
+      "theorem_hash": "2ca480305c470486a969a4a977393aeaf5b50c4ae032b9d3faaacb6726af0656",
+      "proof_hash": "59c811264d0e55155b32181d0204106e2ede4e75b699c9cd9d772e0d141334b8",
+      "direct_axioms": 13,
+      "transitive_axioms": 14,
+      "step_gas_used": 29177,
+      "byte_size": 5984,
+      "raw_bytes": 65955,
+      "compression_pct": 90.9
+    },
+    {
+      "id": "brocard-ramanujan_2026_brocard_mod_n2_p7",
+      "name": "brocard_mod_n2_p7",
+      "description": "Brocard-Ramanujan mod witness n=2: 2! + 1 + 2^2 = 7 * 1 (p=7 == 3 mod 4)",
+      "readable": {
+        "statement": "2·1 + 1 + 2² = 7·1",
+        "summary": "Modular obstruction witness at n = 2, p = 7 ≡ 3 (mod 4), a = 2.",
+        "steps": [
+          {
+            "expr": "2! + 1 + 2² = 2 + 1 + 4 = 7 = 7·1",
+            "note": "Since −1 is non-square mod 7, 2! + 1 cannot be a square"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_brocard_mod_n2_p7.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_brocard_mod_n2_p7.mpb",
+      "spec_hash": "a50865f9e10534149f8d988e43dfad2db49220490044c12298ba3077ac582b26",
+      "theorem_hash": "23a67b64f4bdf8248e3cd59c4f378e66d89e05ad01c8e5b62e473a4c9b9894a1",
+      "proof_hash": "51ace541d3f7752e347df9e100113b9e027f209c79d4725a8bce97d8d759f0a1",
+      "direct_axioms": 13,
+      "transitive_axioms": 14,
+      "step_gas_used": 18330,
+      "byte_size": 1524,
+      "raw_bytes": 3795,
+      "compression_pct": 59.8
+    },
+    {
+      "id": "brocard-ramanujan_2026_brocard_mod_n8_p11",
+      "name": "brocard_mod_n8_p11",
+      "description": "Brocard-Ramanujan stepwise mod witness n=8: f8 + 1 + 4^2 = 11 * 3667 (via mf_p11_k8, mc_n8_p11, mod_close)",
+      "readable": {
+        "statement": "8! + 1 + 4² = 11·3667",
+        "summary": "Stepwise modular certificate at n = 8, p = 11 ≡ 3 (mod 4), a = 4 (direct_ax = 0, trans_ax = 17).",
+        "steps": [
+          {
+            "expr": "8! = 11·3665 + 5",
+            "note": "mf_p11_k8 (stepwise mod 11 chain from 2! to 8!)"
+          },
+          {
+            "expr": "5 + 1 + 4² = 22 = 11·2",
+            "note": "mc_n8_p11"
+          },
+          {
+            "expr": "8! + 1 + 4² = 11·(3665 + 2) = 11·3667",
+            "note": "mod_close (since −1 is non-square mod 11)"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_brocard_mod_n8_p11.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_brocard_mod_n8_p11.mpb",
+      "spec_hash": "1bd5f48e40b23da1b8230014bd55b064576fd476b45d7a6df6c150bccdd32a69",
+      "theorem_hash": "bd6eaf5884240a1b158b42938602022709fa404d1eeb364c696cea3cf5f3fe7d",
+      "proof_hash": "f9e6c526929362332b349c60fd91eb450eb568c37fd86345c6970c5aa6ed57a5",
+      "direct_axioms": 0,
+      "transitive_axioms": 17,
+      "step_gas_used": 16287,
+      "byte_size": 274,
+      "raw_bytes": 346,
+      "compression_pct": 20.8
+    },
+    {
+      "id": "brocard-ramanujan_2026_brocard_mod_n9_p11",
+      "name": "brocard_mod_n9_p11",
+      "description": "Brocard-Ramanujan stepwise mod witness n=9: f9 + 1 + 3^2 = 11 * 32990 (via mf_p11_k9, mc_n9_p11, mod_close)",
+      "readable": {
+        "statement": "9! + 1 + 3² = 11·32990",
+        "summary": "Stepwise modular certificate at n = 9, p = 11 ≡ 3 (mod 4), a = 3 (direct_ax = 0, trans_ax = 17).",
+        "steps": [
+          {
+            "expr": "9! = 11·32989 + 1",
+            "note": "mf_p11_k9 (reuses mf_p11_k8; 5·9 = 11·4 + 1)"
+          },
+          {
+            "expr": "1 + 1 + 3² = 11 = 11·1",
+            "note": "mc_n9_p11"
+          },
+          {
+            "expr": "9! + 1 + 3² = 11·(32989 + 1) = 11·32990",
+            "note": "mod_close"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_brocard_mod_n9_p11.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_brocard_mod_n9_p11.mpb",
+      "spec_hash": "c96ee9f7d252d8ebea25d13e7e19dcf3a1737053239e82b90f37fd04ef6ade3c",
+      "theorem_hash": "ffccefb102f48e2fa6e19d354821fbb388d9e83d86ed7fe0db30172eec6cde4e",
+      "proof_hash": "468ab2a970a75aa8829d7c20ed3df582cce356af3cafd97dd08100b11ae1f7e4",
+      "direct_axioms": 0,
+      "transitive_axioms": 17,
+      "step_gas_used": 16337,
+      "byte_size": 285,
+      "raw_bytes": 368,
+      "compression_pct": 22.6
+    },
+    {
+      "id": "brocard-ramanujan_2026_brocard_mod_n10_p19",
+      "name": "brocard_mod_n10_p19",
+      "description": "Brocard-Ramanujan stepwise mod witness n=10: f10 + 1 + 3^2 = 19 * 190990 (via mf_p19_k10, mc_n10_p19, mod_close)",
+      "readable": {
+        "statement": "10! + 1 + 3² = 19·190990",
+        "summary": "Stepwise modular certificate at n = 10, p = 19 ≡ 3 (mod 4), a = 3 (direct_ax = 0, trans_ax = 17).",
+        "steps": [
+          {
+            "expr": "10! = 19·190989 + 9",
+            "note": "mf_p19_k10 (stepwise mod 19 chain from 2! to 10!)"
+          },
+          {
+            "expr": "9 + 1 + 3² = 19 = 19·1",
+            "note": "mc_n10_p19"
+          },
+          {
+            "expr": "10! + 1 + 3² = 19·(190989 + 1) = 19·190990",
+            "note": "mod_close (since −1 is non-square mod 19)"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_brocard_mod_n10_p19.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_brocard_mod_n10_p19.mpb",
+      "spec_hash": "27a39356223096178c7ee128b32749ec9844c38906fdde84d8c1dd931522fbf6",
+      "theorem_hash": "c3f7dbafc632d42918d833b60e63809aa26dfeae5ed9a9aa3137b21710b89b48",
+      "proof_hash": "986872c4112478f9f739421c08526515ec1e9587254ead2cfa752c1020b6f001",
+      "direct_axioms": 0,
+      "transitive_axioms": 17,
+      "step_gas_used": 16519,
+      "byte_size": 313,
+      "raw_bytes": 439,
+      "compression_pct": 28.7
+    },
+    {
+      "id": "brocard-ramanujan_2026_brocard_mod_n15_p43",
+      "name": "brocard_mod_n15_p43",
+      "description": "Brocard-Ramanujan stepwise mod witness n=15: f15 + 1 + 1^2 = 43 * 30411031814 (via mf_p43_k15, mc_n15_p43, mod_close)",
+      "readable": {
+        "statement": "15! + 1 + 1² = 43·30411031814",
+        "summary": "Stepwise modular certificate at n = 15, p = 43 ≡ 3 (mod 4), a = 1 (direct_ax = 0, trans_ax = 17).",
+        "steps": [
+          {
+            "expr": "15! = 43·30411031813 + 41",
+            "note": "mf_p43_k15 (stepwise mod 43 chain from 2! to 15!)"
+          },
+          {
+            "expr": "41 + 1 + 1² = 43 = 43·1",
+            "note": "mc_n15_p43"
+          },
+          {
+            "expr": "15! + 1 + 1² = 43·(30411031813 + 1) = 43·30411031814",
+            "note": "mod_close"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_brocard_mod_n15_p43.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_brocard_mod_n15_p43.mpb",
+      "spec_hash": "7fd18438560300033aaf15ee94af8862d4d2adcc96aff0c24858c92a3a9b7c21",
+      "theorem_hash": "e15160d809d6cc39f7dfbca99a7bac8b6c4b0651e844471f537ae9baf5fcd732",
+      "proof_hash": "253baf5da2111c438439b16ada03d0d214c78aa8940b20eb93667b98e8272c18",
+      "direct_axioms": 0,
+      "transitive_axioms": 17,
+      "step_gas_used": 17337,
+      "byte_size": 488,
+      "raw_bytes": 759,
+      "compression_pct": 35.7
+    },
+    {
+      "id": "brocard-ramanujan_2026_z4_sq_rem_3",
+      "name": "z4_sq_rem_3",
+      "description": "Representative residue class (full mod-4 cover in examples/brocard_ramanujan_2026.math): (4k+3)^2 = 4*(...) + 1 (zero new axioms)",
+      "readable": {
+        "statement": "∀ k ∈ R: (4k + 3)² = 4·(4k² + 6k + 2) + 1",
+        "summary": "Representative residue class (full mod-4 cover r = 0..3 proved in examples/brocard_ramanujan_2026.math; zero new axioms). Squares are only 0 or 1 mod 4.",
+        "steps": [
+          {
+            "expr": "(4k + 3)² = 16k² + 24k + 9",
+            "note": "Expand square"
+          },
+          {
+            "expr": "= 4·(4k² + 6k + 2) + 1",
+            "note": "Remainder is 1 ≠ 3 (rules out n! + 1 ≡ 3 mod 4)"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_z4_sq_rem_3.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_z4_sq_rem_3.mpb",
+      "spec_hash": "8987ceb6c21d34b6ea5566a2e44ae9f769af7c34755892d90aeb4c35aaafae6d",
+      "theorem_hash": "8aa94426232889dd74a71577d10e83648e3218c4140e02a91d70ecfa268ad764",
+      "proof_hash": "cf725a83762ab712a15593b69c587e29fc130f25b3cf1ff821068b8e67761d19",
+      "direct_axioms": 14,
+      "transitive_axioms": 15,
+      "step_gas_used": 34501,
+      "byte_size": 7729,
+      "raw_bytes": 41054,
+      "compression_pct": 81.2
+    },
+    {
+      "id": "brocard-ramanujan_2026_z7_neg1_nsq_3",
+      "name": "z7_neg1_nsq_3",
+      "description": "Representative residue class (full mod-7 cover in examples/brocard_ramanujan_2026.math): (7k+3)^2 + 1 = 7*(...) + 3 (zero new axioms)",
+      "readable": {
+        "statement": "∀ k ∈ R: (7k + 3)² + 1 = 7·(7k² + 6k + 1) + 3",
+        "summary": "Representative residue class (full mod-7 cover r = 0..3 proved in examples/brocard_ramanujan_2026.math; zero new axioms). Remainders of x² + 1 mod 7 are {1, 2, 5, 3}, never 0.",
+        "steps": [
+          {
+            "expr": "(7k + 3)² + 1 = 49k² + 42k + 10",
+            "note": "Expand square + 1"
+          },
+          {
+            "expr": "= 7·(7k² + 6k + 1) + 3",
+            "note": "Non-zero remainder 3 mod 7"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_z7_neg1_nsq_3.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_z7_neg1_nsq_3.mpb",
+      "spec_hash": "6739141dbb5cc89ce07bafa6a4c38fa16fee3436fcc811558e29d38a464508f4",
+      "theorem_hash": "52ee03e7ac6db41634fa98881601a698af836b76c1cfb10a89cee0dace6d19ec",
+      "proof_hash": "bf4ab51ddda8c8923482a6626f5305804218d4d187b4a9759796416cae3b1e8a",
+      "direct_axioms": 14,
+      "transitive_axioms": 15,
+      "step_gas_used": 39577,
+      "byte_size": 9457,
+      "raw_bytes": 85640,
+      "compression_pct": 89
+    },
+    {
+      "id": "brocard-ramanujan_2026_z11_neg1_nsq_4",
+      "name": "z11_neg1_nsq_4",
+      "description": "Representative residue class (full mod-11 cover in examples/brocard_ramanujan_2026.math): (11k+4)^2 + 1 = 11*(...) + 6 (zero new axioms)",
+      "readable": {
+        "statement": "∀ k ∈ R: (11k + 4)² + 1 = 11·(11k² + 8k + 1) + 6",
+        "summary": "Representative residue class (full mod-11 cover r = 0..5 proved in examples/brocard_ramanujan_2026.math; zero new axioms). Remainders of x² + 1 mod 11 are {1, 2, 5, 10, 6, 4}, never 0.",
+        "steps": [
+          {
+            "expr": "(11k + 4)² + 1 = 121k² + 88k + 17",
+            "note": "Expand square + 1"
+          },
+          {
+            "expr": "= 11·(11k² + 8k + 1) + 6",
+            "note": "Non-zero remainder 6 mod 11"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_z11_neg1_nsq_4.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_z11_neg1_nsq_4.mpb",
+      "spec_hash": "6ff1bec5c66b94ee6d618c33a82a352e1f5c54f38a918790185b89481dc56b07",
+      "theorem_hash": "9b20ef19984b9087702312d458c6b54506aaf0210bb85fd27a8e14d86f6ff43d",
+      "proof_hash": "330e8a3d8be088a2567bdec0d000141750eec6b5ca981a6bd2a9a7af0d175d23",
+      "direct_axioms": 14,
+      "transitive_axioms": 15,
+      "step_gas_used": 48728,
+      "byte_size": 12966,
+      "raw_bytes": 202620,
+      "compression_pct": 93.6
+    },
+    {
+      "id": "brocard-ramanujan_2026_z19_neg1_nsq_3",
+      "name": "z19_neg1_nsq_3",
+      "description": "Representative residue class (full mod-19 cover in examples/brocard_ramanujan_2026.math): (19k+3)^2 + 1 = 19*(...) + 10 (zero new axioms)",
+      "readable": {
+        "statement": "∀ k ∈ R: (19k + 3)² + 1 = 19·(19k² + 6k + 0) + 10",
+        "summary": "Representative residue class (full mod-19 cover r = 0..9 proved in examples/brocard_ramanujan_2026.math; zero new axioms). Remainders of x² + 1 mod 19 are {1, 2, 5, 10, 17, 7, 18, 12, 8, 6}, never 0.",
+        "steps": [
+          {
+            "expr": "(19k + 3)² + 1 = 361k² + 114k + 10",
+            "note": "Expand square + 1"
+          },
+          {
+            "expr": "= 19·(19k² + 6k + 0) + 10",
+            "note": "Non-zero remainder 10 mod 19"
+          }
+        ]
+      },
+      "module": "examples/brocard_ramanujan_2026.mspec",
+      "domain": "Brocard-Ramanujan 2026",
+      "kind": "formal",
+      "spec_file": "bundles/brocard-ramanujan_2026_z19_neg1_nsq_3.mspb",
+      "proof_file": "bundles/brocard-ramanujan_2026_z19_neg1_nsq_3.mpb",
+      "spec_hash": "5696b020493fa381f79cc792db078e0c944a6474108ace76259a18f870e13518",
+      "theorem_hash": "76a7bdadbd09f9fd39865c156c256d18fe46875d1046b57ba916f82152c520e5",
+      "proof_hash": "317e95d1ff05a84d924e1e04eb08075baadc5cf1b533f8b40063f97bedb23773",
+      "direct_axioms": 15,
+      "transitive_axioms": 15,
+      "step_gas_used": 70621,
+      "byte_size": 22381,
+      "raw_bytes": 817341,
+      "compression_pct": 97.3
+    },
+    {
+      "id": "zf_157_core_cantor_base_zero",
+      "name": "cantor_base_zero",
+      "description": "zf_157 core (google-deepmind/cryptids): D(0,0) = 0. Note: full 157-state TM & BB(157) live in Lean 4",
+      "readable": {
+        "statement": "D(0, 0) = 0",
+        "summary": "Base value of doubled Cantor pairing D(x, y) = (x+y)(x+y+1) + 2y. Scope: core arithmetization only; full 157-state TM & BB(157) live in Lean 4.",
+        "steps": [
+          {
+            "expr": "D(0, 0) = (0 + 0)·(0 + 0 + 1) + 2·0",
+            "note": "Unfold cantor_d"
+          },
+          {
+            "expr": "= 0",
+            "note": "nat_ring"
+          }
+        ]
+      },
+      "module": "examples/zf_157_core.mspec",
+      "domain": "zf_157 Core",
+      "kind": "formal",
+      "spec_file": "bundles/zf_157_core_cantor_base_zero.mspb",
+      "proof_file": "bundles/zf_157_core_cantor_base_zero.mpb",
+      "spec_hash": "7329d0dab48119c0b0dacd57ba52bcf5dee9e35c89fd650545da06dcef7c6607",
+      "theorem_hash": "df80d7d10ba3713c9a505c521b3cc7be4694a59dc680a40552c2eec03708e656",
+      "proof_hash": "29aad5ebcb82f1370634f559ec23982a968d7ffb22992bb63f821750b4e59157",
+      "direct_axioms": 5,
+      "transitive_axioms": 20,
+      "step_gas_used": 1916,
+      "byte_size": 585,
+      "raw_bytes": 742,
+      "compression_pct": 21.2
+    },
+    {
+      "id": "zf_157_core_cantor_even_ex_even",
+      "name": "cantor_even_ex_even",
+      "description": "zf_157 core: existential evenness witness on even-sum diagonals via ex_intro (zero new axioms)",
+      "readable": {
+        "statement": "∀ q, y ∈ ℕ: ∃ k ∈ ℕ, (2q)(2q + 1) + 2y = 2k",
+        "summary": "Existential evenness witness on even-sum diagonals (x + y = 2q) proved via ex_intro with zero new axioms.",
+        "steps": [
+          {
+            "expr": "(2q)(2q + 1) + 2y = 2·(q(2q + 1) + y)",
+            "note": "cantor_even_even_sum"
+          },
+          {
+            "expr": "witness k := q(2q + 1) + y",
+            "note": "sb_mul, sb_const, sb_var, sb_eq_intro"
+          },
+          {
+            "expr": "∃ k ∈ ℕ, (2q)(2q + 1) + 2y = 2k",
+            "note": "ex_intro"
+          }
+        ]
+      },
+      "module": "examples/zf_157_core.mspec",
+      "domain": "zf_157 Core",
+      "kind": "formal",
+      "spec_file": "bundles/zf_157_core_cantor_even_ex_even.mspb",
+      "proof_file": "bundles/zf_157_core_cantor_even_ex_even.mpb",
+      "spec_hash": "39601d425b006af7179a91ab4c51e2b66de39e788a0ee12ed6a04855b4cd3d82",
+      "theorem_hash": "0aaa5bd0d02104cb494d6422549c4f7c60d0a44b60fbb65cf379d8d9354bddfc",
+      "proof_hash": "e624c378db0f1bf82c76b8e29e06b1c8118821e7cc0dda02242ca751b3766fcd",
+      "direct_axioms": 9,
+      "transitive_axioms": 23,
+      "step_gas_used": 1886,
+      "byte_size": 671,
+      "raw_bytes": 1592,
+      "compression_pct": 57.9
+    },
+    {
+      "id": "zf_157_core_cantor_diag_wrap",
+      "name": "cantor_diag_wrap",
+      "description": "zf_157 core: diagonal wrap D(y+1, 0) = D(0, y) + 2",
+      "readable": {
+        "statement": "∀ y ∈ ℕ: D(y + 1, 0) = D(0, y) + 2",
+        "summary": "Wrapping from the end of diagonal y to the start of diagonal y + 1 advances D by exactly 2.",
+        "steps": [
+          {
+            "expr": "D(y + 1, 0) = (y + 1)(y + 2) + 0",
+            "note": "Unfold cantor_d"
+          },
+          {
+            "expr": "= y² + 3y + 2 = y(y + 1) + 2y + 2",
+            "note": "nat_ring"
+          },
+          {
+            "expr": "= D(0, y) + 2",
+            "note": "Fold cantor_d"
+          }
+        ]
+      },
+      "module": "examples/zf_157_core.mspec",
+      "domain": "zf_157 Core",
+      "kind": "formal",
+      "spec_file": "bundles/zf_157_core_cantor_diag_wrap.mspb",
+      "proof_file": "bundles/zf_157_core_cantor_diag_wrap.mpb",
+      "spec_hash": "072650ddcd9cdb8f17fbd91a4b27548a47b3941345486e291a3d92f6545f0cfe",
+      "theorem_hash": "044b3caf066b52fea47d14521fa77dfbb07642adcc15097e149b568ff0e6a451",
+      "proof_hash": "2b528b3b0d09169500c830f44cce95eaf1679364ea4c81e66879c18bc065f895",
+      "direct_axioms": 8,
+      "transitive_axioms": 21,
+      "step_gas_used": 7173,
+      "byte_size": 2871,
+      "raw_bytes": 6994,
+      "compression_pct": 59
+    },
+    {
+      "id": "zf_157_core_tag_mem_ne_zero",
+      "name": "tag_mem_ne_zero",
+      "description": "zf_157 core: universal separation tag_mem(a, b) != 0 via Peano succ_ne_zero",
+      "readable": {
+        "statement": "∀ a, b ∈ ℕ: tag_mem(a, b) ≠ 0",
+        "summary": "Universal separation of membership tags using 4·D(a, b) + 1 = S(4·D(a, b)) as a division-free mod-4 carrier via succ_ne_zero (note: D = 2·C, so zf_157's 4·C + r = 2·D + r).",
+        "steps": [
+          {
+            "expr": "tag_mem(a, b) = S(4·D(a, b))",
+            "note": "Unfold tag_mem"
+          },
+          {
+            "expr": "S(4·D(a, b)) ≠ 0",
+            "note": "succ_ne_zero (zero new axioms)"
+          }
+        ]
+      },
+      "module": "examples/zf_157_core.mspec",
+      "domain": "zf_157 Core",
+      "kind": "formal",
+      "spec_file": "bundles/zf_157_core_tag_mem_ne_zero.mspb",
+      "proof_file": "bundles/zf_157_core_tag_mem_ne_zero.mpb",
+      "spec_hash": "3e57cd99c8471f8395f8e5417385cad1feac8db22c54a8c35fe97ab408d226a2",
+      "theorem_hash": "50367c7646277609f07f49bc393f329da802041be72b2264cf13b899dbe6f53c",
+      "proof_hash": "613bea1820da357fe4aa661a732f2408925ee98bec63a45225fd9e684f7594a1",
+      "direct_axioms": 1,
+      "transitive_axioms": 1,
+      "step_gas_used": 1334,
+      "byte_size": 152,
+      "raw_bytes": 152,
+      "compression_pct": 0
+    },
+    {
+      "id": "zf_157_core_imp_base_zero",
+      "name": "imp_base_zero",
+      "description": "zf_157 core: implication tag base equals 3 and is non-zero",
+      "readable": {
+        "statement": "(tag_imp(0, 0) = 3) ∧ (tag_imp(0, 0) ≠ 0)",
+        "summary": "Implication tag base equals 3 and is distinct from 0 (tag_eq(0, 0) = 0); uses 4·D + r as a division-free mod-4 carrier (D = 2·C, so 4·C + r = 2·D + r).",
+        "steps": [
+          {
+            "expr": "tag_imp(0, 0) = 4·D(0, 0) + 3 = 3",
+            "note": "tag_imp_base"
+          },
+          {
+            "expr": "tag_imp(0, 0) = S(S(S(4·D(0, 0)))) ≠ 0",
+            "note": "tag_imp_ne_zero (succ_ne_zero)"
+          },
+          {
+            "expr": "(tag_imp(0, 0) = 3) ∧ (tag_imp(0, 0) ≠ 0)",
+            "note": "and_intro"
+          }
+        ]
+      },
+      "module": "examples/zf_157_core.mspec",
+      "domain": "zf_157 Core",
+      "kind": "formal",
+      "spec_file": "bundles/zf_157_core_imp_base_zero.mspb",
+      "proof_file": "bundles/zf_157_core_imp_base_zero.mpb",
+      "spec_hash": "6c6f58c0ed667773c02214b49b3675ffc02ef61fbfe0278685859bf7965c8154",
+      "theorem_hash": "a681d05823b29d15a447602e9ac537d7cb9e417e7eb8a41833909cd10dfbcac9",
+      "proof_hash": "4324170e838a16a46a0ddf0061994c1a373c8e92f2eb36daf738e0065039e42a",
+      "direct_axioms": 1,
+      "transitive_axioms": 23,
+      "step_gas_used": 1358,
+      "byte_size": 219,
+      "raw_bytes": 220,
+      "compression_pct": 0.5
+    },
+    {
+      "id": "zf_157_core_zf_imp_self",
+      "name": "zf_imp_self",
+      "description": "zf_157 core: Hilbert p -> p (converges to exact std.core.logic.imp_self hash f8f31b4ca74a)",
+      "readable": {
+        "statement": "∀ p ∈ Prop: p → p",
+        "summary": "Minimal Hilbert identity proof (exact SHA-256 hash f8f31b4ca74a converges identically with std.core.logic.imp_self).",
+        "steps": [
+          {
+            "expr": "h1: p → ((p → p) → p)",
+            "note": "ax_k(p, p → p)"
+          },
+          {
+            "expr": "h2: (p → ((p → p) → p)) → ((p → (p → p)) → (p → p))",
+            "note": "ax_s(p, p → p, p)"
+          },
+          {
+            "expr": "h3: (p → (p → p)) → (p → p)",
+            "note": "ax_mp(h1, h2)"
+          },
+          {
+            "expr": "h4: p → (p → p)",
+            "note": "ax_k(p, p)"
+          },
+          {
+            "expr": "p → p",
+            "note": "ax_mp(h4, h3)"
+          }
+        ]
+      },
+      "module": "examples/zf_157_core.mspec",
+      "domain": "zf_157 Core",
+      "kind": "formal",
+      "spec_file": "bundles/zf_157_core_zf_imp_self.mspb",
+      "proof_file": "bundles/zf_157_core_zf_imp_self.mpb",
+      "spec_hash": "0de3d20297376236b23d8a3cac80e19688624eb06f3e80513374661a4e667104",
+      "theorem_hash": "f8f31b4ca74aa0df36fd205bc848e79150e72a0552f9468a580d51e26260a5c1",
+      "proof_hash": "d5349823d331561cb2301f40d85f411825758921cf406fce054943287b4244a6",
+      "direct_axioms": 3,
+      "transitive_axioms": 3,
+      "step_gas_used": 279,
+      "byte_size": 246,
+      "raw_bytes": 268,
+      "compression_pct": 8.2
     },
     {
       "id": "nb_gnomon_identity_nb",

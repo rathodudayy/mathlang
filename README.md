@@ -1,6 +1,6 @@
 # MathLang `v0.3.0`
 
-**Try it right now (no install):** [Open the live browser WASM verifier](https://rathodudayy.github.io/mathlang/) to inspect and verify 28 preloaded proof certificates (or drop your own `.mspb` + `.mpb` files) offline in your browser using a **52 KB zero-import WebAssembly kernel**.
+**Try it right now (no install):** [Open the live browser WASM verifier](https://rathodudayy.github.io/mathlang/) to inspect and verify 65 preloaded proof certificates (or drop your own `.mspb` + `.mpb` files) offline in your browser using a **52 KB zero-import WebAssembly kernel**.
 
 **MathLang** is a standalone programming language and formal proof verifier built from scratch (zero Lean or Mathlib dependency). You can write everyday exact-arithmetic programs, explore ideas in math-first notebooks (`.mnb`), write readable symbolic proofs (`.mspec` / `.math`), and compile proofs to tiny canonical `.mpb` certificates checked identically by **two independent verifiers**:
 
@@ -11,7 +11,7 @@
 >
 > **CI & Releases:** Both `ubuntu-latest` and `windows-latest` CI pass on `main` (build + all 12 test suites + strict `sentinel.js` `6/6`). Grab the standalone Windows zip from [Releases](https://github.com/rathodudayy/mathlang/releases/tag/v0.3.0), or build on Linux/macOS with `./scripts/build.sh`.
 >
-> **See the math rendered:** Browse [docs/TEXTBOOK_PREVIEW.md](docs/TEXTBOOK_PREVIEW.md) (GitHub-rendered LaTeX) or run `.\math.exe studio` locally.
+> **See the math rendered:** Browse [docs/TEXTBOOK_PREVIEW.md](docs/TEXTBOOK_PREVIEW.md) (`std/` libraries), [docs/SHOWCASES_2026.md](docs/SHOWCASES_2026.md) (Jacobian 2026, Brocard-Ramanujan 2026 & `zf_157` core walkthroughs), or run `.\math.exe studio` locally.
 
 ---
 

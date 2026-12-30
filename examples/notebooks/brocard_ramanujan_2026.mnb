@@ -1,0 +1,65 @@
+notebook brocard_ramanujan_2026;
+use examples.brocard_ramanujan_2026;
+
+// Empirical checks and formal proofs for Brocard-Ramanujan / Erdos #398
+// (Florent Tariolle, Dec 16, 2026, arXiv:2612.26449).
+//
+// HONEST SCOPE:
+// - The test cells below run exact BigInt arithmetic on n in 0..60 and are
+//   strictly EMPIRICAL CHECKS (NOT a formal proof).
+// - The prove cells below emit canonical MPB1 certificates dual-verified by
+//   frozen Layer 0 (C11 + Rust + WASM) with ZERO new axioms.
+// - The large-n asymptotic bound (n >= 10^6, degree-6 cyclic spectral height
+//   inequality) lives in Tariolle's Lean 4 proof and is NOT proved here.
+
+define fact(n) = 1 if n <= 1 else n * fact(n - 1)
+define is_brocard(n) = 1 if is_square(fact(n) + 1) else 0
+define is_known_sol(n) = 1 if n == 4 or n == 5 or n == 7 else 0
+define fact_mod(n, p) = 1 if n <= 1 else (n * fact_mod(n - 1, p)) % p
+define find_a_hit(r, p, a) = a if (r + 1 + a * a) % p == 0 else find_a(r, p, a + 1)
+define find_a(r, p, a) = 0 if a >= p else find_a_hit(r, p, a)
+define witness_p_hit(n, p) = p if is_prime(p) and p % 4 == 3 and find_a(fact_mod(n, p), p, 1) > 0 else find_witness_p(n, p + 4)
+define find_witness_p(n, p) = 0 if p > 200 else witness_p_hit(n, p)
+define verify_witness(n, p, a) = 1 if is_prime(p) and p % 4 == 3 and a > 0 and a < p and (fact_mod(n, p) + 1 + a * a) % p == 0 else 0
+
+compute fact(4) + 1
+compute fact(5) + 1
+compute fact(7) + 1
+compute find_witness_p(8, 3)
+compute find_a(fact_mod(8, 11), 11, 1)
+compute find_witness_p(10, 3)
+compute find_a(fact_mod(10, 19), 19, 1)
+compute find_witness_p(60, 3)
+
+// Empirical scans using exact BigInt (NOT a formal proof)
+test for n in 0..60: is_brocard(n) == is_known_sol(n)
+test for n in 8..60: verify_witness(n, find_witness_p(n, 3), find_a(fact_mod(n, find_witness_p(n, 3)), find_witness_p(n, 3), 1)) == 1
+
+// Formal proof cells (dual-verified C11 + Rust + WASM Layer 0 certificates)
+prove brocard_sol_7_nb: 7 * 6 * 5 * 4 * 3 * 2 * 1 + 1 = 71 * 71:
+  = 10 * (10 * 50 + 4) + 1 (by fact_7_eq)
+  = 10 * (10 * (7 * 7) + (7 * 1 + 1 * 7)) + 1 (by ten_50_plus_4)
+  = 10 * (10 * (7 * 7) + (7 * 1 + 1 * 7)) + 1 * 1 (by r_mul_one)
+  = (10 * 7 + 1) * (10 * 7 + 1) (by scale10_step)
+  = 71 * 71 (by ten_7_plus_1)
+
+prove brocard_mod_n8_p11_nb: f8 + 1 + 4 * 4 = 11 * (((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) + 2):
+  = (11 * ((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) + 5) + 1 + 4 * 4 (by mf_p11_k8)
+  = (11 * ((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) + (5 + 1)) + 4 * 4 (by r_add_assoc)
+  = 11 * ((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) + (5 + 1 + 4 * 4) (by r_add_assoc)
+  = 11 * ((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) + 11 * 2 (by mc_n8_p11)
+  = 11 * (((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) + 2) (by r_mul_add_l)
+
+prove brocard_mod_n9_p11_nb: f9 + 1 + 3 * 3 = 11 * ((((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) * 9 + 4) + 1):
+  = (11 * (((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) * 9 + 4) + 1) + 1 + 3 * 3 (by mf_p11_k9)
+  = (11 * (((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) * 9 + 4) + (1 + 1)) + 3 * 3 (by r_add_assoc)
+  = 11 * (((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) * 9 + 4) + (1 + 1 + 3 * 3) (by r_add_assoc)
+  = 11 * (((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) * 9 + 4) + 11 * 1 (by mc_n9_p11)
+  = 11 * ((((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) * 9 + 4) + 1) (by r_mul_add_l)
+
+prove brocard_mod_n10_p19_nb: f10 + 1 + 3 * 3 = 19 * (((((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) * 10 + 9) + 1):
+  = (19 * ((((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) * 10 + 9) + 9) + 1 + 3 * 3 (by mf_p19_k10)
+  = (19 * ((((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) * 10 + 9) + (9 + 1)) + 3 * 3 (by r_add_assoc)
+  = 19 * ((((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) * 10 + 9) + (9 + 1 + 3 * 3) (by r_add_assoc)
+  = 19 * ((((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) * 10 + 9) + 19 * 1 (by mc_n10_p19)
+  = 19 * (((((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) * 10 + 9) + 1) (by r_mul_add_l)

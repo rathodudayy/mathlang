@@ -1,0 +1,284 @@
+import "examples/brocard_ramanujan_2026.mspec";
+
+proof examples.brocard_ramanujan_2026.eq_cong_succ (a: R) (b: R) [h: a = b] |- succ(a) = succ(b) := by {
+    calc { succ(a) = a + 1 by { rw r_succ_eq; }; = b + 1 by { rw h; }; = succ(b) by { rw <- r_succ_eq; }; };
+};
+proof examples.brocard_ramanujan_2026.r_add_succ (a: R) (b: R) |- a + succ(b) = succ(a + b) := by {
+    calc { a + succ(b) = a + (b + 1) by { rw r_succ_eq; }; = (a + b) + 1 by { rw <- r_add_assoc; }; = succ(a + b) by { rw <- r_succ_eq; }; };
+};
+proof examples.brocard_ramanujan_2026.r_mul_succ (a: R) (b: R) |- a * succ(b) = a * b + a := by {
+    calc { a * succ(b) = a * (b + 1) by { rw r_succ_eq; }; = a * b + a * 1 by { rw r_mul_add_l; }; = a * b + a by { rw r_mul_one; }; };
+};
+proof examples.brocard_ramanujan_2026.r_add_10 (a: R) |- a + 10 = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) := by {
+    calc {
+        a + 10 = succ(a + 9) by { rw r_add_succ; };
+               = succ(succ(a + 8)) by { rw r_add_succ; };
+               = succ(succ(succ(a + 7))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(a + 6)))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(a + 5))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(a + 4)))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(a + 3))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(a + 2)))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 1))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 0)))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) by { rw r_add_zero; };
+    };
+};
+proof examples.brocard_ramanujan_2026.mod_step (a: R) (b: R) (p: R) (q1: R) (r1: R) (q2: R) (r2: R)
+    [h1: a = p * q1 + r1] [h2: r1 * b = p * q2 + r2]
+    |- a * b = p * (q1 * b + q2) + r2 := by {
+    calc {
+        a * b = (p * q1 + r1) * b by { rw h1; };
+              = p * q1 * b + r1 * b by { rw r_mul_add_r; };
+              = p * q1 * b + (p * q2 + r2) by { rw h2; };
+              = p * (q1 * b + q2) + r2 by { ring; };
+    };
+};
+proof examples.brocard_ramanujan_2026.mod_close (f: R) (p: R) (q: R) (r: R) (a: R) (s: R)
+    [h1: f = p * q + r] [h2: r + 1 + a * a = p * s]
+    |- f + 1 + a * a = p * (q + s) := by {
+    calc {
+        f + 1 + a * a = (p * q + r) + 1 + a * a by { rw h1; };
+                      = p * q + (r + 1 + a * a) by { ring; };
+                      = p * q + p * s by { rw h2; };
+                      = p * (q + s) by { ring; };
+    };
+};
+proof examples.brocard_ramanujan_2026.scale10_step (a: R) (b: R) (c: R) (d: R) |- (10 * a + b) * (10 * c + d) = 10 * (10 * (a * c) + (a * d + b * c)) + b * d := by { ring; };
+proof examples.brocard_ramanujan_2026.mul_swap_l (a: R) (b: R) (c: R) |- a * (b * c) = b * (a * c) := by { ring; };
+proof examples.brocard_ramanujan_2026.mul_eq_r (a: R) (b: R) (c: R) [h: b = c] |- a * b = a * c := by { have ha: a = a := by { refl; }; apply eq_cong_mul(a, a, b, c) using ha, h; };
+proof examples.brocard_ramanujan_2026.add_eq_l (a: R) (b: R) (c: R) [h: a = b] |- a + c = b + c := by { have hc: c = c := by { refl; }; apply eq_cong_add(a, b, c, c) using h, hc; };
+
+proof examples.brocard_ramanujan_2026.brocard_sol_4 |- 4 * 3 * 2 * 1 + 1 = 5 * 5 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_sol_5 |- 5 * 4 * 3 * 2 * 1 + 1 = 11 * 11 := by { ring; };
+proof examples.brocard_ramanujan_2026.fact_5_eq |- 5 * 4 * 3 * 2 * 1 = 10 * 12 := by { ring; };
+proof examples.brocard_ramanujan_2026.fact_6_eq |- 6 * 5 * 4 * 3 * 2 * 1 = 10 * 72 := by {
+    calc {
+        6 * 5 * 4 * 3 * 2 * 1 = (((((6 * 5) * 4) * 3) * 2) * 1) by { refl; };
+                              = ((((6 * 5) * 4) * 3) * 2) by { rw r_mul_one; };
+                              = (((30 * 4) * 3) * 2) by { have h: 6 * 5 = 30 := by { ring; }; rw h; };
+                              = (((10 * 12) * 3) * 2) by { have h: 30 * 4 = 10 * 12 := by { ring; }; rw h; };
+                              = ((10 * (12 * 3)) * 2) by { rw r_mul_assoc(10, 12, 3); };
+                              = (10 * ((12 * 3) * 2)) by { rw r_mul_assoc(10, 12 * 3, 2); };
+                              = 10 * (36 * 2) by { have h: 12 * 3 = 36 := by { ring; }; rw h; };
+                              = 10 * 72 by { have h: 36 * 2 = 72 := by { ring; }; rw h; };
+    };
+};
+proof examples.brocard_ramanujan_2026.fact_7_eq |- 7 * 6 * 5 * 4 * 3 * 2 * 1 = 10 * (10 * 50 + 4) := by {
+    calc {
+        7 * 6 * 5 * 4 * 3 * 2 * 1 = ((((((7 * 6) * 5) * 4) * 3) * 2) * 1) by { refl; };
+                                  = (((((7 * 6) * 5) * 4) * 3) * 2) by { rw r_mul_one; };
+                                  = ((((42 * 5) * 4) * 3) * 2) by { have h: 7 * 6 = 42 := by { ring; }; rw h; };
+                                  = ((((10 * 21) * 4) * 3) * 2) by { have h: 42 * 5 = 10 * 21 := by { ring; }; rw h; };
+                                  = (((10 * (21 * 4)) * 3) * 2) by { rw r_mul_assoc(10, 21, 4); };
+                                  = ((10 * ((21 * 4) * 3)) * 2) by { rw r_mul_assoc(10, 21 * 4, 3); };
+                                  = (10 * (((21 * 4) * 3) * 2)) by { rw r_mul_assoc(10, (21 * 4) * 3, 2); };
+                                  = 10 * ((84 * 3) * 2) by { have h: 21 * 4 = 84 := by { ring; }; rw h; };
+                                  = 10 * ((10 * 25 + 2) * 2) by { have h: 84 * 3 = 10 * 25 + 2 := by { ring; }; rw h; };
+                                  = 10 * (10 * 50 + 4) by { have h: (10 * 25 + 2) * 2 = 10 * 50 + 4 := by { ring; }; rw h; };
+    };
+};
+proof examples.brocard_ramanujan_2026.ten_50_plus_4 |- 10 * 50 + 4 = 10 * (7 * 7) + (7 * 1 + 1 * 7) := by { ring; };
+proof examples.brocard_ramanujan_2026.ten_7_plus_1 |- 10 * 7 + 1 = 71 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_sol_7 |- 7 * 6 * 5 * 4 * 3 * 2 * 1 + 1 = 71 * 71 := by {
+    calc {
+        7 * 6 * 5 * 4 * 3 * 2 * 1 + 1 = 10 * (10 * 50 + 4) + 1 by { rw fact_7_eq; };
+                                      = 10 * (10 * (7 * 7) + (7 * 1 + 1 * 7)) + 1 by { rw ten_50_plus_4; };
+                                      = 10 * (10 * (7 * 7) + (7 * 1 + 1 * 7)) + 1 * 1 by { rw <- r_mul_one(1); };
+                                      = (10 * 7 + 1) * (10 * 7 + 1) by { rw <- scale10_step(7, 1, 7, 1); };
+                                      = 71 * 71 by { rw ten_7_plus_1; };
+    };
+};
+proof examples.brocard_ramanujan_2026.brocard_excl_0_low |- 1 * 1 + 1 = 1 + 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_excl_0_high |- (1 + 1) + 2 = 2 * 2 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_excl_2_mod4 |- 2 * 1 + 1 = 4 * 0 + 3 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_excl_3_mod4 |- 3 * 2 * 1 + 1 = 4 * 1 + 3 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_excl_6_low |- 26 * 26 + 45 = 6 * 5 * 4 * 3 * 2 * 1 + 1 := by {
+    calc {
+        26 * 26 + 45 = (10 * 2 + 6) * (10 * 2 + 6) + 45 by { have h26: 26 = 10 * 2 + 6 := by { ring; }; rw h26; };
+                     = (10 * (10 * (2 * 2) + (2 * 6 + 6 * 2)) + 6 * 6) + 45 by { rw scale10_step(2, 6, 2, 6); };
+                     = 10 * (10 * (2 * 2) + (2 * 6 + 6 * 2)) + (6 * 6 + 45) by { rw r_add_assoc; };
+                     = 10 * 64 + (6 * 6 + 45) by { have h1: 10 * (2 * 2) + (2 * 6 + 6 * 2) = 64 := by { ring; }; rw h1; };
+                     = 10 * 64 + 81 by { have h2: 6 * 6 + 45 = 81 := by { ring; }; rw h2; };
+                     = 10 * 64 + (10 * 8 + 1) by { have h: 81 = 10 * 8 + 1 := by { ring; }; rw h; };
+                     = (10 * 64 + 10 * 8) + 1 by { rw <- r_add_assoc; };
+                     = 10 * (64 + 8) + 1 by { rw <- r_mul_add_l; };
+                     = 10 * 72 + 1 by { have h: 64 + 8 = 72 := by { ring; }; rw h; };
+                     = 6 * 5 * 4 * 3 * 2 * 1 + 1 by { rw <- fact_6_eq; };
+    };
+};
+proof examples.brocard_ramanujan_2026.brocard_excl_6_high |- (6 * 5 * 4 * 3 * 2 * 1 + 1) + 8 = 27 * 27 := by {
+    calc {
+        (6 * 5 * 4 * 3 * 2 * 1 + 1) + 8 = (10 * 72 + 1) + 8 by { rw fact_6_eq; };
+                                        = 10 * 72 + (1 + 8) by { rw r_add_assoc; };
+                                        = 10 * 72 + 9 by { have h: 1 + 8 = 9 := by { ring; }; rw h; };
+                                        = 10 * (68 + 4) + 9 by { have h: 72 = 68 + 4 := by { ring; }; rw h; };
+                                        = (10 * 68 + 10 * 4) + 9 by { rw r_mul_add_l; };
+                                        = 10 * 68 + (10 * 4 + 9) by { rw r_add_assoc; };
+                                        = 10 * (10 * (2 * 2) + (2 * 7 + 7 * 2)) + (10 * 4 + 9) by { have h1: 68 = 10 * (2 * 2) + (2 * 7 + 7 * 2) := by { ring; }; rw h1; };
+                                        = 10 * (10 * (2 * 2) + (2 * 7 + 7 * 2)) + 7 * 7 by { have h2: 10 * 4 + 9 = 7 * 7 := by { ring; }; rw h2; };
+                                        = (10 * 2 + 7) * (10 * 2 + 7) by { rw <- scale10_step(2, 7, 2, 7); };
+                                        = 27 * 27 by { have h27: 10 * 2 + 7 = 27 := by { ring; }; rw h27; };
+    };
+};
+proof examples.brocard_ramanujan_2026.brocard_excl_6_mod7 |- 6 * 5 * 4 * 3 * 2 * 1 + 1 = 7 * 103 := by {
+    calc {
+        6 * 5 * 4 * 3 * 2 * 1 + 1 = 10 * 72 + 1 by { rw fact_6_eq; };
+                                  = 10 * (7 * 10 + 2) + 1 by { have h: 72 = 7 * 10 + 2 := by { ring; }; rw h; };
+                                  = (10 * (7 * 10) + 10 * 2) + 1 by { rw r_mul_add_l; };
+                                  = 10 * (7 * 10) + (10 * 2 + 1) by { rw r_add_assoc; };
+                                  = 7 * (10 * 10) + (10 * 2 + 1) by { rw mul_swap_l(10, 7, 10); };
+                                  = 7 * (10 * 10) + 7 * 3 by { have h2: 10 * 2 + 1 = 7 * 3 := by { ring; }; rw h2; };
+                                  = 7 * (10 * 10 + 3) by { rw <- r_mul_add_l; };
+                                  = 7 * 103 by { have h: 10 * 10 + 3 = 103 := by { ring; }; rw h; };
+    };
+};
+proof examples.brocard_ramanujan_2026.brocard_mod_n2_p7 |- 2 * 1 + 1 + 2 * 2 = 7 * 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p11_k2 |- f2 = 11 * 0 + 2 := by { unfold f2; ring; };
+proof examples.brocard_ramanujan_2026.ms_p11_k3 |- 2 * 3 = 11 * 0 + 6 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p11_k3 |- f3 = 11 * 0 + 6 := by { unfold f3; have __h1: f2 = 11 * 0 + 2 := by { exact mf_p11_k2; }; have __h2: 2 * 3 = 11 * 0 + 6 := by { exact ms_p11_k3; }; have __hs: f2 * 3 = 11 * (0 * 3 + 0) + 6 := by { apply mod_step(f2, 3, 11, 0, 2, 0, 6) using __h1, __h2; }; calc { f2 * 3 = 11 * (0 * 3 + 0) + 6 by { rw __hs; }; = 11 * 0 + 6 by { have __hq: 0 * 3 + 0 = 0 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p11_k4 |- 6 * 4 = 11 * 2 + 2 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p11_k4 |- f4 = 11 * 2 + 2 := by { unfold f4; have __h1: f3 = 11 * 0 + 6 := by { exact mf_p11_k3; }; have __h2: 6 * 4 = 11 * 2 + 2 := by { exact ms_p11_k4; }; have __hs: f3 * 4 = 11 * (0 * 4 + 2) + 2 := by { apply mod_step(f3, 4, 11, 0, 6, 2, 2) using __h1, __h2; }; calc { f3 * 4 = 11 * (0 * 4 + 2) + 2 by { rw __hs; }; = 11 * 2 + 2 by { have __hq: 0 * 4 + 2 = 2 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p11_k5 |- 2 * 5 = 11 * 0 + 10 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p11_k5 |- f5 = 11 * (2 * 5) + 10 := by { unfold f5; have __h1: f4 = 11 * 2 + 2 := by { exact mf_p11_k4; }; have __h2: 2 * 5 = 11 * 0 + 10 := by { exact ms_p11_k5; }; have __hs: f4 * 5 = 11 * (2 * 5 + 0) + 10 := by { apply mod_step(f4, 5, 11, 2, 2, 0, 10) using __h1, __h2; }; calc { f4 * 5 = 11 * (2 * 5 + 0) + 10 by { rw __hs; }; = 11 * (2 * 5) + 10 by { rw r_add_zero; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p11_k6 |- 10 * 6 = 11 * 5 + 5 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p11_k6 |- f6 = 11 * ((2 * 5) * 6 + 5) + 5 := by { unfold f6; have __h1: f5 = 11 * (2 * 5) + 10 := by { exact mf_p11_k5; }; have __h2: 10 * 6 = 11 * 5 + 5 := by { exact ms_p11_k6; }; apply mod_step(f5, 6, 11, (2 * 5), 10, 5, 5) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p11_k7 |- 5 * 7 = 11 * 3 + 2 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p11_k7 |- f7 = 11 * (((2 * 5) * 6 + 5) * 7 + 3) + 2 := by { unfold f7; have __h1: f6 = 11 * ((2 * 5) * 6 + 5) + 5 := by { exact mf_p11_k6; }; have __h2: 5 * 7 = 11 * 3 + 2 := by { exact ms_p11_k7; }; apply mod_step(f6, 7, 11, ((2 * 5) * 6 + 5), 5, 3, 2) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p11_k8 |- 2 * 8 = 11 * 1 + 5 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p11_k8 |- f8 = 11 * ((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) + 5 := by { unfold f8; have __h1: f7 = 11 * (((2 * 5) * 6 + 5) * 7 + 3) + 2 := by { exact mf_p11_k7; }; have __h2: 2 * 8 = 11 * 1 + 5 := by { exact ms_p11_k8; }; apply mod_step(f7, 8, 11, (((2 * 5) * 6 + 5) * 7 + 3), 2, 1, 5) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mc_n8_p11 |- 5 + 1 + 4 * 4 = 11 * 2 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_mod_n8_p11 |- f8 + 1 + 4 * 4 = 11 * (((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) + 2) := by { have __h1: f8 = 11 * ((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) + 5 := by { exact mf_p11_k8; }; have __h2: 5 + 1 + 4 * 4 = 11 * 2 := by { exact mc_n8_p11; }; apply mod_close(f8, 11, ((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1), 5, 4, 2) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p11_k9 |- 5 * 9 = 11 * 4 + 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p11_k9 |- f9 = 11 * (((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) * 9 + 4) + 1 := by { unfold f9; have __h1: f8 = 11 * ((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) + 5 := by { exact mf_p11_k8; }; have __h2: 5 * 9 = 11 * 4 + 1 := by { exact ms_p11_k9; }; apply mod_step(f8, 9, 11, ((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1), 5, 4, 1) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mc_n9_p11 |- 1 + 1 + 3 * 3 = 11 * 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_mod_n9_p11 |- f9 + 1 + 3 * 3 = 11 * ((((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) * 9 + 4) + 1) := by { have __h1: f9 = 11 * (((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) * 9 + 4) + 1 := by { exact mf_p11_k9; }; have __h2: 1 + 1 + 3 * 3 = 11 * 1 := by { exact mc_n9_p11; }; apply mod_close(f9, 11, (((((2 * 5) * 6 + 5) * 7 + 3) * 8 + 1) * 9 + 4), 1, 3, 1) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mf_p19_k2 |- f2 = 19 * 0 + 2 := by { unfold f2; ring; };
+proof examples.brocard_ramanujan_2026.ms_p19_k3 |- 2 * 3 = 19 * 0 + 6 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p19_k3 |- f3 = 19 * 0 + 6 := by { unfold f3; have __h1: f2 = 19 * 0 + 2 := by { exact mf_p19_k2; }; have __h2: 2 * 3 = 19 * 0 + 6 := by { exact ms_p19_k3; }; have __hs: f2 * 3 = 19 * (0 * 3 + 0) + 6 := by { apply mod_step(f2, 3, 19, 0, 2, 0, 6) using __h1, __h2; }; calc { f2 * 3 = 19 * (0 * 3 + 0) + 6 by { rw __hs; }; = 19 * 0 + 6 by { have __hq: 0 * 3 + 0 = 0 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p19_k4 |- 6 * 4 = 19 * 1 + 5 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p19_k4 |- f4 = 19 * 1 + 5 := by { unfold f4; have __h1: f3 = 19 * 0 + 6 := by { exact mf_p19_k3; }; have __h2: 6 * 4 = 19 * 1 + 5 := by { exact ms_p19_k4; }; have __hs: f3 * 4 = 19 * (0 * 4 + 1) + 5 := by { apply mod_step(f3, 4, 19, 0, 6, 1, 5) using __h1, __h2; }; calc { f3 * 4 = 19 * (0 * 4 + 1) + 5 by { rw __hs; }; = 19 * 1 + 5 by { have __hq: 0 * 4 + 1 = 1 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p19_k5 |- 5 * 5 = 19 * 1 + 6 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p19_k5 |- f5 = 19 * (1 * 5 + 1) + 6 := by { unfold f5; have __h1: f4 = 19 * 1 + 5 := by { exact mf_p19_k4; }; have __h2: 5 * 5 = 19 * 1 + 6 := by { exact ms_p19_k5; }; apply mod_step(f4, 5, 19, 1, 5, 1, 6) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p19_k6 |- 6 * 6 = 19 * 1 + 17 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p19_k6 |- f6 = 19 * ((1 * 5 + 1) * 6 + 1) + 17 := by { unfold f6; have __h1: f5 = 19 * (1 * 5 + 1) + 6 := by { exact mf_p19_k5; }; have __h2: 6 * 6 = 19 * 1 + 17 := by { exact ms_p19_k6; }; apply mod_step(f5, 6, 19, (1 * 5 + 1), 6, 1, 17) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p19_k7 |- 17 * 7 = 19 * 6 + 5 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p19_k7 |- f7 = 19 * (((1 * 5 + 1) * 6 + 1) * 7 + 6) + 5 := by { unfold f7; have __h1: f6 = 19 * ((1 * 5 + 1) * 6 + 1) + 17 := by { exact mf_p19_k6; }; have __h2: 17 * 7 = 19 * 6 + 5 := by { exact ms_p19_k7; }; apply mod_step(f6, 7, 19, ((1 * 5 + 1) * 6 + 1), 17, 6, 5) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p19_k8 |- 5 * 8 = 19 * 2 + 2 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p19_k8 |- f8 = 19 * ((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) + 2 := by { unfold f8; have __h1: f7 = 19 * (((1 * 5 + 1) * 6 + 1) * 7 + 6) + 5 := by { exact mf_p19_k7; }; have __h2: 5 * 8 = 19 * 2 + 2 := by { exact ms_p19_k8; }; apply mod_step(f7, 8, 19, (((1 * 5 + 1) * 6 + 1) * 7 + 6), 5, 2, 2) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p19_k9 |- 2 * 9 = 19 * 0 + 18 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p19_k9 |- f9 = 19 * (((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) + 18 := by { unfold f9; have __h1: f8 = 19 * ((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) + 2 := by { exact mf_p19_k8; }; have __h2: 2 * 9 = 19 * 0 + 18 := by { exact ms_p19_k9; }; have __hs: f8 * 9 = 19 * (((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9 + 0) + 18 := by { apply mod_step(f8, 9, 19, ((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2), 2, 0, 18) using __h1, __h2; }; calc { f8 * 9 = 19 * (((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9 + 0) + 18 by { rw __hs; }; = 19 * (((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) + 18 by { rw r_add_zero; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p19_k10 |- 18 * 10 = 19 * 9 + 9 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p19_k10 |- f10 = 19 * ((((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) * 10 + 9) + 9 := by { unfold f10; have __h1: f9 = 19 * (((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) + 18 := by { exact mf_p19_k9; }; have __h2: 18 * 10 = 19 * 9 + 9 := by { exact ms_p19_k10; }; apply mod_step(f9, 10, 19, (((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9), 18, 9, 9) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mc_n10_p19 |- 9 + 1 + 3 * 3 = 19 * 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_mod_n10_p19 |- f10 + 1 + 3 * 3 = 19 * (((((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) * 10 + 9) + 1) := by { have __h1: f10 = 19 * ((((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) * 10 + 9) + 9 := by { exact mf_p19_k10; }; have __h2: 9 + 1 + 3 * 3 = 19 * 1 := by { exact mc_n10_p19; }; apply mod_close(f10, 19, ((((((1 * 5 + 1) * 6 + 1) * 7 + 6) * 8 + 2) * 9) * 10 + 9), 9, 3, 1) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mf_p31_k2 |- f2 = 31 * 0 + 2 := by { unfold f2; ring; };
+proof examples.brocard_ramanujan_2026.ms_p31_k3 |- 2 * 3 = 31 * 0 + 6 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k3 |- f3 = 31 * 0 + 6 := by { unfold f3; have __h1: f2 = 31 * 0 + 2 := by { exact mf_p31_k2; }; have __h2: 2 * 3 = 31 * 0 + 6 := by { exact ms_p31_k3; }; have __hs: f2 * 3 = 31 * (0 * 3 + 0) + 6 := by { apply mod_step(f2, 3, 31, 0, 2, 0, 6) using __h1, __h2; }; calc { f2 * 3 = 31 * (0 * 3 + 0) + 6 by { rw __hs; }; = 31 * 0 + 6 by { have __hq: 0 * 3 + 0 = 0 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p31_k4 |- 6 * 4 = 31 * 0 + 24 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k4 |- f4 = 31 * 0 + 24 := by { unfold f4; have __h1: f3 = 31 * 0 + 6 := by { exact mf_p31_k3; }; have __h2: 6 * 4 = 31 * 0 + 24 := by { exact ms_p31_k4; }; have __hs: f3 * 4 = 31 * (0 * 4 + 0) + 24 := by { apply mod_step(f3, 4, 31, 0, 6, 0, 24) using __h1, __h2; }; calc { f3 * 4 = 31 * (0 * 4 + 0) + 24 by { rw __hs; }; = 31 * 0 + 24 by { have __hq: 0 * 4 + 0 = 0 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p31_k5 |- 24 * 5 = 31 * 3 + 27 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k5 |- f5 = 31 * 3 + 27 := by { unfold f5; have __h1: f4 = 31 * 0 + 24 := by { exact mf_p31_k4; }; have __h2: 24 * 5 = 31 * 3 + 27 := by { exact ms_p31_k5; }; have __hs: f4 * 5 = 31 * (0 * 5 + 3) + 27 := by { apply mod_step(f4, 5, 31, 0, 24, 3, 27) using __h1, __h2; }; calc { f4 * 5 = 31 * (0 * 5 + 3) + 27 by { rw __hs; }; = 31 * 3 + 27 by { have __hq: 0 * 5 + 3 = 3 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p31_k6 |- 27 * 6 = 31 * 5 + 7 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k6 |- f6 = 31 * (3 * 6 + 5) + 7 := by { unfold f6; have __h1: f5 = 31 * 3 + 27 := by { exact mf_p31_k5; }; have __h2: 27 * 6 = 31 * 5 + 7 := by { exact ms_p31_k6; }; apply mod_step(f5, 6, 31, 3, 27, 5, 7) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p31_k7 |- 7 * 7 = 31 * 1 + 18 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k7 |- f7 = 31 * ((3 * 6 + 5) * 7 + 1) + 18 := by { unfold f7; have __h1: f6 = 31 * (3 * 6 + 5) + 7 := by { exact mf_p31_k6; }; have __h2: 7 * 7 = 31 * 1 + 18 := by { exact ms_p31_k7; }; apply mod_step(f6, 7, 31, (3 * 6 + 5), 7, 1, 18) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p31_k8 |- 18 * 8 = 31 * 4 + 20 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k8 |- f8 = 31 * (((3 * 6 + 5) * 7 + 1) * 8 + 4) + 20 := by { unfold f8; have __h1: f7 = 31 * ((3 * 6 + 5) * 7 + 1) + 18 := by { exact mf_p31_k7; }; have __h2: 18 * 8 = 31 * 4 + 20 := by { exact ms_p31_k8; }; apply mod_step(f7, 8, 31, ((3 * 6 + 5) * 7 + 1), 18, 4, 20) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p31_k9 |- 20 * 9 = 31 * 5 + 25 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k9 |- f9 = 31 * ((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) + 25 := by { unfold f9; have __h1: f8 = 31 * (((3 * 6 + 5) * 7 + 1) * 8 + 4) + 20 := by { exact mf_p31_k8; }; have __h2: 20 * 9 = 31 * 5 + 25 := by { exact ms_p31_k9; }; apply mod_step(f8, 9, 31, (((3 * 6 + 5) * 7 + 1) * 8 + 4), 20, 5, 25) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p31_k10 |- 25 * 10 = 31 * 8 + 2 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k10 |- f10 = 31 * (((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) + 2 := by { unfold f10; have __h1: f9 = 31 * ((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) + 25 := by { exact mf_p31_k9; }; have __h2: 25 * 10 = 31 * 8 + 2 := by { exact ms_p31_k10; }; apply mod_step(f9, 10, 31, ((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5), 25, 8, 2) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p31_k11 |- 2 * 11 = 31 * 0 + 22 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k11 |- f11 = 31 * ((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) + 22 := by { unfold f11; have __h1: f10 = 31 * (((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) + 2 := by { exact mf_p31_k10; }; have __h2: 2 * 11 = 31 * 0 + 22 := by { exact ms_p31_k11; }; have __hs: f10 * 11 = 31 * ((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11 + 0) + 22 := by { apply mod_step(f10, 11, 31, (((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8), 2, 0, 22) using __h1, __h2; }; calc { f10 * 11 = 31 * ((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11 + 0) + 22 by { rw __hs; }; = 31 * ((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) + 22 by { rw r_add_zero; }; }; };
+proof examples.brocard_ramanujan_2026.mc_n11_p31 |- 22 + 1 + 15 * 15 = 31 * 8 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_mod_n11_p31 |- f11 + 1 + 15 * 15 = 31 * (((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) + 8) := by { have __h1: f11 = 31 * ((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) + 22 := by { exact mf_p31_k11; }; have __h2: 22 + 1 + 15 * 15 = 31 * 8 := by { exact mc_n11_p31; }; apply mod_close(f11, 31, ((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11), 22, 15, 8) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p31_k12 |- 22 * 12 = 31 * 8 + 16 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k12 |- f12 = 31 * (((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) + 16 := by { unfold f12; have __h1: f11 = 31 * ((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) + 22 := by { exact mf_p31_k11; }; have __h2: 22 * 12 = 31 * 8 + 16 := by { exact ms_p31_k12; }; apply mod_step(f11, 12, 31, ((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11), 22, 8, 16) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mc_n12_p31 |- 16 + 1 + 13 * 13 = 31 * 6 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_mod_n12_p31 |- f12 + 1 + 13 * 13 = 31 * ((((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) + 6) := by { have __h1: f12 = 31 * (((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) + 16 := by { exact mf_p31_k12; }; have __h2: 16 + 1 + 13 * 13 = 31 * 6 := by { exact mc_n12_p31; }; apply mod_close(f12, 31, (((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8), 16, 13, 6) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p31_k13 |- 16 * 13 = 31 * 6 + 22 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k13 |- f13 = 31 * ((((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) * 13 + 6) + 22 := by { unfold f13; have __h1: f12 = 31 * (((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) + 16 := by { exact mf_p31_k12; }; have __h2: 16 * 13 = 31 * 6 + 22 := by { exact ms_p31_k13; }; apply mod_step(f12, 13, 31, (((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8), 16, 6, 22) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p31_k14 |- 22 * 14 = 31 * 9 + 29 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p31_k14 |- f14 = 31 * (((((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) * 13 + 6) * 14 + 9) + 29 := by { unfold f14; have __h1: f13 = 31 * ((((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) * 13 + 6) + 22 := by { exact mf_p31_k13; }; have __h2: 22 * 14 = 31 * 9 + 29 := by { exact ms_p31_k14; }; apply mod_step(f13, 14, 31, ((((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) * 13 + 6), 22, 9, 29) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mc_n14_p31 |- 29 + 1 + 1 * 1 = 31 * 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_mod_n14_p31 |- f14 + 1 + 1 * 1 = 31 * ((((((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) * 13 + 6) * 14 + 9) + 1) := by { have __h1: f14 = 31 * (((((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) * 13 + 6) * 14 + 9) + 29 := by { exact mf_p31_k14; }; have __h2: 29 + 1 + 1 * 1 = 31 * 1 := by { exact mc_n14_p31; }; apply mod_close(f14, 31, (((((((((3 * 6 + 5) * 7 + 1) * 8 + 4) * 9 + 5) * 10 + 8) * 11) * 12 + 8) * 13 + 6) * 14 + 9), 29, 1, 1) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mf_p23_k2 |- f2 = 23 * 0 + 2 := by { unfold f2; ring; };
+proof examples.brocard_ramanujan_2026.ms_p23_k3 |- 2 * 3 = 23 * 0 + 6 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k3 |- f3 = 23 * 0 + 6 := by { unfold f3; have __h1: f2 = 23 * 0 + 2 := by { exact mf_p23_k2; }; have __h2: 2 * 3 = 23 * 0 + 6 := by { exact ms_p23_k3; }; have __hs: f2 * 3 = 23 * (0 * 3 + 0) + 6 := by { apply mod_step(f2, 3, 23, 0, 2, 0, 6) using __h1, __h2; }; calc { f2 * 3 = 23 * (0 * 3 + 0) + 6 by { rw __hs; }; = 23 * 0 + 6 by { have __hq: 0 * 3 + 0 = 0 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p23_k4 |- 6 * 4 = 23 * 1 + 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k4 |- f4 = 23 * 1 + 1 := by { unfold f4; have __h1: f3 = 23 * 0 + 6 := by { exact mf_p23_k3; }; have __h2: 6 * 4 = 23 * 1 + 1 := by { exact ms_p23_k4; }; have __hs: f3 * 4 = 23 * (0 * 4 + 1) + 1 := by { apply mod_step(f3, 4, 23, 0, 6, 1, 1) using __h1, __h2; }; calc { f3 * 4 = 23 * (0 * 4 + 1) + 1 by { rw __hs; }; = 23 * 1 + 1 by { have __hq: 0 * 4 + 1 = 1 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p23_k5 |- 1 * 5 = 23 * 0 + 5 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k5 |- f5 = 23 * (1 * 5) + 5 := by { unfold f5; have __h1: f4 = 23 * 1 + 1 := by { exact mf_p23_k4; }; have __h2: 1 * 5 = 23 * 0 + 5 := by { exact ms_p23_k5; }; have __hs: f4 * 5 = 23 * (1 * 5 + 0) + 5 := by { apply mod_step(f4, 5, 23, 1, 1, 0, 5) using __h1, __h2; }; calc { f4 * 5 = 23 * (1 * 5 + 0) + 5 by { rw __hs; }; = 23 * (1 * 5) + 5 by { rw r_add_zero; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p23_k6 |- 5 * 6 = 23 * 1 + 7 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k6 |- f6 = 23 * ((1 * 5) * 6 + 1) + 7 := by { unfold f6; have __h1: f5 = 23 * (1 * 5) + 5 := by { exact mf_p23_k5; }; have __h2: 5 * 6 = 23 * 1 + 7 := by { exact ms_p23_k6; }; apply mod_step(f5, 6, 23, (1 * 5), 5, 1, 7) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p23_k7 |- 7 * 7 = 23 * 2 + 3 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k7 |- f7 = 23 * (((1 * 5) * 6 + 1) * 7 + 2) + 3 := by { unfold f7; have __h1: f6 = 23 * ((1 * 5) * 6 + 1) + 7 := by { exact mf_p23_k6; }; have __h2: 7 * 7 = 23 * 2 + 3 := by { exact ms_p23_k7; }; apply mod_step(f6, 7, 23, ((1 * 5) * 6 + 1), 7, 2, 3) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p23_k8 |- 3 * 8 = 23 * 1 + 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k8 |- f8 = 23 * ((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) + 1 := by { unfold f8; have __h1: f7 = 23 * (((1 * 5) * 6 + 1) * 7 + 2) + 3 := by { exact mf_p23_k7; }; have __h2: 3 * 8 = 23 * 1 + 1 := by { exact ms_p23_k8; }; apply mod_step(f7, 8, 23, (((1 * 5) * 6 + 1) * 7 + 2), 3, 1, 1) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p23_k9 |- 1 * 9 = 23 * 0 + 9 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k9 |- f9 = 23 * (((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) + 9 := by { unfold f9; have __h1: f8 = 23 * ((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) + 1 := by { exact mf_p23_k8; }; have __h2: 1 * 9 = 23 * 0 + 9 := by { exact ms_p23_k9; }; have __hs: f8 * 9 = 23 * (((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9 + 0) + 9 := by { apply mod_step(f8, 9, 23, ((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1), 1, 0, 9) using __h1, __h2; }; calc { f8 * 9 = 23 * (((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9 + 0) + 9 by { rw __hs; }; = 23 * (((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) + 9 by { rw r_add_zero; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p23_k10 |- 9 * 10 = 23 * 3 + 21 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k10 |- f10 = 23 * ((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) + 21 := by { unfold f10; have __h1: f9 = 23 * (((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) + 9 := by { exact mf_p23_k9; }; have __h2: 9 * 10 = 23 * 3 + 21 := by { exact ms_p23_k10; }; apply mod_step(f9, 10, 23, (((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9), 9, 3, 21) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p23_k11 |- 21 * 11 = 23 * 10 + 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k11 |- f11 = 23 * (((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) + 1 := by { unfold f11; have __h1: f10 = 23 * ((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) + 21 := by { exact mf_p23_k10; }; have __h2: 21 * 11 = 23 * 10 + 1 := by { exact ms_p23_k11; }; apply mod_step(f10, 11, 23, ((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3), 21, 10, 1) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p23_k12 |- 1 * 12 = 23 * 0 + 12 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k12 |- f12 = 23 * ((((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) * 12) + 12 := by { unfold f12; have __h1: f11 = 23 * (((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) + 1 := by { exact mf_p23_k11; }; have __h2: 1 * 12 = 23 * 0 + 12 := by { exact ms_p23_k12; }; have __hs: f11 * 12 = 23 * ((((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) * 12 + 0) + 12 := by { apply mod_step(f11, 12, 23, (((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10), 1, 0, 12) using __h1, __h2; }; calc { f11 * 12 = 23 * ((((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) * 12 + 0) + 12 by { rw __hs; }; = 23 * ((((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) * 12) + 12 by { rw r_add_zero; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p23_k13 |- 12 * 13 = 23 * 6 + 18 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p23_k13 |- f13 = 23 * (((((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) * 12) * 13 + 6) + 18 := by { unfold f13; have __h1: f12 = 23 * ((((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) * 12) + 12 := by { exact mf_p23_k12; }; have __h2: 12 * 13 = 23 * 6 + 18 := by { exact ms_p23_k13; }; apply mod_step(f12, 13, 23, ((((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) * 12), 12, 6, 18) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mc_n13_p23 |- 18 + 1 + 2 * 2 = 23 * 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_mod_n13_p23 |- f13 + 1 + 2 * 2 = 23 * ((((((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) * 12) * 13 + 6) + 1) := by { have __h1: f13 = 23 * (((((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) * 12) * 13 + 6) + 18 := by { exact mf_p23_k13; }; have __h2: 18 + 1 + 2 * 2 = 23 * 1 := by { exact mc_n13_p23; }; apply mod_close(f13, 23, (((((((((1 * 5) * 6 + 1) * 7 + 2) * 8 + 1) * 9) * 10 + 3) * 11 + 10) * 12) * 13 + 6), 18, 2, 1) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mf_p43_k2 |- f2 = 43 * 0 + 2 := by { unfold f2; ring; };
+proof examples.brocard_ramanujan_2026.ms_p43_k3 |- 2 * 3 = 43 * 0 + 6 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k3 |- f3 = 43 * 0 + 6 := by { unfold f3; have __h1: f2 = 43 * 0 + 2 := by { exact mf_p43_k2; }; have __h2: 2 * 3 = 43 * 0 + 6 := by { exact ms_p43_k3; }; have __hs: f2 * 3 = 43 * (0 * 3 + 0) + 6 := by { apply mod_step(f2, 3, 43, 0, 2, 0, 6) using __h1, __h2; }; calc { f2 * 3 = 43 * (0 * 3 + 0) + 6 by { rw __hs; }; = 43 * 0 + 6 by { have __hq: 0 * 3 + 0 = 0 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p43_k4 |- 6 * 4 = 43 * 0 + 24 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k4 |- f4 = 43 * 0 + 24 := by { unfold f4; have __h1: f3 = 43 * 0 + 6 := by { exact mf_p43_k3; }; have __h2: 6 * 4 = 43 * 0 + 24 := by { exact ms_p43_k4; }; have __hs: f3 * 4 = 43 * (0 * 4 + 0) + 24 := by { apply mod_step(f3, 4, 43, 0, 6, 0, 24) using __h1, __h2; }; calc { f3 * 4 = 43 * (0 * 4 + 0) + 24 by { rw __hs; }; = 43 * 0 + 24 by { have __hq: 0 * 4 + 0 = 0 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p43_k5 |- 24 * 5 = 43 * 2 + 34 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k5 |- f5 = 43 * 2 + 34 := by { unfold f5; have __h1: f4 = 43 * 0 + 24 := by { exact mf_p43_k4; }; have __h2: 24 * 5 = 43 * 2 + 34 := by { exact ms_p43_k5; }; have __hs: f4 * 5 = 43 * (0 * 5 + 2) + 34 := by { apply mod_step(f4, 5, 43, 0, 24, 2, 34) using __h1, __h2; }; calc { f4 * 5 = 43 * (0 * 5 + 2) + 34 by { rw __hs; }; = 43 * 2 + 34 by { have __hq: 0 * 5 + 2 = 2 := by { ring; }; rw __hq; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p43_k6 |- 34 * 6 = 43 * 4 + 32 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k6 |- f6 = 43 * (2 * 6 + 4) + 32 := by { unfold f6; have __h1: f5 = 43 * 2 + 34 := by { exact mf_p43_k5; }; have __h2: 34 * 6 = 43 * 4 + 32 := by { exact ms_p43_k6; }; apply mod_step(f5, 6, 43, 2, 34, 4, 32) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p43_k7 |- 32 * 7 = 43 * 5 + 9 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k7 |- f7 = 43 * ((2 * 6 + 4) * 7 + 5) + 9 := by { unfold f7; have __h1: f6 = 43 * (2 * 6 + 4) + 32 := by { exact mf_p43_k6; }; have __h2: 32 * 7 = 43 * 5 + 9 := by { exact ms_p43_k7; }; apply mod_step(f6, 7, 43, (2 * 6 + 4), 32, 5, 9) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p43_k8 |- 9 * 8 = 43 * 1 + 29 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k8 |- f8 = 43 * (((2 * 6 + 4) * 7 + 5) * 8 + 1) + 29 := by { unfold f8; have __h1: f7 = 43 * ((2 * 6 + 4) * 7 + 5) + 9 := by { exact mf_p43_k7; }; have __h2: 9 * 8 = 43 * 1 + 29 := by { exact ms_p43_k8; }; apply mod_step(f7, 8, 43, ((2 * 6 + 4) * 7 + 5), 9, 1, 29) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p43_k9 |- 29 * 9 = 43 * 6 + 3 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k9 |- f9 = 43 * ((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) + 3 := by { unfold f9; have __h1: f8 = 43 * (((2 * 6 + 4) * 7 + 5) * 8 + 1) + 29 := by { exact mf_p43_k8; }; have __h2: 29 * 9 = 43 * 6 + 3 := by { exact ms_p43_k9; }; apply mod_step(f8, 9, 43, (((2 * 6 + 4) * 7 + 5) * 8 + 1), 29, 6, 3) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p43_k10 |- 3 * 10 = 43 * 0 + 30 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k10 |- f10 = 43 * (((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) + 30 := by { unfold f10; have __h1: f9 = 43 * ((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) + 3 := by { exact mf_p43_k9; }; have __h2: 3 * 10 = 43 * 0 + 30 := by { exact ms_p43_k10; }; have __hs: f9 * 10 = 43 * (((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10 + 0) + 30 := by { apply mod_step(f9, 10, 43, ((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6), 3, 0, 30) using __h1, __h2; }; calc { f9 * 10 = 43 * (((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10 + 0) + 30 by { rw __hs; }; = 43 * (((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) + 30 by { rw r_add_zero; }; }; };
+proof examples.brocard_ramanujan_2026.ms_p43_k11 |- 30 * 11 = 43 * 7 + 29 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k11 |- f11 = 43 * ((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) + 29 := by { unfold f11; have __h1: f10 = 43 * (((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) + 30 := by { exact mf_p43_k10; }; have __h2: 30 * 11 = 43 * 7 + 29 := by { exact ms_p43_k11; }; apply mod_step(f10, 11, 43, (((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10), 30, 7, 29) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p43_k12 |- 29 * 12 = 43 * 8 + 4 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k12 |- f12 = 43 * (((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) + 4 := by { unfold f12; have __h1: f11 = 43 * ((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) + 29 := by { exact mf_p43_k11; }; have __h2: 29 * 12 = 43 * 8 + 4 := by { exact ms_p43_k12; }; apply mod_step(f11, 12, 43, ((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7), 29, 8, 4) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p43_k13 |- 4 * 13 = 43 * 1 + 9 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k13 |- f13 = 43 * ((((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) * 13 + 1) + 9 := by { unfold f13; have __h1: f12 = 43 * (((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) + 4 := by { exact mf_p43_k12; }; have __h2: 4 * 13 = 43 * 1 + 9 := by { exact ms_p43_k13; }; apply mod_step(f12, 13, 43, (((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8), 4, 1, 9) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p43_k14 |- 9 * 14 = 43 * 2 + 40 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k14 |- f14 = 43 * (((((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) * 13 + 1) * 14 + 2) + 40 := by { unfold f14; have __h1: f13 = 43 * ((((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) * 13 + 1) + 9 := by { exact mf_p43_k13; }; have __h2: 9 * 14 = 43 * 2 + 40 := by { exact ms_p43_k14; }; apply mod_step(f13, 14, 43, ((((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) * 13 + 1), 9, 2, 40) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.ms_p43_k15 |- 40 * 15 = 43 * 13 + 41 := by { ring; };
+proof examples.brocard_ramanujan_2026.mf_p43_k15 |- f15 = 43 * ((((((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) * 13 + 1) * 14 + 2) * 15 + 13) + 41 := by { unfold f15; have __h1: f14 = 43 * (((((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) * 13 + 1) * 14 + 2) + 40 := by { exact mf_p43_k14; }; have __h2: 40 * 15 = 43 * 13 + 41 := by { exact ms_p43_k15; }; apply mod_step(f14, 15, 43, (((((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) * 13 + 1) * 14 + 2), 40, 13, 41) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.mc_n15_p43 |- 41 + 1 + 1 * 1 = 43 * 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.brocard_mod_n15_p43 |- f15 + 1 + 1 * 1 = 43 * (((((((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) * 13 + 1) * 14 + 2) * 15 + 13) + 1) := by { have __h1: f15 = 43 * ((((((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) * 13 + 1) * 14 + 2) * 15 + 13) + 41 := by { exact mf_p43_k15; }; have __h2: 41 + 1 + 1 * 1 = 43 * 1 := by { exact mc_n15_p43; }; apply mod_close(f15, 43, ((((((((((2 * 6 + 4) * 7 + 5) * 8 + 1) * 9 + 6) * 10) * 11 + 7) * 12 + 8) * 13 + 1) * 14 + 2) * 15 + 13), 41, 1, 1) using __h1, __h2; };
+proof examples.brocard_ramanujan_2026.z4_sq_rem_0 (k: R) |- (4 * k + 0) * (4 * k + 0) = 4 * (4 * k * k + 0 * k + 0) + 0 := by { ring; };
+proof examples.brocard_ramanujan_2026.z4_sq_rem_1 (k: R) |- (4 * k + 1) * (4 * k + 1) = 4 * (4 * k * k + 2 * k + 0) + 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.z4_sq_rem_2 (k: R) |- (4 * k + 2) * (4 * k + 2) = 4 * (4 * k * k + 4 * k + 1) + 0 := by { ring; };
+proof examples.brocard_ramanujan_2026.z4_sq_rem_3 (k: R) |- (4 * k + 3) * (4 * k + 3) = 4 * (4 * k * k + 6 * k + 2) + 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.z7_neg1_nsq_0 (k: R) |- (7 * k + 0) * (7 * k + 0) + 1 = 7 * (7 * k * k + 0 * k + 0) + 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.z7_neg1_nsq_1 (k: R) |- (7 * k + 1) * (7 * k + 1) + 1 = 7 * (7 * k * k + 2 * k + 0) + 2 := by { ring; };
+proof examples.brocard_ramanujan_2026.z7_neg1_nsq_2 (k: R) |- (7 * k + 2) * (7 * k + 2) + 1 = 7 * (7 * k * k + 4 * k + 0) + 5 := by { ring; };
+proof examples.brocard_ramanujan_2026.z7_neg1_nsq_3 (k: R) |- (7 * k + 3) * (7 * k + 3) + 1 = 7 * (7 * k * k + 6 * k + 1) + 3 := by { ring; };
+proof examples.brocard_ramanujan_2026.z11_neg1_nsq_0 (k: R) |- (11 * k + 0) * (11 * k + 0) + 1 = 11 * (11 * k * k + 0 * k + 0) + 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.z11_neg1_nsq_1 (k: R) |- (11 * k + 1) * (11 * k + 1) + 1 = 11 * (11 * k * k + 2 * k + 0) + 2 := by { ring; };
+proof examples.brocard_ramanujan_2026.z11_neg1_nsq_2 (k: R) |- (11 * k + 2) * (11 * k + 2) + 1 = 11 * (11 * k * k + 4 * k + 0) + 5 := by { ring; };
+proof examples.brocard_ramanujan_2026.z11_neg1_nsq_3 (k: R) |- (11 * k + 3) * (11 * k + 3) + 1 = 11 * (11 * k * k + 6 * k + 0) + 10 := by { ring; };
+proof examples.brocard_ramanujan_2026.z11_neg1_nsq_4 (k: R) |- (11 * k + 4) * (11 * k + 4) + 1 = 11 * (11 * k * k + 8 * k + 1) + 6 := by { ring; };
+proof examples.brocard_ramanujan_2026.z11_neg1_nsq_5 (k: R) |- (11 * k + 5) * (11 * k + 5) + 1 = 11 * (11 * k * k + 10 * k + 2) + 4 := by { ring; };
+proof examples.brocard_ramanujan_2026.z19_neg1_nsq_0 (k: R) |- (19 * k + 0) * (19 * k + 0) + 1 = 19 * (19 * k * k + 0 * k + 0) + 1 := by { ring; };
+proof examples.brocard_ramanujan_2026.z19_neg1_nsq_1 (k: R) |- (19 * k + 1) * (19 * k + 1) + 1 = 19 * (19 * k * k + 2 * k + 0) + 2 := by { ring; };
+proof examples.brocard_ramanujan_2026.z19_neg1_nsq_2 (k: R) |- (19 * k + 2) * (19 * k + 2) + 1 = 19 * (19 * k * k + 4 * k + 0) + 5 := by { ring; };
+proof examples.brocard_ramanujan_2026.z19_neg1_nsq_3 (k: R) |- (19 * k + 3) * (19 * k + 3) + 1 = 19 * (19 * k * k + 6 * k + 0) + 10 := by { ring; };
+proof examples.brocard_ramanujan_2026.z19_neg1_nsq_4 (k: R) |- (19 * k + 4) * (19 * k + 4) + 1 = 19 * (19 * k * k + 8 * k + 0) + 17 := by { ring; };
+proof examples.brocard_ramanujan_2026.z19_neg1_nsq_5 (k: R) |- (19 * k + 5) * (19 * k + 5) + 1 = 19 * (19 * k * k + 10 * k + 1) + 7 := by { ring; };
+proof examples.brocard_ramanujan_2026.z19_neg1_nsq_6 (k: R) |- (19 * k + 6) * (19 * k + 6) + 1 = 19 * (19 * k * k + 12 * k + 1) + 18 := by { ring; };
+proof examples.brocard_ramanujan_2026.z19_neg1_nsq_7 (k: R) |- (19 * k + 7) * (19 * k + 7) + 1 = 19 * (19 * k * k + 14 * k + 2) + 12 := by { ring; };
+proof examples.brocard_ramanujan_2026.z19_neg1_nsq_8 (k: R) |- (19 * k + 8) * (19 * k + 8) + 1 = 19 * (19 * k * k + 16 * k + 3) + 8 := by { ring; };
+proof examples.brocard_ramanujan_2026.z19_neg1_nsq_9 (k: R) |- (19 * k + 9) * (19 * k + 9) + 1 = 19 * (19 * k * k + 18 * k + 4) + 6 := by { ring; };
+

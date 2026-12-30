@@ -1,0 +1,54 @@
+notebook zf_157_core;
+use examples.zf_157_core;
+
+// Core arithmetization primitives inspired by the Dec 12, 2026 zf_157
+// 157-state ZF consistency Turing machine (Alex Gu / google-deepmind/cryptids).
+//
+// HONEST SCOPE:
+// - test cells below are strictly EMPIRICAL CHECKS on finite grids (NOT a formal proof).
+// - prove cells below emit canonical MPB1 certificates dual-verified by
+//   frozen Layer 0 (C11 + Rust + WASM) with ZERO new axioms.
+// - The full 157-state Turing machine simulation and BB(157) unprovability
+//   result live in google-deepmind/cryptids (Lean 4) and are NOT proved here.
+
+define D(x, y) = (x + y) * (x + y + 1) + 2 * y
+define tag_eq(a, b) = 4 * D(a, b)
+define tag_mem(a, b) = 4 * D(a, b) + 1
+define tag_neg(a) = 4 * a + 2
+define tag_imp(a, b) = 4 * D(a, b) + 3
+define tag_kind(c) = c % 4
+define tag_payload(c) = c / 4
+
+compute D(0, 0)
+compute D(1, 0)
+compute D(0, 1)
+compute D(2, 3)
+compute tag_imp(0, 0)
+compute tag_kind(tag_imp(2, 3))
+compute tag_payload(tag_imp(2, 3))
+
+// Empirical finite-grid checks (NOT a formal proof)
+test for x in 0..12: D(x, 3) % 2 == 0 and D(x, 3) + 2 * x == D(3, x) + 2 * 3
+test for x in 0..12: tag_kind(tag_eq(x, 2)) == 0 and tag_kind(tag_mem(x, 2)) == 1 and tag_kind(tag_neg(x)) == 2 and tag_kind(tag_imp(x, 2)) == 3 and tag_payload(tag_imp(x, 2)) == D(x, 2)
+test for y in 0..20: D(0, y + 1) == D(1, y) + 2 and D(y + 1, 0) == D(0, y) + 2
+
+// Formal proof cells (dual-verified C11 + Rust + WASM Layer 0 certificates)
+prove cantor_diag_step_nb (x: Nat, y: Nat): cantor_d(x, y + 1) = cantor_d(x + 1, y) + 2:
+  = (x + (y + 1)) * (x + (y + 1) + 1) + 2 * (y + 1)
+  = ((x + 1) + y) * ((x + 1) + y + 1) + 2 * y + 2
+  = cantor_d(x + 1, y) + 2
+
+prove cantor_diag_wrap_nb (y: Nat): cantor_d(y + 1, 0) = cantor_d(0, y) + 2:
+  = ((y + 1) + 0) * ((y + 1) + 0 + 1) + 2 * 0
+  = (0 + y) * (0 + y + 1) + 2 * y + 2
+  = cantor_d(0, y) + 2
+
+prove cantor_swap_diff_nb (x: Nat, y: Nat): cantor_d(x, y) + 2 * x = cantor_d(y, x) + 2 * y:
+  = ((x + y) * (x + y + 1) + 2 * y) + 2 * x
+  = ((y + x) * (y + x + 1) + 2 * x) + 2 * y
+  = cantor_d(y, x) + 2 * y
+
+prove tag_step_wrap_nb (a: Nat, b: Nat): tag_eq(a, b) + 4 = 4 * (cantor_d(a, b) + 1):
+  = 4 * cantor_d(a, b) + 4
+  = 4 * cantor_d(a, b) + 4 * 1
+  = 4 * (cantor_d(a, b) + 1)
