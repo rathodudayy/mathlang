@@ -671,7 +671,7 @@
     const initialHash = (location.hash || '#verifier').slice(1);
     showView(initialHash, false);
     try {
-      const [idxRes] = await Promise.all([fetch('./index.json'), window.MathLangWasm.init('./wasm/libmathv.wasm')]);
+      const [idxRes] = await Promise.all([fetch('./index.json', { cache: 'no-cache' }), window.MathLangWasm.init('./wasm/libmathv.wasm')]);
       if (!idxRes.ok) throw new Error('Could not load index.json');
       indexData = await idxRes.json();
       statusBadge.className = 'badge badge-accept';
