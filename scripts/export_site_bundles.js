@@ -348,8 +348,55 @@ function main() {
       }
     }
 
+    // Export canonical nat_bin prefix spec for in-browser formal proof compilation (site/prover.js)
+    const phDir = path.join(tmp, 'ph_spec');
+    fs.mkdirSync(phDir, { recursive: true });
+    const phSpec = path.join(phDir, 'ph.mspec');
+    const phMath = path.join(phDir, 'ph.math');
+    fs.writeFileSync(phSpec, 'spec browser_ph;\nimport "std/core/nat_bin.mspec";\ntheorem __ph__ |- 0 = 0;\n');
+    fs.writeFileSync(phMath, 'import "' + phSpec.replace(/\\/g, '/') + '";\nproof browser_ph.__ph__ |- 0 = 0 := by { refl; };\n');
+    const phOut = run(['check', phMath, '--spec', phSpec, '--store', store, '--json']);
+    const phRc = JSON.parse(phOut);
+    const phMspb = fs.readFileSync(path.join(store, 'store', 'spec', phRc.spec_hash.slice(0, 2), phRc.spec_hash + '.mspb'));
+    const nbHash = JSON.parse(run(['hash', path.join(ROOT, 'std/core/nat_bin.mspec'), '--json']));
+    const termIdx = {};
+    const termHashes = {};
+    const sortHashes = {};
+    const stmtHashes = {};
+    const stmtIdx = {};
+    const axiomNames = [];
+    let tCounter = 0;
+    const axDecls = [];
+    const thmDecls = [];
+    for (const d of nbHash.declarations) {
+      if (d.kind === 'SORT') sortHashes[d.name] = d.hash;
+      else if (d.kind === 'TERM' || d.kind === 'DEF') { termIdx[d.name] = tCounter++; termHashes[d.name] = d.hash; }
+      else if (d.kind === 'AXIOM') { stmtHashes[d.name] = d.hash; axDecls.push(d.name); axiomNames.push(d.name); }
+      else if (d.kind === 'THEOREM') { stmtHashes[d.name] = d.hash; thmDecls.push(d.name); }
+    }
+    let sCounter = 0;
+    for (const nm of axDecls) stmtIdx[nm] = sCounter++;
+    for (const nm of thmDecls) stmtIdx[nm] = sCounter++;
+    // __ph__ |- 0 = 0 is the final 12 bytes of phMspb: [0x06, 0x00, 0x00, 0x01, eq, 0x02, 0x01, zero, 0x00, 0x01, zero, 0x00]
+    const tail = phMspb.slice(phMspb.length - 12);
+    if (tail[0] !== 0x06 || tail[1] !== 0x00 || tail[2] !== 0x00 || tail[3] !== 0x01 || tail[4] !== termIdx.eq) {
+      throw new Error('Unexpected MSP1 placeholder tail layout');
+    }
+    const prefixBody = phMspb.slice(12, phMspb.length - 12);
+    fs.writeFileSync(path.join(SITE, 'specs_core.json'), JSON.stringify({
+      nat_bin: {
+        prefix_body_b64: prefixBody.toString('base64'),
+        sort_hashes: sortHashes,
+        term_idx: termIdx,
+        term_hashes: termHashes,
+        stmt_hashes: stmtHashes,
+        stmt_idx: stmtIdx,
+        axiom_names: axiomNames,
+      },
+    }));
+
     const index = {
-      version: '0.3.0',
+      version: '0.4.0-dev',
       wasm_file: 'wasm/libmathv.wasm',
       wasm_bytes: wasmBuf.length,
       wasm_sha256: sha256(wasmBuf),

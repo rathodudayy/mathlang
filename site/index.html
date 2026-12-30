@@ -196,6 +196,7 @@
             <label for="pg-sample" class="field-label-inline">Preset</label>
             <select id="pg-sample" class="select-input">
               <option value="gps_nb">GPS Notebook (.mnb)</option>
+              <option value="bin_peano">Binary Peano Proof (.math)</option>
               <option value="euler_nb">Euler Counterexample (.mnb)</option>
               <option value="collatz_math">Exact BigInt Collatz (.math)</option>
               <option value="primes_math">Primes &amp; GCD Helper (.math)</option>
@@ -203,6 +204,7 @@
               <option value="blank">Blank Scratchpad</option>
             </select>
             <button id="pg-run" type="button" class="btn btn-primary btn-sm">&#9654; Run</button>
+            <button id="pg-prove" type="button" class="btn btn-sm" title="Compile ground Peano equation and verify in 52 KB WASM">Prove &amp; Verify (WASM)</button>
             <button id="pg-check" type="button" class="btn btn-sm">Lint</button>
             <button id="pg-copy" type="button" class="btn btn-sm">Copy</button>
             <button id="pg-copy-latex" type="button" class="btn btn-sm" title="Copy current formula/notebook as LaTeX">Copy LaTeX</button>
@@ -395,6 +397,7 @@ node sentinel/sentinel.js --strict</pre>
   </footer>
 
   <script src="./wasm_adapter.js"></script>
+  <script src="./prover.js"></script>
   <script src="./playground.js"></script>
   <script src="./app.js"></script>
 </body>

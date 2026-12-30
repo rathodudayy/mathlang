@@ -3,6 +3,19 @@
   'use strict';
 
   const PRESETS = {
+    bin_peano: {
+      name: 'binary_peano_demo.math',
+      code: [
+        'import "std/core/nat_bin.mspec";',
+        '',
+        '// Click "Prove & Verify (WASM)" to compile & verify this directly in your browser!',
+        'theorem ramanujan_7 |- 5040 + 1 = 71 * 71;',
+        '',
+        'proof ramanujan_7 |- 5040 + 1 = 71 * 71 := by {',
+        '  nat_bin;',
+        '};',
+      ].join('\n') + '\n',
+    },
     gps_nb: {
       name: 'gps_oppermann_exploration.mnb',
       code: [
@@ -1042,6 +1055,7 @@
     const cursorInfo = document.getElementById('pg-cursor-info');
     const sampleSel = document.getElementById('pg-sample');
     const btnRun = document.getElementById('pg-run');
+    const btnProve = document.getElementById('pg-prove');
     const btnCheck = document.getElementById('pg-check');
     const btnCopy = document.getElementById('pg-copy');
     const btnDownload = document.getElementById('pg-download');
@@ -1313,6 +1327,81 @@
 
     sampleSel.addEventListener('change', () => loadPreset(sampleSel.value));
     btnRun.addEventListener('click', () => execute(false));
+    let coreSpecsCache = null;
+    if (btnProve) {
+      btnProve.addEventListener('click', async () => {
+        outBox.textContent = '';
+        selectOutTab(1);
+        if (!window.MathLangWasm || !window.MathLangWasm.wasmReady) {
+          outBox.appendChild(mk('div', 'log-ce', 'WASM kernel is still loading. Try again in a moment.'));
+          return;
+        }
+        if (!window.MathLangProver) {
+          outBox.appendChild(mk('div', 'log-ce', 'Browser prover module not loaded.'));
+          return;
+        }
+        btnProve.disabled = true;
+        try {
+          if (!coreSpecsCache) {
+            const res = await fetch('./specs_core.json', { cache: 'no-cache' });
+            if (!res.ok) throw new Error('Could not load specs_core.json');
+            coreSpecsCache = await res.json();
+          }
+          // Extract theorem goal `|- LHS = RHS;` or bare `LHS = RHS`
+          const src = editor.value;
+          let eqGoal = '';
+          const thmM = src.match(/theorem\s+[^|]*\|-\s*([^;]+);/) || src.match(/proof\s+[^|]*\|-\s*([^:=]+):=/);
+          if (thmM) eqGoal = thmM[1].trim();
+          else {
+            const eqLine = src.split(/\r?\n/).map(l => l.trim()).find(l => l && !l.startsWith('//') && l.includes('=') && !l.startsWith('define '));
+            if (eqLine) eqGoal = eqLine.replace(/;$/, '').trim();
+          }
+          if (!eqGoal) throw new Error('Write an equation like "theorem my_thm |- 5040 + 1 = 71 * 71;" or "12345 * 67890 = 838102050".');
+
+          const t0 = performance.now();
+          const compiled = await window.MathLangProver.compileNatBinProof(eqGoal, coreSpecsCache.nat_bin);
+          const compileMs = (performance.now() - t0).toFixed(1);
+          const r = window.MathLangWasm.verifyBytes(compiled.specBytes, compiled.mpbBytes);
+
+          const hdr = mk('div', 'receipt-head', '');
+          hdr.appendChild(mk('span', 'badge ' + (r.verdict === 'ACCEPT' ? 'badge-accept' : 'badge-reject'),
+            r.verdict === 'ACCEPT' ? 'WASM VERIFIED: ACCEPT' : 'WASM REJECT: ' + r.error_name));
+          hdr.appendChild(mk('span', 'badge badge-trust-peano', 'CANONICAL PEANO'));
+          outBox.appendChild(hdr);
+
+          const summary = [
+            'goal         : ' + eqGoal,
+            'compile_time : ' + compileMs + ' ms (in-browser MPB1 DAG)',
+            'wasm_verify  : ' + r.verdict + ' in ' + r.elapsed_ms + ' ms (gas=' + r.step_gas_used.toLocaleString() + ', bytes=' + r.byte_size.toLocaleString() + ' B)',
+            'spec_hash    : ' + r.spec_hash,
+            'theorem_hash : ' + r.theorem_hash,
+            'proof_hash   : ' + r.proof_hash,
+          ].join('\n');
+          outBox.appendChild(mk('pre', 'receipt-mono', summary));
+
+          const dlRow = mk('div', 'inspector-actions', '');
+          const dlSpec = mk('button', 'btn btn-sm', 'Download .mspb');
+          dlSpec.type = 'button';
+          dlSpec.addEventListener('click', () => {
+            const u = URL.createObjectURL(new Blob([compiled.specBytes], { type: 'application/octet-stream' }));
+            const a = document.createElement('a'); a.href = u; a.download = 'browser_proof.mspb'; a.click(); URL.revokeObjectURL(u);
+          });
+          const dlMpb = mk('button', 'btn btn-sm', 'Download .mpb');
+          dlMpb.type = 'button';
+          dlMpb.addEventListener('click', () => {
+            const u = URL.createObjectURL(new Blob([compiled.mpbBytes], { type: 'application/octet-stream' }));
+            const a = document.createElement('a'); a.href = u; a.download = 'browser_proof.mpb'; a.click(); URL.revokeObjectURL(u);
+          });
+          dlRow.appendChild(dlSpec);
+          dlRow.appendChild(dlMpb);
+          outBox.appendChild(dlRow);
+        } catch (err) {
+          outBox.appendChild(mk('div', 'log-ce', 'Prover error: ' + (err && err.message ? err.message : String(err))));
+        } finally {
+          btnProve.disabled = false;
+        }
+      });
+    }
     btnCheck.addEventListener('click', () => { runLint(); selectOutTab(1); });
     btnCopy.addEventListener('click', async () => {
       try {

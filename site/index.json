@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0-dev",
   "wasm_file": "wasm/libmathv.wasm",
   "wasm_bytes": 53281,
   "wasm_sha256": "03d94a3449d982aa5eb344b84bb15f66b3ef401bc1744bd010484a0dbdd608d3",
