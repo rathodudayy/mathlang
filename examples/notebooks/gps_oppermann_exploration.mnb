@@ -1,0 +1,29 @@
+notebook gps_oppermann_exploration;
+use std.gps.chamber;
+
+// Formula definitions (lower to deterministic pure fn with exact Int)
+define lower_width(s) = s
+define upper_width(s) = s + 1
+define prime_count(lo, hi) = count p in (lo, hi) where is_prime(p)
+define sq_sum(n) = sum(k = 1..n, k^2)
+
+// Quick computational checks
+compute lower_width(10)
+compute upper_width(10)
+compute prime_count(100, 110)
+compute sq_sum(5)
+
+// Empirical hypothesis checks (NOT formal proofs)
+test for s in 2..200: prime_count(s^2, s^2 + s) >= 1
+test for s in 2..200: prime_count(s^2 + s, (s + 1)^2) >= 1
+
+// Formal proofs in plain math steps (zero internal lemma names needed)
+prove gnomon_identity_nb (s: Nat): s^2 + gnomon(s) = (s + 1)^2:
+  = s^2 + (2 * s + 1) (definition of gnomon)
+  = s^2 + 2 * s + 1     (regroup terms)
+  = (s + 1)^2           (factor square)
+
+prove pronic_chamber_split_nb (s: Nat): pronic(s) + (s + 1) = (s + 1)^2:
+  = s * (s + 1) + (s + 1) (definition of pronic)
+  = s^2 + 2 * s + 1       (expand)
+  = (s + 1)^2             (factor square)

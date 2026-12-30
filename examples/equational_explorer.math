@@ -1,7 +1,10 @@
 // examples/equational_explorer.math
 // Exhaustively enumerates all finite magmas of order n = 2 (16 tables) and checks
 // equational laws (associativity, commutativity, idempotence, left-projection, constant law)
-// alongside the symbolic implication theorems in `std/algebra/equational.mspec`.
+// alongside BOTH:
+//   - Positive symbolic implications: `std/algebra/equational.mspec`
+//   - Certified finite countermodels: `std/algebra/countermodels.mspec`
+//     (cm_left_id_not_comm, cm_comm_not_assoc, cm_idemp_not_comm, cm_assoc_not_comm, cm_comm_not_idemp)
 
 pure fn magma_eval(table: i64, n: i64, x: i64, y: i64) -> i64 {
     let shift: i64 = x * n + y;
@@ -142,4 +145,5 @@ fn main() {
         x += 1;
     }
     println("Order-3 Z/3Z additive magma associative: " + str(ord3_ok));
+    println("Paired certified specs: std/algebra/equational (implications) + std/algebra/countermodels (5/5 non-implications)");
 }

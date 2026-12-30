@@ -15,7 +15,8 @@ const { spawnSync } = require('child_process');
 const { performance } = require('perf_hooks');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MATH = path.join(ROOT, 'compiler', 'build', 'math.exe');
+const EXE = process.platform === 'win32' ? '.exe' : '';
+const MATH = path.join(ROOT, 'compiler', 'build', 'math' + EXE);
 const TMP = path.join(__dirname, 'tmp');
 const STORE = path.join(TMP, '.mathlang');
 
@@ -117,7 +118,7 @@ function main() {
 
   // 5. Run examples/gps_chamber_demo.math on VM and native C11 (exact Array<Int> + parity!)
   const demo = path.join(ROOT, 'examples', 'gps_chamber_demo.math');
-  const demoExe = path.join(TMP, 'gps_chamber_demo.exe');
+  const demoExe = path.join(TMP, 'gps_chamber_demo' + EXE);
   const t0 = performance.now();
   const vmRes = run(['run', demo]);
   const vmMs = performance.now() - t0;

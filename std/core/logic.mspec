@@ -26,8 +26,8 @@ term exists_nat({x}: Nat, p: Prop {x}) : Prop @latex("\\exists {0},\\; {1}")
 term eq(a: Nat, b: Nat) : Prop @latex("{0} = {1}")
     @kbd(tab="Logic", label="=", template="{#0} = {#1}");
 
-// Explicit capture-free substitution (MM0 style - zero Layer 0 hacks)
-term sb_nat(t: Nat, {x}: Nat, e: Nat {x}) : Nat;
+// Explicit capture-free substitution (MM0 style - zero Layer 0 hacks; t may reference x for induction step x := succ(x))
+term sb_nat({x}: Nat, t: Nat {x}, e: Nat {x}) : Nat;
 term sb_prop(t: Nat, {x}: Nat, p: Prop {x}) : Prop;
 
 // Symbol-first declarative notations
@@ -53,14 +53,15 @@ axiom eq_refl  (x: Nat) |- x = x;
 axiom eq_symm  (x: Nat) (y: Nat) [h: x = y] |- y = x;
 axiom eq_trans (x: Nat) (y: Nat) (z: Nat) [h1: x = y] [h2: y = z] |- x = z;
 
-// Substitution axioms for existential witness introduction
-axiom sb_var   ({x}: Nat) (t: Nat) |- sb_nat(t, x, x) = t;
-axiom sb_const ({x}: Nat) (t: Nat) (c: Nat) |- sb_nat(t, x, c) = c;
+// Substitution axioms for existential witness introduction & Peano induction
+axiom sb_var   ({x}: Nat) (t: Nat {x}) |- sb_nat(x, t, x) = t;
+axiom sb_const ({x}: Nat) (t: Nat {x}) (c: Nat) |- sb_nat(x, t, c) = c;
 axiom sb_eq_intro ({x}: Nat) (t: Nat) (a: Nat {x}) (b: Nat {x})
-    [h: sb_nat(t, x, a) = sb_nat(t, x, b)] |- sb_prop(t, x, a = b);
+    [h: sb_nat(x, t, a) = sb_nat(x, t, b)] |- sb_prop(t, x, a = b);
 axiom ex_intro ({x}: Nat) (p: Prop {x}) (t: Nat)
     [h: sb_prop(t, x, p)] |- exists x: Nat, p;
 
 // Derived logic & equality helper theorems proved in std/core/logic.math
 theorem imp_self (p: Prop) |- p ==> p;
+theorem imp_trans (p: Prop) (q: Prop) (r: Prop) [h1: p ==> q] [h2: q ==> r] |- p ==> r;
 theorem eq_symm_thm (a: Nat) (b: Nat) [h: a = b] |- b = a;

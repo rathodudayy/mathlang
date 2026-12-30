@@ -1,0 +1,30 @@
+import "std/algebra/countermodels.mspec";
+
+// Every finite magma countermodel below compiles via `decide_finite;` into explicit
+// Cayley-table lookups + congruence + carrier refutations in canonical 17-opcode MPB1!
+proof std.algebra.countermodels.cm_left_id_not_comm ({x}: E) ({y}: E)
+    |- (forall x: E, op_rp(e0, x) = x) /\ neg(forall x: E, forall y: E, op_rp(x, y) = op_rp(y, x)) := by {
+    decide_finite;
+};
+
+proof std.algebra.countermodels.cm_comm_not_assoc ({x}: E) ({y}: E) ({z}: E)
+    |- (forall x: E, forall y: E, op_nand(x, y) = op_nand(y, x))
+       /\ neg(forall x: E, forall y: E, forall z: E, op_nand(op_nand(x, y), z) = op_nand(x, op_nand(y, z))) := by {
+    decide_finite;
+};
+
+proof std.algebra.countermodels.cm_idemp_not_comm ({x}: E) ({y}: E)
+    |- (forall x: E, op_lp(x, x) = x) /\ neg(forall x: E, forall y: E, op_lp(x, y) = op_lp(y, x)) := by {
+    decide_finite;
+};
+
+proof std.algebra.countermodels.cm_assoc_not_comm ({x}: E) ({y}: E) ({z}: E)
+    |- (forall x: E, forall y: E, forall z: E, op_lp(op_lp(x, y), z) = op_lp(x, op_lp(y, z)))
+       /\ neg(forall x: E, forall y: E, op_lp(x, y) = op_lp(y, x)) := by {
+    decide_finite;
+};
+
+proof std.algebra.countermodels.cm_comm_not_idemp ({x}: E) ({y}: E)
+    |- (forall x: E, forall y: E, op_nand(x, y) = op_nand(y, x)) /\ neg(forall x: E, op_nand(x, x) = x) := by {
+    decide_finite;
+};

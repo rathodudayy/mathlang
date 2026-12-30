@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "source_system": "lean4",
+  "target_spec": "std/core/nat.mspec",
+  "forbidden_axioms": [
+    "sorryAx",
+    "Lean.ofReduceBool",
+    "Lean.trustCompiler"
+  ],
+  "transparent_unwraps": [
+    "ULift.up",
+    "ULift.down",
+    "id"
+  ],
+  "types": {
+    "Nat": "Nat",
+    "Prop": "Prop"
+  },
+  "constants": [
+    { "lean": "Nat.zero",     "target": "0",       "arity": 0, "drop_args": 0, "bridge_id": "nat_zero" },
+    { "lean": "Nat.succ",     "target": "succ",    "arity": 1, "drop_args": 0, "bridge_id": "nat_succ" },
+    { "lean": "Nat.add",      "target": "+",       "arity": 2, "drop_args": 0, "infix": true, "prec": 50, "bridge_id": "nat_add" },
+    { "lean": "Nat.mul",      "target": "*",       "arity": 2, "drop_args": 0, "infix": true, "prec": 60, "bridge_id": "nat_mul" },
+    { "lean": "Nat.pow",      "target": "^",       "arity": 2, "drop_args": 0, "infix": true, "prec": 70, "bridge_id": "nat_pow" },
+    { "lean": "Add.add",      "target": "+",       "arity": 2, "drop_args": 2, "infix": true, "prec": 50, "bridge_id": "add_tc" },
+    { "lean": "Mul.mul",      "target": "*",       "arity": 2, "drop_args": 2, "infix": true, "prec": 60, "bridge_id": "mul_tc" },
+    { "lean": "Pow.pow",      "target": "^",       "arity": 2, "drop_args": 3, "infix": true, "prec": 70, "bridge_id": "pow_tc" },
+    { "lean": "HAdd.hAdd",    "target": "+",       "arity": 2, "drop_args": 4, "infix": true, "prec": 50, "bridge_id": "hadd_tc" },
+    { "lean": "HMul.hMul",    "target": "*",       "arity": 2, "drop_args": 4, "infix": true, "prec": 60, "bridge_id": "hmul_tc" },
+    { "lean": "HPow.hPow",    "target": "^",       "arity": 2, "drop_args": 4, "infix": true, "prec": 70, "bridge_id": "hpow_tc" },
+    { "lean": "OfNat.ofNat",  "target": "$LIT",    "arity": 1, "drop_args": 1, "drop_tail": 1, "bridge_id": "ofnat_lit" },
+    { "lean": "Eq",           "target": "=",       "arity": 2, "drop_args": 1, "infix": true, "prec": 20, "bridge_id": "eq_core" },
+    { "lean": "True",         "target": "True",    "arity": 0, "drop_args": 0, "bridge_id": "logic_true" },
+    { "lean": "False",        "target": "False",   "arity": 0, "drop_args": 0, "bridge_id": "logic_false" },
+    { "lean": "And",          "target": "/\\",     "arity": 2, "drop_args": 0, "infix": true, "prec": 25, "bridge_id": "logic_and" },
+    { "lean": "Or",           "target": "\\/",     "arity": 2, "drop_args": 0, "infix": true, "prec": 22, "bridge_id": "logic_or" },
+    { "lean": "Not",          "target": "~",       "arity": 1, "drop_args": 0, "prefix": true, "prec": 80, "bridge_id": "logic_not" },
+    { "lean": "Iff",          "target": "<=>",     "arity": 2, "drop_args": 0, "infix": true, "prec": 15, "bridge_id": "logic_iff" }
+  ]
+}

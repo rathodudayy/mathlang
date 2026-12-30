@@ -15,11 +15,16 @@ const { execFileSync, spawnSync } = require('child_process');
 const KF_DIR = __dirname;
 const ROOT = path.resolve(KF_DIR, '..', '..');
 const BUILD_DIR = path.join(KF_DIR, 'build');
-const DRIVER_C = path.join(BUILD_DIR, 'fuzz_driver_c.exe');
-const DRIVER_RS = path.join(BUILD_DIR, 'fuzz_driver_rs.exe');
+const EXE = process.platform === 'win32' ? '.exe' : '';
+const DRIVER_C = path.join(BUILD_DIR, 'fuzz_driver_c' + EXE);
+const DRIVER_RS = path.join(BUILD_DIR, 'fuzz_driver_rs' + EXE);
 const RUST_RELEASE_DIR = path.join(ROOT, 'kernel', 'mathv-rs', 'target', 'release');
-const RUST_DLL_A = path.join(RUST_RELEASE_DIR, 'libmathv_rs.dll.a');
-const RUST_BIN = path.join(RUST_RELEASE_DIR, process.platform === 'win32' ? 'mathv-rs.exe' : 'mathv-rs');
+const RUST_LIB = process.platform === 'win32'
+  ? path.join(RUST_RELEASE_DIR, 'libmathv_rs.dll.a')
+  : (process.platform === 'darwin'
+      ? path.join(RUST_RELEASE_DIR, 'libmathv_rs.dylib')
+      : path.join(RUST_RELEASE_DIR, 'libmathv_rs.so'));
+const RUST_BIN = path.join(RUST_RELEASE_DIR, 'mathv-rs' + EXE);
 
 function findGcc() {
   for (const c of ['gcc', 'C:\\msys64\\mingw64\\bin\\gcc.exe', 'C:\\msys64\\ucrt64\\bin\\gcc.exe']) {
@@ -54,17 +59,19 @@ function ensureDrivers() {
     throw new Error(`Missing C11 fuzz driver at ${DRIVER_C} (run run_phase1_tests.js first).`);
   }
   if (!fs.existsSync(DRIVER_RS)) {
-    if (!fs.existsSync(RUST_DLL_A)) {
+    if (!fs.existsSync(RUST_LIB)) {
       return false;
     }
     const gcc = findGcc();
     if (!gcc) return false;
-    execFileSync(gcc.bin, [
+    const args = [
       '-std=c11', '-O2', '-Wall', '-Wextra', '-Wpedantic', '-Werror',
       path.join(KF_DIR, 'fuzz_driver_c.c'),
-      RUST_DLL_A,
+      RUST_LIB,
+      ...(process.platform === 'win32' ? [] : ['-Wl,-rpath,' + RUST_RELEASE_DIR]),
       '-o', DRIVER_RS,
-    ], { stdio: 'pipe', env: gcc.env });
+    ];
+    execFileSync(gcc.bin, args, { stdio: 'pipe', env: gcc.env });
   }
   return true;
 }
@@ -119,6 +126,7 @@ function main() {
   const payload = encodeBatch(cases);
   const rsEnv = Object.assign({}, process.env, {
     PATH: RUST_RELEASE_DIR + path.delimiter + (process.env.PATH || ''),
+    LD_LIBRARY_PATH: RUST_RELEASE_DIR + path.delimiter + (process.env.LD_LIBRARY_PATH || ''),
   });
 
   const t0 = Date.now();

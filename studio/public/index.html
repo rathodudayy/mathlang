@@ -12,9 +12,10 @@
       }
     } catch {}
   </script>
-  <title>MathLang Studio v0.1.0 - Formal Proof &amp; Programming Workbench</title>
+  <title>MathLang Studio v0.2.0 - Formal Proof &amp; Math Notebook Workbench</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/wasm_adapter.js" defer></script>
+  <script src="/notebook.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js" defer onerror="window.__mathliveFailed = true"></script>
 </head>
@@ -24,7 +25,7 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">&#x22A2;</span>
         <div class="brand-text">
-          <h1>MathLang Studio <span class="ver-tag">v0.1.0</span></h1>
+          <h1>MathLang Studio <span class="ver-tag">v0.2.0</span></h1>
           <span class="brand-sub">Standalone Formal Proof &amp; Compute Workbench</span>
         </div>
       </div>
@@ -116,6 +117,7 @@
             <button type="button" id="ed-tab-spec" aria-selected="true" focusgroupstart data-slot="spec">chamber.mspec</button>
             <button type="button" id="ed-tab-proof" aria-selected="false" data-slot="proof">chamber.math</button>
             <button type="button" id="ed-tab-demo" aria-selected="false" data-slot="demo">gps_chamber_demo.math</button>
+            <button type="button" id="ed-tab-notebook" aria-selected="false" data-slot="notebook">Notebook (.mnb)</button>
           </div>
           <div class="editor-actions">
             <span id="dirty-indicator" class="pill pill-dirty" hidden>Draft</span>
@@ -137,6 +139,31 @@
           <div role="tabpanel" aria-labelledby="ed-tab-demo" class="editor-tabpanel" data-slot="demo" hidden="until-found">
             <div class="editor-inner">
               <textarea id="editor-demo" class="code-editor" spellcheck="false" aria-label="Executable program source (.math)"></textarea>
+            </div>
+          </div>
+          <div role="tabpanel" aria-labelledby="ed-tab-notebook" class="editor-tabpanel" data-slot="notebook" hidden="until-found">
+            <div class="nb-wrap pane-scroll">
+              <div class="nb-toolbar">
+                <select id="nb-select" class="nb-select" aria-label="Select example notebook"></select>
+                <button type="button" id="nb-btn-run" class="btn btn-secondary btn-sm">Run Tests</button>
+                <button type="button" id="nb-btn-check" class="btn btn-verify btn-sm">Check Proofs</button>
+                <button type="button" id="nb-btn-wasm" class="btn btn-wasm btn-sm">Verify WASM</button>
+                <button type="button" id="nb-btn-bundle" class="btn btn-secondary btn-sm">Export Proof Bundle</button>
+              </div>
+              <div class="nb-add-bar" aria-label="Add notebook cell">
+                <button type="button" id="nb-add-define" class="btn btn-ghost btn-sm">+ Define</button>
+                <button type="button" id="nb-add-compute" class="btn btn-ghost btn-sm">+ Compute</button>
+                <button type="button" id="nb-add-test" class="btn btn-ghost btn-sm">+ Test Hypothesis</button>
+                <button type="button" id="nb-add-prove" class="btn btn-ghost btn-sm">+ Prove Steps</button>
+              </div>
+              <div id="nb-status" class="nb-status" role="status" aria-live="polite"></div>
+              <div id="nb-cells" class="nb-cells"></div>
+              <div id="nb-emp-results" class="nb-results" hidden></div>
+              <div id="nb-proof-results" class="nb-results" hidden></div>
+              <details id="nb-emit-drawer" class="nb-drawer">
+                <summary>View Generated <code>.mspec</code> / <code>.math</code></summary>
+                <pre id="nb-emit-out" class="output-pre">Click "Check Proofs" or toggle open after loading a notebook to inspect lowered source.</pre>
+              </details>
             </div>
           </div>
         </div>

@@ -26,6 +26,8 @@ examples/imported_mm/out/
 *.mpb
 *.mspb
 *.mxb
+!site/bundles/*.mpb
+!site/bundles/*.mspb
 
 # OS / Editor files
 .DS_Store

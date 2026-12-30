@@ -156,8 +156,8 @@ public:
         for (const auto& [nd, cnt] : occ) {
             if (nd.is_var || nd.args.empty()) continue;
             size_t cost = expr_byte_cost(nd);
-            // Cache whenever net bytes shrink or substantial gas is saved (>= 2 uses & cost >= 4)
-            if (cnt >= 2 && cost >= 4) should_cache.insert(nd);
+            // Only cache when net byte savings are strictly positive: (cnt - 1) * cost > 2 * cnt + 1
+            if (cnt >= 2 && cost >= 4 && (size_t(cnt) - 1) * cost > 2 * size_t(cnt) + 1) should_cache.insert(nd);
         }
         std::vector<uint8_t> ops;
         std::map<ENode, uint32_t> slot_of;
@@ -795,6 +795,16 @@ private:
                 prove_ring_eq(goal, t->kind, pending_unfolds, t->loc);
                 closed = true;
                 break;
+            case TacticStep::Induction:
+                if (goal.is_var || goal.id != eq_term_idx_)
+                    throw CompileError("induction requires an equality goal", t->loc);
+                prove_induction(goal, t->name, t->dummies, t->sub, t->sub2, t->loc);
+                closed = true;
+                break;
+            case TacticStep::DecideFinite:
+                prove_decide_finite(goal, t->loc);
+                closed = true;
+                break;
             }
         }
         if (!closed) throw CompileError("proof ended with unsolved goal: " + show_enode(goal), proof_.loc);
@@ -807,6 +817,539 @@ private:
                     throw CompileError("failed to justify definitional unfold of '" + w.def_name + "'", proof_.loc);
             }
         }
+    }
+
+    // =========================================================================
+    // LAYER 1 TACTICS: `induction` (Minimal Peano) & `decide_finite` (Finite Countermodels)
+    // Emit ONLY primitive 17-opcode MPB1 streams - zero Layer 0 changes!
+    // =========================================================================
+    static ENode replace_var_enode(const ENode& n, uint32_t old_v, uint32_t new_v) {
+        if (n.is_var) return (n.id == old_v) ? mk_var(new_v) : n;
+        std::vector<ENode> a; a.reserve(n.args.size());
+        for (const auto& ch : n.args) a.push_back(replace_var_enode(ch, old_v, new_v));
+        return mk_app(n.id, std::move(a));
+    }
+    static ENode replace_var_with_expr(const ENode& n, uint32_t old_v, const ENode& rep) {
+        if (n.is_var) return (n.id == old_v) ? rep : n;
+        std::vector<ENode> a; a.reserve(n.args.size());
+        for (const auto& ch : n.args) a.push_back(replace_var_with_expr(ch, old_v, rep));
+        return mk_app(n.id, std::move(a));
+    }
+    static bool contains_var(const ENode& n, uint32_t v) {
+        if (n.is_var) return n.id == v;
+        for (const auto& ch : n.args) if (contains_var(ch, v)) return true;
+        return false;
+    }
+
+    const StmtInfo* find_stmt(const std::string& nm) const {
+        auto it = stmts_.find(nm);
+        return (it == stmts_.end()) ? nullptr : &it->second;
+    }
+
+    const StmtInfo* find_cong_for(uint32_t tid, size_t arity) const {
+        for (const auto* cg : eq_congs_) {
+            if (cg->concl.args[0].id == tid && cg->concl.args[0].args.size() == arity) return cg;
+        }
+        return nullptr;
+    }
+
+    // Emit proof of sb_*(k, t, expr) = subst(expr, k -> t)
+    ENode emit_sb_reduce(const std::string& sb_nm, const ENode& t, uint32_t k_id, const ENode& expr, SrcLoc loc) {
+        const StmtInfo* sb_var_s = find_stmt("sb_var");
+        const StmtInfo* sb_const_s = find_stmt("sb_const");
+        const StmtInfo* sb_succ_s = find_stmt("sb_succ");
+        const StmtInfo* sb_add_s = find_stmt("sb_add");
+        const StmtInfo* sb_mul_s = find_stmt("sb_mul");
+        const StmtInfo* sb_op_s = find_stmt("sb_op");
+        uint32_t sb_id = cs_.term_idx.at(sb_nm);
+        ENode k_node = mk_var(k_id);
+        ENode lhs = mk_app(sb_id, {k_node, t, expr});
+
+        if (expr.is_var && expr.id == k_id) {
+            if (!sb_var_s) throw CompileError("spec missing sb_var for induction", loc);
+            emit_apply_stmt(*sb_var_s, {k_node, t});
+            return t;
+        }
+        if (!contains_var(expr, k_id)) {
+            if (!sb_const_s) throw CompileError("spec missing sb_const for induction", loc);
+            emit_apply_stmt(*sb_const_s, {k_node, t, expr});
+            return expr;
+        }
+        uint32_t succ_id = UINT32_MAX, add_id = UINT32_MAX, mul_id = UINT32_MAX;
+        match_term_id("succ", succ_id);
+        match_term_id("add", add_id);
+        match_term_id("mul", mul_id);
+
+        if (expr.id == succ_id && expr.args.size() == 1 && sb_succ_s) {
+            emit_apply_stmt(*sb_succ_s, {k_node, t, expr.args[0]});
+            ENode r0 = emit_sb_reduce(sb_nm, t, k_id, expr.args[0], loc);
+            const StmtInfo* cg = find_cong_for(succ_id, 1);
+            if (!cg) throw CompileError("spec missing eq_cong_succ for induction", loc);
+            emit_apply_stmt(*cg, {mk_app(sb_id, {k_node, t, expr.args[0]}), r0});
+            ENode res = mk_app(succ_id, {r0});
+            emit_apply_stmt(*eq_trans_, {lhs, mk_app(succ_id, {mk_app(sb_id, {k_node, t, expr.args[0]})}), res});
+            return res;
+        }
+        if (expr.id == add_id && expr.args.size() == 2 && sb_add_s) {
+            emit_apply_stmt(*sb_add_s, {k_node, t, expr.args[0], expr.args[1]});
+            ENode r0 = emit_sb_reduce(sb_nm, t, k_id, expr.args[0], loc);
+            ENode r1 = emit_sb_reduce(sb_nm, t, k_id, expr.args[1], loc);
+            ENode s0 = mk_app(sb_id, {k_node, t, expr.args[0]});
+            ENode s1 = mk_app(sb_id, {k_node, t, expr.args[1]});
+            const StmtInfo* cg = find_cong_for(add_id, 2);
+            if (!cg) throw CompileError("spec missing eq_cong_add for induction", loc);
+            emit_apply_stmt(*cg, {s0, r0, s1, r1});
+            ENode res = mk_app(add_id, {r0, r1});
+            emit_apply_stmt(*eq_trans_, {lhs, mk_app(add_id, {s0, s1}), res});
+            return res;
+        }
+        if (expr.id == mul_id && expr.args.size() == 2 && sb_mul_s) {
+            emit_apply_stmt(*sb_mul_s, {k_node, t, expr.args[0], expr.args[1]});
+            ENode r0 = emit_sb_reduce(sb_nm, t, k_id, expr.args[0], loc);
+            ENode r1 = emit_sb_reduce(sb_nm, t, k_id, expr.args[1], loc);
+            ENode s0 = mk_app(sb_id, {k_node, t, expr.args[0]});
+            ENode s1 = mk_app(sb_id, {k_node, t, expr.args[1]});
+            const StmtInfo* cg = find_cong_for(mul_id, 2);
+            if (!cg) throw CompileError("spec missing eq_cong_mul for induction", loc);
+            emit_apply_stmt(*cg, {s0, r0, s1, r1});
+            ENode res = mk_app(mul_id, {r0, r1});
+            emit_apply_stmt(*eq_trans_, {lhs, mk_app(mul_id, {s0, s1}), res});
+            return res;
+        }
+        if (sb_op_s && expr.args.size() == 2 && !sb_op_s->concl.is_var &&
+            sb_op_s->concl.args[0].args.size() == 3 && sb_op_s->concl.args[0].args[2].id == expr.id) {
+            emit_apply_stmt(*sb_op_s, {k_node, t, expr.args[0], expr.args[1]});
+            ENode r0 = emit_sb_reduce(sb_nm, t, k_id, expr.args[0], loc);
+            ENode r1 = emit_sb_reduce(sb_nm, t, k_id, expr.args[1], loc);
+            ENode s0 = mk_app(sb_id, {k_node, t, expr.args[0]});
+            ENode s1 = mk_app(sb_id, {k_node, t, expr.args[1]});
+            const StmtInfo* cg = find_cong_for(expr.id, 2);
+            if (!cg) throw CompileError("spec missing congruence rule for binary op in sb reduction", loc);
+            emit_apply_stmt(*cg, {s0, r0, s1, r1});
+            ENode res = mk_app(expr.id, {r0, r1});
+            emit_apply_stmt(*eq_trans_, {lhs, mk_app(expr.id, {s0, s1}), res});
+            return res;
+        }
+        throw CompileError("cannot reduce substitution " + show_enode(lhs) + " with available sb_* axioms", loc);
+    }
+
+    // Wrap a constant proof of `q` into `ih_eq ==> q` using ax_k + ax_mp
+    void lift_const_to_imp(const ENode& ih_eq, const ENode& q, SrcLoc loc) {
+        const StmtInfo* ax_k = find_stmt("ax_k");
+        const StmtInfo* ax_mp = find_stmt("ax_mp");
+        if (!ax_k || !ax_mp) throw CompileError("induction requires ax_k and ax_mp in spec", loc);
+        emit_apply_stmt(*ax_k, {q, ih_eq});
+        emit_apply_stmt(*ax_mp, {q, mk_app(cs_.term_idx.at("imp"), {ih_eq, q})});
+    }
+
+    // Chain `ih_eq ==> (a = b)` (below on stack) and `ih_eq ==> (b = c)` (top of stack) -> `ih_eq ==> (a = c)`
+    void chain_eq_imp(const ENode& ih_eq, const ENode& a, const ENode& b, const ENode& c, SrcLoc loc) {
+        const StmtInfo* ax_mp = find_stmt("ax_mp");
+        const StmtInfo* ax_s = find_stmt("ax_s");
+        const StmtInfo* imp_trans_s = find_stmt("imp_trans");
+        const StmtInfo* eq_imp_trans_s = find_stmt("eq_imp_trans");
+        if (!ax_mp || !ax_s || !imp_trans_s || !eq_imp_trans_s)
+            throw CompileError("induction requires ax_mp, ax_s, imp_trans, eq_imp_trans in spec", loc);
+        uint32_t imp_id = cs_.term_idx.at("imp");
+        ENode ab = mk_app(eq_term_idx_, {a, b});
+        ENode bc = mk_app(eq_term_idx_, {b, c});
+        ENode ac = mk_app(eq_term_idx_, {a, c});
+        ENode bc_ac = mk_app(imp_id, {bc, ac});
+        uint32_t s_h2 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        // top is now h1: ih_eq ==> (a = b)
+        emit_apply_stmt(*eq_imp_trans_s, {a, b, c});
+        emit_apply_stmt(*imp_trans_s, {ih_eq, ab, bc_ac});
+        // top is now: ih_eq ==> ((b = c) ==> (a = c))
+        emit_raw_uvar(OP_LOAD_PROOF, s_h2);
+        emit_apply_stmt(*ax_s, {ih_eq, bc, ac});
+        // ax_s pushes (ih ==> (bc ==> ac)) ==> ((ih ==> bc) ==> (ih ==> ac))
+        uint32_t s_ax = next_proof_slot_++; emit_raw(OP_STORE_PROOF); // s_ax
+        uint32_t s_l2 = next_proof_slot_++; emit_raw(OP_STORE_PROOF); // h2
+        // top is: ih ==> (bc ==> ac)
+        emit_raw_uvar(OP_LOAD_PROOF, s_ax);
+        emit_apply_stmt(*ax_mp, {mk_app(imp_id, {ih_eq, bc_ac}), mk_app(imp_id, {mk_app(imp_id, {ih_eq, bc}), mk_app(imp_id, {ih_eq, ac})})});
+        // top is: (ih ==> bc) ==> (ih ==> ac); swap h2 below it
+        uint32_t s_fn = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_raw_uvar(OP_LOAD_PROOF, s_l2);
+        emit_raw_uvar(OP_LOAD_PROOF, s_fn);
+        emit_apply_stmt(*ax_mp, {mk_app(imp_id, {ih_eq, bc}), mk_app(imp_id, {ih_eq, ac})});
+    }
+
+    // Lift a proof step `L = R` under hypothesis `ih_name: ih_eq` to emit `ih_eq ==> (L = R)`
+    void prove_eq_imp_tactic(const ENode& ih_eq, const std::string& ih_name, const ENode& L, const ENode& R,
+                             const std::vector<TacticPtr>& tacs, SrcLoc loc) {
+        const StmtInfo* imp_self_s = find_stmt("imp_self");
+        const StmtInfo* imp_trans_s = find_stmt("imp_trans");
+        const StmtInfo* eq_imp_succ_s = find_stmt("eq_imp_succ");
+        const StmtInfo* eq_imp_add_l_s = find_stmt("eq_imp_add_l");
+        const StmtInfo* eq_imp_add_r_s = find_stmt("eq_imp_add_r");
+        if (!imp_self_s || !imp_trans_s)
+            throw CompileError("induction requires imp_self and imp_trans in spec", loc);
+
+        if (tacs.size() == 1 && tacs[0]->kind == TacticStep::Calc) {
+            const auto& steps = tacs[0]->calc_steps;
+            ENode cur_l = lower_expr(steps[0].lhs, var_env_);
+            ENode prev_r = cur_l;
+            for (size_t i = 0; i < steps.size(); i++) {
+                ENode sl = (i == 0) ? cur_l : prev_r;
+                ENode sr = lower_expr(steps[i].rhs, var_env_);
+                prove_eq_imp_tactic(ih_eq, ih_name, sl, sr, steps[i].tactic, steps[i].loc);
+                if (i > 0) chain_eq_imp(ih_eq, cur_l, prev_r, sr, steps[i].loc);
+                prev_r = sr;
+            }
+            if (cur_l != L || prev_r != R)
+                throw CompileError("induction step calc bounds mismatch", loc);
+            return;
+        }
+        ENode eq_lr = mk_app(eq_term_idx_, {L, R});
+        bool uses_ih = false;
+        for (const auto& t : tacs) {
+            if ((t->kind == TacticStep::Rw || t->kind == TacticStep::Exact || t->kind == TacticStep::Apply) &&
+                t->name == ih_name) uses_ih = true;
+            if (t->kind == TacticStep::Exact && t->expr && t->expr->kind == FormalExpr::Var && t->expr->name == ih_name)
+                uses_ih = true;
+        }
+        if (!uses_ih) {
+            prove_goal_with_tactics(eq_lr, tacs);
+            lift_const_to_imp(ih_eq, eq_lr, loc);
+            return;
+        }
+        if (tacs.size() == 1 && tacs[0]->reverse)
+            throw CompileError("rw <- on induction hypothesis is not supported; orient the theorem equality directly", loc);
+
+        // Recursive congruence lifting over ih_eq
+        std::function<bool(const ENode&, const ENode&)> lift_ih = [&](const ENode& a, const ENode& b) -> bool {
+            if (a == ih_eq.args[0] && b == ih_eq.args[1]) {
+                emit_apply_stmt(*imp_self_s, {ih_eq});
+                return true;
+            }
+            uint32_t succ_id = UINT32_MAX, add_id = UINT32_MAX;
+            match_term_id("succ", succ_id);
+            match_term_id("add", add_id);
+            if (!a.is_var && !b.is_var && a.id == succ_id && b.id == succ_id && eq_imp_succ_s) {
+                if (lift_ih(a.args[0], b.args[0])) {
+                    emit_apply_stmt(*eq_imp_succ_s, {a.args[0], b.args[0]});
+                    emit_apply_stmt(*imp_trans_s, {ih_eq, mk_app(eq_term_idx_, {a.args[0], b.args[0]}), mk_app(eq_term_idx_, {a, b})});
+                    return true;
+                }
+            }
+            if (!a.is_var && !b.is_var && a.id == add_id && b.id == add_id) {
+                if (a.args[1] == b.args[1] && eq_imp_add_l_s) {
+                    if (lift_ih(a.args[0], b.args[0])) {
+                        emit_apply_stmt(*eq_imp_add_l_s, {a.args[0], b.args[0], a.args[1]});
+                        emit_apply_stmt(*imp_trans_s, {ih_eq, mk_app(eq_term_idx_, {a.args[0], b.args[0]}), mk_app(eq_term_idx_, {a, b})});
+                        return true;
+                    }
+                }
+                if (a.args[0] == b.args[0] && eq_imp_add_r_s) {
+                    if (lift_ih(a.args[1], b.args[1])) {
+                        emit_apply_stmt(*eq_imp_add_r_s, {a.args[0], a.args[1], b.args[1]});
+                        emit_apply_stmt(*imp_trans_s, {ih_eq, mk_app(eq_term_idx_, {a.args[1], b.args[1]}), mk_app(eq_term_idx_, {a, b})});
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
+        if (!lift_ih(L, R))
+            throw CompileError("induction step could not lift '" + ih_name + "' across " + show_enode(L) + " = " + show_enode(R), loc);
+    }
+
+    void prove_induction(const ENode& goal, const std::string& var_name,
+                         const std::vector<std::string>& dummies,
+                         const std::vector<TacticPtr>& base_tacs,
+                         const std::vector<TacticPtr>& step_tacs, SrcLoc loc) {
+        const StmtInfo* ind = find_stmt("nat_ind_eq");
+        if (!ind || !eq_refl_ || !eq_symm_ || !eq_trans_)
+            throw CompileError("induction requires nat_ind_eq, eq_refl, eq_symm, eq_trans in spec", loc);
+        auto vit = var_env_.find(var_name);
+        if (vit == var_env_.end()) throw CompileError("unknown induction variable '" + var_name + "'", loc);
+        uint32_t v_id = vit->second;
+        if (dummies.size() < 2) throw CompileError("induction requires step variable and ih name", loc);
+        std::string k_name = dummies[0], ih_name = dummies[1];
+        if (var_env_.count(k_name) && !local_is_bound_[var_env_[k_name]])
+            throw CompileError("induction step variable '" + k_name + "' shadows an existing theorem variable", loc);
+
+        uint32_t zero_id = cs_.term_idx.at("zero"), succ_id = cs_.term_idx.at("succ");
+        ENode z = mk_app(zero_id, {});
+        uint32_t k_id = alloc_dummy("Nat", k_name);
+        ENode k_node = mk_var(k_id);
+        ENode sk_node = mk_app(succ_id, {k_node});
+
+        ENode lhs_k = replace_var_enode(goal.args[0], v_id, k_id);
+        ENode rhs_k = replace_var_enode(goal.args[1], v_id, k_id);
+        ENode ih_eq = mk_app(eq_term_idx_, {lhs_k, rhs_k});
+
+        // 1. Base case: sb_nat(k, 0, lhs_k) = sb_nat(k, 0, rhs_k)
+        uint32_t sb_id = cs_.term_idx.at("sb_nat");
+        ENode bl_sub = replace_var_with_expr(lhs_k, k_id, z);
+        ENode br_sub = replace_var_with_expr(rhs_k, k_id, z);
+        ENode bl_sb = mk_app(sb_id, {k_node, z, lhs_k});
+        ENode br_sb = mk_app(sb_id, {k_node, z, rhs_k});
+        emit_sb_reduce("sb_nat", z, k_id, lhs_k, loc);
+        prove_goal_with_tactics(mk_app(eq_term_idx_, {bl_sub, br_sub}), base_tacs);
+        emit_apply_stmt(*eq_trans_, {bl_sb, bl_sub, br_sub});
+        emit_sb_reduce("sb_nat", z, k_id, rhs_k, loc);
+        emit_apply_stmt(*eq_symm_, {br_sb, br_sub});
+        emit_apply_stmt(*eq_trans_, {bl_sb, br_sub, br_sb});
+        // Proof stack now has [h0]
+
+        // 2. Step case: (lhs_k = rhs_k) ==> (sb_nat(k, succ(k), lhs_k) = sb_nat(k, succ(k), rhs_k))
+        ENode sl_sub = replace_var_with_expr(lhs_k, k_id, sk_node);
+        ENode sr_sub = replace_var_with_expr(rhs_k, k_id, sk_node);
+        ENode sl_sb = mk_app(sb_id, {k_node, sk_node, lhs_k});
+        ENode sr_sb = mk_app(sb_id, {k_node, sk_node, rhs_k});
+        emit_sb_reduce("sb_nat", sk_node, k_id, lhs_k, loc);
+        lift_const_to_imp(ih_eq, mk_app(eq_term_idx_, {sl_sb, sl_sub}), loc);
+        prove_eq_imp_tactic(ih_eq, ih_name, sl_sub, sr_sub, step_tacs, loc);
+        chain_eq_imp(ih_eq, sl_sb, sl_sub, sr_sub, loc);
+        emit_sb_reduce("sb_nat", sk_node, k_id, rhs_k, loc);
+        emit_apply_stmt(*eq_symm_, {sr_sb, sr_sub});
+        lift_const_to_imp(ih_eq, mk_app(eq_term_idx_, {sr_sub, sr_sb}), loc);
+        chain_eq_imp(ih_eq, sl_sb, sr_sub, sr_sb, loc);
+        // Proof stack now has [h0, hs]
+
+        // 3. Apply nat_ind_eq(k, lhs_k, rhs_k, n) using h0, hs
+        emit_apply_stmt(*ind, {k_node, lhs_k, rhs_k, mk_var(v_id)});
+
+        // 4. Reduce sb_nat(k, n, lhs_k) = goal.args[0] and rhs
+        ENode nl_sb = mk_app(sb_id, {k_node, mk_var(v_id), lhs_k});
+        ENode nr_sb = mk_app(sb_id, {k_node, mk_var(v_id), rhs_k});
+        uint32_t s_ind = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_sb_reduce("sb_nat", mk_var(v_id), k_id, lhs_k, loc);
+        emit_apply_stmt(*eq_symm_, {nl_sb, goal.args[0]});
+        emit_raw_uvar(OP_LOAD_PROOF, s_ind);
+        emit_apply_stmt(*eq_trans_, {goal.args[0], nl_sb, nr_sb});
+        emit_sb_reduce("sb_nat", mk_var(v_id), k_id, rhs_k, loc);
+        emit_apply_stmt(*eq_trans_, {goal.args[0], nr_sb, goal.args[1]});
+    }
+
+    // Certified finite-model decision procedure (emits explicit table lookups & quantifier checks into MPB1!)
+    void prove_decide_finite(const ENode& goal, SrcLoc loc) {
+        std::vector<ENode> carrier;
+        for (const auto& t : spec_.terms) {
+            if (t.params.empty() && t.ret_sort == "E") {
+                carrier.push_back(mk_app(cs_.term_idx.at(t.name), {}));
+            }
+        }
+        if (carrier.empty()) throw CompileError("decide_finite requires finite carrier constants of sort E", loc);
+
+        auto is_const = [&](const ENode& n) -> bool {
+            return std::find(carrier.begin(), carrier.end(), n) != carrier.end();
+        };
+        auto find_table_eq = [&](uint32_t op_id, const ENode& a, const ENode& b, ENode& out_val) -> const StmtInfo* {
+            for (const auto& [nm, st] : stmts_) {
+                if (!st.hyps.empty() || !st.binders.empty()) continue;
+                if (st.concl.is_var || st.concl.id != eq_term_idx_) continue;
+                const ENode& l = st.concl.args[0];
+                if (!l.is_var && l.id == op_id && l.args.size() == 2 && l.args[0] == a && l.args[1] == b) {
+                    out_val = st.concl.args[1];
+                    return &st;
+                }
+            }
+            return nullptr;
+        };
+        auto find_neq = [&](const ENode& a, const ENode& b) -> const StmtInfo* {
+            uint32_t neg_id = cs_.term_idx.at("neg");
+            for (const auto& [nm, st] : stmts_) {
+                if (!st.hyps.empty() || !st.binders.empty()) continue;
+                if (!st.concl.is_var && st.concl.id == neg_id && st.concl.args.size() == 1 &&
+                    !st.concl.args[0].is_var && st.concl.args[0].id == eq_term_idx_ &&
+                    st.concl.args[0].args[0] == a && st.concl.args[0].args[1] == b) {
+                    return &st;
+                }
+            }
+            return nullptr;
+        };
+
+        std::function<ENode(const ENode&)> eval_emit = [&](const ENode& e) -> ENode {
+            if (is_const(e)) { emit_apply_stmt(*eq_refl_, {e}); return e; }
+            if (!e.is_var && e.args.size() == 2) {
+                ENode v0 = eval_emit(e.args[0]);
+                ENode v1 = eval_emit(e.args[1]);
+                const StmtInfo* cg = find_cong_for(e.id, 2);
+                if (!cg) throw CompileError("decide_finite missing congruence rule for " + term_name_[e.id], loc);
+                emit_apply_stmt(*cg, {e.args[0], v0, e.args[1], v1});
+                ENode res;
+                const StmtInfo* tbl = find_table_eq(e.id, v0, v1, res);
+                if (!tbl) throw CompileError("decide_finite missing table entry for " + show_enode(mk_app(e.id, {v0, v1})), loc);
+                emit_apply_stmt(*tbl, {});
+                emit_apply_stmt(*eq_trans_, {e, mk_app(e.id, {v0, v1}), res});
+                return res;
+            }
+            throw CompileError("decide_finite cannot evaluate term " + show_enode(e), loc);
+        };
+
+        auto eval_pure = [&](const auto& self, const ENode& e) -> ENode {
+            if (is_const(e)) return e;
+            ENode v0 = self(self, e.args[0]), v1 = self(self, e.args[1]);
+            ENode res;
+            if (!find_table_eq(e.id, v0, v1, res)) throw CompileError("missing table entry in decide_finite", loc);
+            return res;
+        };
+
+        uint32_t conj_id = cs_.term_idx.count("conj") ? cs_.term_idx.at("conj") : UINT32_MAX;
+        uint32_t neg_id = cs_.term_idx.count("neg") ? cs_.term_idx.at("neg") : UINT32_MAX;
+        uint32_t fa_id = cs_.term_idx.count("forall_e") ? cs_.term_idx.at("forall_e") : UINT32_MAX;
+        uint32_t ex_id = cs_.term_idx.count("exists_e") ? cs_.term_idx.at("exists_e") : UINT32_MAX;
+        uint32_t sb_e_id = cs_.term_idx.count("sb_e") ? cs_.term_idx.at("sb_e") : UINT32_MAX;
+        uint32_t sb_p_id = cs_.term_idx.count("sb_prop") ? cs_.term_idx.at("sb_prop") : UINT32_MAX;
+        const StmtInfo* and_i = find_stmt("and_intro");
+        const StmtInfo* fa_i = find_stmt("forall_e_intro");
+        const StmtInfo* ex_i = find_stmt("ex_intro");
+        const StmtInfo* not_fa_i = find_stmt("not_forall_e");
+        const StmtInfo* sb_eq_i = find_stmt("sb_eq_intro");
+        const StmtInfo* sb_neg_i = find_stmt("sb_neg_intro");
+        const StmtInfo* sb_fa_i = find_stmt("sb_forall_intro");
+        const StmtInfo* sb_ex_i = find_stmt("sb_exists_intro");
+        const StmtInfo* neq_cast = find_stmt("neq_cast");
+
+        std::function<bool(const ENode&)> check_bool = [&](const ENode& f) -> bool {
+            if (!f.is_var && f.id == eq_term_idx_) return eval_pure(eval_pure, f.args[0]) == eval_pure(eval_pure, f.args[1]);
+            if (!f.is_var && f.id == neg_id) return !check_bool(f.args[0]);
+            if (!f.is_var && f.id == conj_id) return check_bool(f.args[0]) && check_bool(f.args[1]);
+            if (!f.is_var && f.id == fa_id) {
+                for (const auto& c : carrier) if (!check_bool(replace_var_with_expr(f.args[1], f.args[0].id, c))) return false;
+                return true;
+            }
+            if (!f.is_var && f.id == ex_id) {
+                for (const auto& c : carrier) if (check_bool(replace_var_with_expr(f.args[1], f.args[0].id, c))) return true;
+                return false;
+            }
+            return false;
+        };
+
+        std::function<void(const ENode&, const ENode&, const ENode&)> emit_sb_prop = [&](const ENode& t, const ENode& x_var, const ENode& p) {
+            if (!p.is_var && p.id == eq_term_idx_ && sb_eq_i) {
+                emit_sb_reduce("sb_e", t, x_var.id, p.args[0], loc);
+                ENode lv = eval_emit(replace_var_with_expr(p.args[0], x_var.id, t));
+                emit_apply_stmt(*eq_trans_, {mk_app(sb_e_id, {x_var, t, p.args[0]}), replace_var_with_expr(p.args[0], x_var.id, t), lv});
+                emit_sb_reduce("sb_e", t, x_var.id, p.args[1], loc);
+                ENode rv = eval_emit(replace_var_with_expr(p.args[1], x_var.id, t));
+                emit_apply_stmt(*eq_trans_, {mk_app(sb_e_id, {x_var, t, p.args[1]}), replace_var_with_expr(p.args[1], x_var.id, t), rv});
+                if (lv != rv) throw CompileError("decide_finite refuted equality in sb_prop", loc);
+                emit_apply_stmt(*eq_symm_, {mk_app(sb_e_id, {x_var, t, p.args[1]}), rv});
+                emit_apply_stmt(*eq_trans_, {mk_app(sb_e_id, {x_var, t, p.args[0]}), lv, mk_app(sb_e_id, {x_var, t, p.args[1]})});
+                emit_apply_stmt(*sb_eq_i, {x_var, t, p.args[0], p.args[1]});
+                return;
+            }
+            if (!p.is_var && p.id == neg_id && !p.args[0].is_var && p.args[0].id == eq_term_idx_ && sb_neg_i && neq_cast) {
+                const ENode& eqp = p.args[0];
+                ENode lv_e = emit_sb_reduce("sb_e", t, x_var.id, eqp.args[0], loc);
+                ENode lv = eval_emit(lv_e);
+                emit_apply_stmt(*eq_trans_, {mk_app(sb_e_id, {x_var, t, eqp.args[0]}), lv_e, lv});
+                ENode rv_e = emit_sb_reduce("sb_e", t, x_var.id, eqp.args[1], loc);
+                ENode rv = eval_emit(rv_e);
+                emit_apply_stmt(*eq_trans_, {mk_app(sb_e_id, {x_var, t, eqp.args[1]}), rv_e, rv});
+                const StmtInfo* nq = find_neq(lv, rv);
+                if (!nq) throw CompileError("decide_finite missing neq axiom for " + show_enode(lv) + " != " + show_enode(rv), loc);
+                emit_apply_stmt(*nq, {});
+                emit_apply_stmt(*neq_cast, {mk_app(sb_e_id, {x_var, t, eqp.args[0]}), lv, mk_app(sb_e_id, {x_var, t, eqp.args[1]}), rv});
+                emit_apply_stmt(*sb_neg_i, {x_var, t, eqp.args[0], eqp.args[1]});
+                return;
+            }
+            if (!p.is_var && p.id == fa_id && sb_fa_i) {
+                // Subst inside forall y, body (where y != x)
+                for (const auto& c : carrier) {
+                    emit_sb_prop(c, p.args[0], replace_var_with_expr(p.args[1], x_var.id, t));
+                }
+                emit_apply_stmt(*fa_i, {p.args[0], replace_var_with_expr(p.args[1], x_var.id, t)});
+                emit_apply_stmt(*sb_fa_i, {x_var, t, p.args[0], p.args[1]});
+                return;
+            }
+            if (!p.is_var && p.id == ex_id && sb_ex_i) {
+                ENode body_sub = replace_var_with_expr(p.args[1], x_var.id, t);
+                for (const auto& c : carrier) {
+                    if (check_bool(replace_var_with_expr(body_sub, p.args[0].id, c))) {
+                        emit_sb_prop(c, p.args[0], body_sub);
+                        emit_apply_stmt(*ex_i, {p.args[0], body_sub, c});
+                        emit_apply_stmt(*sb_ex_i, {x_var, t, p.args[0], p.args[1]});
+                        return;
+                    }
+                }
+                throw CompileError("decide_finite found no witness for nested exists", loc);
+            }
+            throw CompileError("decide_finite unsupported sb_prop body: " + show_enode(p), loc);
+        };
+
+        std::function<void(const ENode&)> prove_f = [&](const ENode& f) {
+            if (!f.is_var && f.id == conj_id && and_i) {
+                prove_f(f.args[0]);
+                prove_f(f.args[1]);
+                emit_apply_stmt(*and_i, {f.args[0], f.args[1]});
+                return;
+            }
+            if (!f.is_var && f.id == eq_term_idx_) {
+                ENode lv = eval_emit(f.args[0]);
+                ENode rv = eval_emit(f.args[1]);
+                if (lv != rv) throw CompileError("decide_finite refuted equality: " + show_enode(lv) + " != " + show_enode(rv), loc);
+                emit_apply_stmt(*eq_symm_, {f.args[1], rv});
+                emit_apply_stmt(*eq_trans_, {f.args[0], lv, f.args[1]});
+                return;
+            }
+            if (!f.is_var && f.id == neg_id && !f.args[0].is_var && f.args[0].id == eq_term_idx_ && neq_cast) {
+                ENode lv = eval_pure(eval_pure, f.args[0].args[0]);
+                ENode rv = eval_pure(eval_pure, f.args[0].args[1]);
+                const StmtInfo* nq = find_neq(lv, rv);
+                if (!nq) throw CompileError("decide_finite cannot refute " + show_enode(f.args[0]), loc);
+                // neq_cast hypothesis order: [h: neg(lv = rv)] [h1: a = lv] [h2: c = rv]
+                emit_apply_stmt(*nq, {});
+                eval_emit(f.args[0].args[0]);
+                eval_emit(f.args[0].args[1]);
+                emit_apply_stmt(*neq_cast, {f.args[0].args[0], lv, f.args[0].args[1], rv});
+                return;
+            }
+            // Match any finite-carrier quantifier intro / refutation schema in spec directly
+            // (e.g. fa1_rp_lid, fa2_nand_comm, fa3_lp_assoc, nfa_rp_comm, nfa_nand_assoc, ...)
+            for (const auto& [nm, st] : stmts_) {
+                if (!st.is_axiom || st.hyps.empty()) continue;
+                std::map<uint32_t, ENode> env;
+                if (!match_enode(st.concl, f, env)) continue;
+                std::vector<ENode> sub;
+                bool ok_b = true;
+                for (size_t i = 0; i < st.binders.size(); i++) {
+                    if (!env.count(uint32_t(i))) { ok_b = false; break; }
+                    sub.push_back(env[uint32_t(i)]);
+                }
+                if (!ok_b) continue;
+                // Recursively certify every ground table hypothesis before applying schema!
+                for (const auto& h : st.hyps) prove_f(subst_enode(h, sub));
+                emit_apply_stmt(st, sub);
+                return;
+            }
+            if (!f.is_var && f.id == neg_id && !f.args[0].is_var && f.args[0].id == fa_id && not_fa_i && ex_i) {
+                ENode xv = f.args[0].args[0];
+                ENode body = f.args[0].args[1];
+                ENode nbody = mk_app(neg_id, {body});
+                for (const auto& c : carrier) {
+                    if (check_bool(mk_app(neg_id, {replace_var_with_expr(body, xv.id, c)}))) {
+                        emit_sb_prop(c, xv, nbody);
+                        emit_apply_stmt(*ex_i, {xv, nbody, c});
+                        emit_apply_stmt(*not_fa_i, {xv, body});
+                        return;
+                    }
+                }
+                throw CompileError("decide_finite found no counterexample refuting " + show_enode(f.args[0]), loc);
+            }
+            if (!f.is_var && f.id == fa_id && fa_i) {
+                for (const auto& c : carrier) emit_sb_prop(c, f.args[0], f.args[1]);
+                emit_apply_stmt(*fa_i, {f.args[0], f.args[1]});
+                return;
+            }
+            if (!f.is_var && f.id == ex_id && ex_i) {
+                for (const auto& c : carrier) {
+                    if (check_bool(replace_var_with_expr(f.args[1], f.args[0].id, c))) {
+                        emit_sb_prop(c, f.args[0], f.args[1]);
+                        emit_apply_stmt(*ex_i, {f.args[0], f.args[1], c});
+                        return;
+                    }
+                }
+                throw CompileError("decide_finite found no witness for " + show_enode(f), loc);
+            }
+            throw CompileError("decide_finite unsupported formula: " + show_enode(f), loc);
+        };
+        (void)sb_p_id;
+        prove_f(goal);
     }
 
     // =========================================================================
@@ -1330,10 +1873,42 @@ private:
             std::vector<ENode> R = {bh}; R.insert(R.end(), Rt.begin(), Rt.end()); return R;
         }
 
-        // Single term * single term -> single PolyTerm
+        // Single term * single term -> single PolyTerm (with fast paths for unit coeffs +-1!)
         PolyTerm pf_term_mul(const PolyTerm& t1, const PolyTerm& t2) {
             ENode e1 = mk_term_node(t1), e2 = mk_term_node(t2), lhs = mk_mul(e1, e2);
             ENode c1 = mk_nat(t1.coeff), c2 = mk_nat(t2.coeff), m1 = mk_mon(t1.vars), m2 = mk_mon(t2.vars);
+            // Fast path 1: (+1 * m1) * (+1 * m2) = m1 * m2 (1 step instead of 22!)
+            if (t1.coeff == 1 && t2.coeff == 1 && !t1.vars.empty() && !t2.vars.empty()) {
+                std::vector<ENode> nvs = pf_mon_mul(t1.vars, t2.vars);
+                return {nvs, 1};
+            }
+            // Fast path 2: (-m1) * (-m2) = m1 * m2 (2 steps instead of 22!)
+            if (t1.coeff == -1 && t2.coeff == -1 && !t1.vars.empty() && !t2.vars.empty()) {
+                el.emit_apply_stmt(*c.neg_mul_neg, {m1, m2});
+                std::vector<ENode> nvs = pf_mon_mul(t1.vars, t2.vars);
+                pf_trans(lhs, mk_mul(m1, m2), mk_mon(nvs));
+                return {nvs, 1};
+            }
+            // Fast path 3: m1 * (-m2) = -(m1 * m2) (3 steps instead of 22!)
+            if (t1.coeff == 1 && t2.coeff == -1 && !t1.vars.empty() && !t2.vars.empty()) {
+                el.emit_apply_stmt(*c.mul_neg_r, {m1, m2});
+                std::vector<ENode> nvs = pf_mon_mul(t1.vars, t2.vars);
+                pf_cong_neg(mk_mul(m1, m2), mk_mon(nvs));
+                pf_trans(lhs, mk_neg(mk_mul(m1, m2)), mk_neg(mk_mon(nvs)));
+                return {nvs, -1};
+            }
+            // Fast path 4: (-m1) * m2 = -(m1 * m2) (3 steps instead of 22!)
+            if (t1.coeff == -1 && t2.coeff == 1 && !t1.vars.empty() && !t2.vars.empty()) {
+                el.emit_apply_stmt(*c.mul_neg_l, {m1, m2});
+                std::vector<ENode> nvs = pf_mon_mul(t1.vars, t2.vars);
+                pf_cong_neg(mk_mul(m1, m2), mk_mon(nvs));
+                pf_trans(lhs, mk_neg(mk_mul(m1, m2)), mk_neg(mk_mon(nvs)));
+                return {nvs, -1};
+            }
+            // Fast path 5: unit scalar * unit monomial or scalar * 1
+            if (t1.vars.empty() && t1.coeff == 1) { pf_one_mul(e2); return t2; }
+            if (t2.vars.empty() && t2.coeff == 1) { el.emit_apply_stmt(*c.mul_one, {e1}); return t1; }
+            // Fast path 6: (pos_c1 * m1) * (pos_c2 * m2) skips redundant pf_refl on c*m!
             // (c1 * m1) * (c2 * m2) = (c1 * c2) * (m1 * m2)
             pf_term_to_cm(t1); pf_term_to_cm(t2);
             pf_cong_mul(e1, mk_mul(c1, m1), e2, mk_mul(c2, m2));

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>MathLang v0.3.0 - Zero-Install WASM Proof Verifier</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <span class="badge badge-neutral">MathLang v0.3.0</span>
+        <span id="wasm-status" class="badge badge-warn">Loading libmathv.wasm...</span>
+      </div>
+      <h1>Verify formal proofs directly in your browser.</h1>
+      <p class="subtitle">
+        100% client-side verification using the frozen 52 KB zero-import Rust <code>no_std</code> Layer 0 kernel
+        (17 opcodes, MM0-style foundational logic, zero backend, zero network calls).
+      </p>
+      <div class="stats" id="summary-stats">
+        <div class="stat"><strong id="stat-std">124</strong><span>dual-verified std/ theorems</span></div>
+        <div class="stat"><strong id="stat-mm">5,340</strong><span>imported set.mm proofs (0 skipped)</span></div>
+        <div class="stat"><strong id="stat-cm">5</strong><span>certified magma countermodels</span></div>
+        <div class="stat"><strong id="stat-wasm">52 KB</strong><span>zero-import WASM kernel</span></div>
+      </div>
+      <div class="actions">
+        <button id="btn-verify-all" class="btn btn-primary" disabled>Verify All Preloaded Proofs</button>
+        <span id="batch-summary" class="mono muted" aria-live="polite"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel trust-wall" aria-labelledby="trust-heading">
+      <h2 id="trust-heading">Trust Boundary</h2>
+      <p>
+        Every badge below labeled <span class="badge badge-accept">WASM VERIFIED</span> is produced live by executing
+        <code>mathv_verify</code> over canonical binary <code>MSP1</code> + <code>MPB1</code> bytes inside your browser.
+        Empirical notebook checks (<code>test for ...</code>) are strictly separate and are never marked as formal proofs.
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="drop-heading">
+      <h2 id="drop-heading">Drop Your Own Certificate</h2>
+      <p class="muted">Select or drop a matching <code>.mspb</code> spec and <code>.mpb</code> proof file to verify offline in milliseconds.</p>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop .mspb and .mpb files here or click to choose">
+        <input id="file-input" type="file" multiple accept=".mspb,.mpb" hidden>
+        <p id="drop-label">Drop a <code>.mspb</code> + <code>.mpb</code> pair here, or click to pick files.</p>
+      </div>
+      <div id="drop-result" class="receipt-box" hidden aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="gallery-heading">
+      <div class="panel-head">
+        <h2 id="gallery-heading">Preloaded Proof Gallery</h2>
+        <div id="domain-filters" class="filters" role="group" aria-label="Filter proofs by domain"></div>
+      </div>
+      <div id="gallery-grid" class="gallery-grid"></div>
+      <div id="active-receipt" class="receipt-box" hidden aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="lb-caption">
+      <div tabindex="0" role="region" aria-labelledby="lb-caption" class="table-wrapper">
+        <table>
+          <caption id="lb-caption">Proof Compression Leaderboard (Canonical DAG MPB1 vs. Uncompressed Stream)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Theorem</th>
+              <th scope="col">Domain</th>
+              <th scope="col">MPB Bytes</th>
+              <th scope="col">Raw Bytes</th>
+              <th scope="col">Saved</th>
+              <th scope="col">Step Gas</th>
+              <th scope="col">WASM</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>
+      MathLang v0.3.0 (MIT License). Imported <code>set.mm</code> proofs are dedicated to the public domain under CC0 1.0
+      (credit: Norman Megill and the Metamath <code>set.mm</code> contributors).
+    </p>
+  </footer>
+
+  <script src="./wasm_adapter.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

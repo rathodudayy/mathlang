@@ -84,6 +84,7 @@ static int run_c11_inproc(
 
 static std::vector<std::string> compute_transitive_axioms(
     const fs::path& store_root,
+    const std::string& self_thm_hex,
     const std::vector<std::string>& direct_axioms,
     const std::vector<std::string>& direct_deps) {
     std::set<std::string> ax_set(direct_axioms.begin(), direct_axioms.end());
@@ -91,6 +92,9 @@ static std::vector<std::string> compute_transitive_axioms(
     std::vector<std::string> queue = direct_deps;
     while (!queue.empty()) {
         std::string dh = queue.back(); queue.pop_back();
+        if (dh == self_thm_hex) {
+            throw CompileError("CYCLE DETECTED: self-referential proof dependency in store for theorem hash " + self_thm_hex);
+        }
         if (visited.count(dh)) continue;
         visited.insert(dh);
         fs::path rp = rcpt_path(store_root, dh);
@@ -174,8 +178,13 @@ static std::string maybe_cross_check_rust(
     const fs::path& cli_root, const std::vector<uint8_t>& spec_b, const std::vector<uint8_t>& mpb_b,
     const VerifyReceipt& rc_c, bool& out_diverged) {
     out_diverged = false;
+#ifdef _WIN32
     fs::path rs_bin = cli_root / "kernel" / "mathv-rs" / "target" / "release" / "mathv-rs.exe";
     if (!fs::exists(rs_bin)) rs_bin = cli_root / "mathv-rs.exe";
+#else
+    fs::path rs_bin = cli_root / "kernel" / "mathv-rs" / "target" / "release" / "mathv-rs";
+    if (!fs::exists(rs_bin)) rs_bin = cli_root / "mathv-rs";
+#endif
     if (!fs::exists(rs_bin)) return "PENDING_INSTALL";
     static std::atomic<uint64_t> xc_seq{0};
 #ifdef _WIN32
@@ -405,14 +414,17 @@ int cmd_check_file(const std::string& math_path, const std::string& spec_path,
         for (uint32_t i = 0; i < r.dependency_hashes_len; i++) ddp.push_back(hex32(r.dependency_hashes[i]));
 
         // Compute transitive axiom closure strictly inside the store from verified dependency receipts!
-        std::vector<std::string> tax = compute_transitive_axioms(store_root, dax, ddp);
-
-        // Persist immutable content-addressed artifacts ONLY after ACCEPT + verified deps
         std::string shx = hex32(r.spec_hash), thx = hex32(r.theorem_hash), phx = hex32(r.proof_hash);
+        std::vector<std::string> tax = compute_transitive_axioms(store_root, thx, dax, ddp);
+
+        // Persist immutable content-addressed artifacts ONLY after ACCEPT + acyclic verified deps
         write_bytes(store_root / "spec" / shx.substr(0, 2) / (shx + ".mspb"), ep.msp1_bytes);
         write_bytes(store_root / "mpb" / phx.substr(0, 2) / (phx + ".mpb"), ep.mpb1_bytes);
         std::string rjson = receipt_to_json(r, dax, ddp, tax, rs_status);
-        write_text(rcpt_path(store_root, thx), rjson);
+        // Never overwrite an already-verified immutable receipt for the same theorem hash
+        if (!fs::exists(rcpt_path(store_root, thx))) {
+            write_text(rcpt_path(store_root, thx), rjson);
+        }
         update_alias(ml_root, pr.name, thx);
 
         if (as_json) std::cout << rjson;

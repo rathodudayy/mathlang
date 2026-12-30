@@ -69,6 +69,7 @@ function categoryFor(relPath) {
   if (norm.startsWith('std/algebra/')) return 'Algebra';
   if (norm.startsWith('std/math/')) return 'Number Theory';
   if (norm.startsWith('std/gps/')) return 'GPS';
+  if (norm.startsWith('examples/notebooks/')) return 'Notebooks';
   if (norm.startsWith('examples/')) return 'Examples';
   return 'Other';
 }
@@ -80,13 +81,13 @@ function walkSources(dirAbs, out) {
     if (ent.isDirectory()) {
       if (ent.name === 'out' && path.basename(dirAbs) === 'imported_mm') continue;
       walkSources(full, out);
-    } else if (ent.isFile() && (ent.name.endsWith('.mspec') || ent.name.endsWith('.math'))) {
+    } else if (ent.isFile() && (ent.name.endsWith('.mspec') || ent.name.endsWith('.math') || ent.name.endsWith('.mnb'))) {
       const rel = path.relative(ROOT, full).replace(/\\/g, '/');
       out.push({
         path: rel,
         name: ent.name,
         category: categoryFor(rel),
-        kind: ent.name.endsWith('.mspec') ? 'spec' : 'math',
+        kind: ent.name.endsWith('.mspec') ? 'spec' : (ent.name.endsWith('.mnb') ? 'notebook' : 'math'),
       });
     }
   }
@@ -96,7 +97,7 @@ function discoverModules() {
   const items = [];
   walkSources(path.join(ROOT, 'std'), items);
   walkSources(path.join(ROOT, 'examples'), items);
-  const catOrder = { Core: 0, Algebra: 1, 'Number Theory': 2, GPS: 3, Examples: 4, Other: 5 };
+  const catOrder = { Core: 0, Algebra: 1, 'Number Theory': 2, GPS: 3, Notebooks: 4, Examples: 5, Other: 6 };
   items.sort((a, b) => {
     const dc = (catOrder[a.category] ?? 9) - (catOrder[b.category] ?? 9);
     if (dc !== 0) return dc;
@@ -287,7 +288,7 @@ function createStudioServer(opts) {
         }
         return sendJson(res, 200, {
           ok: true,
-          version: '0.1.0',
+          version: '0.2.0',
           math_bin: path.basename(mathBin),
           wasm_available: fs.existsSync(WASM_PATH),
           wasm_bytes: fs.existsSync(WASM_PATH) ? fs.statSync(WASM_PATH).size : 0,
@@ -295,6 +296,7 @@ function createStudioServer(opts) {
           store_dir: path.relative(ROOT, storeDir).replace(/\\/g, '/'),
           categories,
           modules,
+          notebooks: modules.filter(m => m.kind === 'notebook'),
           files: modules.map(m => m.path),
         });
       }
@@ -526,6 +528,104 @@ function createStudioServer(opts) {
             stderr: r.stderr,
             duration_ms: r.duration_ms,
           });
+        } finally {
+          fs.rmSync(tmp, { recursive: true, force: true });
+        }
+      }
+
+      if (req.method === 'GET' && p === '/api/notebooks') {
+        const notebooks = discoverModules().filter(m => m.kind === 'notebook');
+        return sendJson(res, 200, { ok: true, notebooks });
+      }
+
+      if (req.method === 'GET' && p === '/api/notebook') {
+        const rel = url.searchParams.get('path') || '';
+        const abs = safeResolve(rel);
+        if (!abs.endsWith('.mnb')) throw new HttpError(400, 'Only .mnb notebook files are allowed.');
+        if (!fs.existsSync(abs)) return sendJson(res, 404, { ok: false, error: 'Notebook not found.' });
+        return sendJson(res, 200, {
+          ok: true,
+          path: path.relative(ROOT, abs).replace(/\\/g, '/'),
+          content: fs.readFileSync(abs, 'utf8'),
+        });
+      }
+
+      if (req.method === 'POST' && p.startsWith('/api/notebook/')) {
+        const sub = p.slice('/api/notebook/'.length);
+        if (sub !== 'run' && sub !== 'check' && sub !== 'emit' && sub !== 'bundle') {
+          return sendJson(res, 404, { ok: false, error: 'Unknown notebook endpoint.' });
+        }
+        const body = await readJsonBody(req);
+        const tmp = makeTempDir();
+        try {
+          let nbAbs = '';
+          if (typeof body.source === 'string') {
+            nbAbs = path.join(tmp, 'draft.mnb');
+            fs.writeFileSync(nbAbs, body.source, 'utf8');
+          } else if (typeof body.path === 'string') {
+            nbAbs = safeResolve(body.path);
+            if (!nbAbs.endsWith('.mnb') || !fs.existsSync(nbAbs)) {
+              return sendJson(res, 404, { ok: false, error: 'Notebook file not found.' });
+            }
+          } else {
+            throw new HttpError(400, 'Provide source or path string');
+          }
+          const nbStore = path.join(tmp, 'store');
+          if (sub === 'run') {
+            const r = runMath(mathBin, ['notebook', 'run', nbAbs, '--json'], 60000);
+            if (r.status !== 0 && !r.stdout.trim().startsWith('{')) {
+              return sendJson(res, 400, { ok: false, error: (r.stderr || r.stdout).trim(), duration_ms: r.duration_ms });
+            }
+            const parsed = JSON.parse(r.stdout);
+            return sendJson(res, 200, { ...parsed, duration_ms: r.duration_ms });
+          }
+          if (sub === 'emit') {
+            const r = runMath(mathBin, ['notebook', 'emit', nbAbs, '--json']);
+            if (!r.stdout.trim().startsWith('{')) {
+              return sendJson(res, 400, { ok: false, error: (r.stderr || r.stdout).trim(), duration_ms: r.duration_ms });
+            }
+            const parsed = JSON.parse(r.stdout);
+            return sendJson(res, 200, { ...parsed, duration_ms: r.duration_ms });
+          }
+          if (sub === 'check') {
+            const r = runMath(mathBin, ['notebook', 'check', nbAbs, '--store', nbStore, '--json'], 60000);
+            if (!r.stdout.trim().startsWith('{')) {
+              return sendJson(res, 400, { ok: false, verdict: 'REJECT', error: (r.stderr || r.stdout).trim(), duration_ms: r.duration_ms });
+            }
+            const parsed = JSON.parse(r.stdout);
+            // Attach base64 .mspb/.mpb bundles so client-side WASM verifies directly!
+            for (const pr of parsed.proofs || []) {
+              if (pr.receipt && isHex64(pr.receipt.spec_hash) && isHex64(pr.receipt.proof_hash)) {
+                const sh = pr.receipt.spec_hash.toLowerCase();
+                const ph = pr.receipt.proof_hash.toLowerCase();
+                const sp = path.join(nbStore, 'store', 'spec', sh.slice(0, 2), `${sh}.mspb`);
+                const mp = path.join(nbStore, 'store', 'mpb', ph.slice(0, 2), `${ph}.mpb`);
+                if (fs.existsSync(sp) && fs.existsSync(mp)) {
+                  pr.spec_b64 = fs.readFileSync(sp).toString('base64');
+                  pr.mpb_b64 = fs.readFileSync(mp).toString('base64');
+                }
+              }
+            }
+            return sendJson(res, 200, { ...parsed, duration_ms: r.duration_ms });
+          }
+          // sub === 'bundle'
+          const bOut = path.join(tmp, 'bundle');
+          const r = runMath(mathBin, ['notebook', 'bundle', nbAbs, '-o', bOut, '--store', nbStore, '--json'], 60000);
+          if (r.status !== 0 || !fs.existsSync(path.join(bOut, 'manifest.json'))) {
+            return sendJson(res, 400, { ok: false, error: (r.stderr || r.stdout).trim() });
+          }
+          const manifest = JSON.parse(fs.readFileSync(path.join(bOut, 'manifest.json'), 'utf8'));
+          const files = {};
+          for (const fname of fs.readdirSync(bOut)) {
+            const fp = path.join(bOut, fname);
+            if (!fs.statSync(fp).isFile()) continue;
+            if (fname.endsWith('.mspb') || fname.endsWith('.mpb')) {
+              files[fname] = { encoding: 'base64', content: fs.readFileSync(fp).toString('base64') };
+            } else {
+              files[fname] = { encoding: 'utf8', content: fs.readFileSync(fp, 'utf8') };
+            }
+          }
+          return sendJson(res, 200, { ok: true, manifest, files, duration_ms: r.duration_ms });
         } finally {
           fs.rmSync(tmp, { recursive: true, force: true });
         }

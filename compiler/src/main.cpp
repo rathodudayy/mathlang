@@ -29,23 +29,34 @@ static std::string find_cli_root(const char* argv0) {
     return fs::current_path().string();
 }
 
+static void print_help() {
+    std::cout << "MathLang CLI v0.3.0\n"
+              << "  math run <file.math> [--bench]\n"
+              << "  math build <file.math> -o <out>\n"
+              << "  math check <file.math> --spec <file.mspec> [--store <dir>] [--json]\n"
+              << "  math verify <spec.mspec|spec.mspb> <proof.mpb> [--json]\n"
+              << "  math verify-bundle <bundle_dir> [--json]\n"
+              << "  math disasm <proof.mpb> [spec.mspb]\n"
+              << "  math export <file.mspec|.math> --latex|--mathml|--studio-schema|--mathjson [--target <thm>]\n"
+              << "  math from-mathjson <expr.json> --spec <file.mspec>\n"
+              << "  math hash <file.mspec> [--target <thm>] [--json]\n"
+              << "  math import-mm <file.mm> --out <dir> [--limit N]\n"
+              << "  math notebook emit|run|check|bundle <file.mnb> [-o <dir>] [--store <dir>] [--json]\n"
+              << "  math lift-lean <export.ndjson> --map <map.json> --out <dir> [--targets a,b,...] [--json]\n"
+              << "  math lift-mm <slice.mm> --out <dir> [--targets id,idi,...] [--json]\n"
+              << "  math studio [--port 8765]\n"
+              << "  math test\n"
+              << "  math --version | --help\n";
+}
+
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::cerr << "MathLang CLI v0.1.0\n"
-                  << "  math run <file.math> [--bench]\n"
-                  << "  math build <file.math> -o <out>\n"
-                  << "  math check <file.math> --spec <file.mspec> [--store <dir>] [--json]\n"
-                  << "  math verify <spec.mspec|spec.mspb> <proof.mpb> [--json]\n"
-                  << "  math disasm <proof.mpb> [spec.mspb]\n"
-                  << "  math export <file.mspec|.math> --latex|--mathml|--studio-schema|--mathjson [--target <thm>]\n"
-                  << "  math from-mathjson <expr.json> --spec <file.mspec>\n"
-                  << "  math hash <file.mspec> [--target <thm>] [--json]\n"
-                  << "  math import-mm <file.mm> --out <dir> [--limit N]\n"
-                  << "  math studio [--port 8765]\n"
-                  << "  math test\n";
+        print_help();
         return 1;
     }
     std::string cmd = argv[1];
+    if (cmd == "--help" || cmd == "-h" || cmd == "help") { print_help(); return 0; }
+    if (cmd == "--version" || cmd == "-v" || cmd == "version") { std::cout << "MathLang v0.3.0\n"; return 0; }
     std::string cli_root = find_cli_root(argv[0]);
     std::string mathrt_dir = (std::filesystem::path(cli_root) / "compiler" / "src" / "codegen_c" / "runtime").string();
 
@@ -82,10 +93,20 @@ int main(int argc, char** argv) {
             bool as_json = (argc >= 5 && std::string(argv[4]) == "--json");
             return cmd_verify_direct(argv[2], argv[3], as_json, cli_root);
         }
+        if (cmd == "verify-bundle") {
+            if (argc < 3) throw CompileError("usage: math verify-bundle <bundle_dir> [--json]");
+            bool as_json = (argc >= 4 && std::string(argv[3]) == "--json");
+            return cmd_verify_bundle(argv[2], as_json, cli_root);
+        }
         if (cmd == "disasm") {
             if (argc < 3) throw CompileError("usage: math disasm <proof.mpb> [spec.mspb]");
+#ifdef _WIN32
             std::filesystem::path bin = std::filesystem::path(cli_root) / "kernel" / "mpb-disasm" / "build" / "mpb-disasm.exe";
             if (!std::filesystem::exists(bin)) bin = std::filesystem::path(cli_root) / "mpb-disasm.exe";
+#else
+            std::filesystem::path bin = std::filesystem::path(cli_root) / "kernel" / "mpb-disasm" / "build" / "mpb-disasm";
+            if (!std::filesystem::exists(bin)) bin = std::filesystem::path(cli_root) / "mpb-disasm";
+#endif
             std::string scmd = "\"" + bin.string() + "\"";
             for (int i = 2; i < argc; i++) scmd += " \"" + std::string(argv[i]) + "\"";
 #ifdef _WIN32
@@ -165,6 +186,50 @@ int main(int argc, char** argv) {
             }
             return cmd_import_mm(mm_path, out_dir, limit, cli_root);
         }
+        if (cmd == "notebook") {
+            if (argc < 4) throw CompileError("usage: math notebook emit|run|check|bundle <file.mnb> [-o <dir>] [--store <dir>] [--json]");
+            std::string sub = argv[2], nb_path = argv[3], out_dir, store_dir = ".mathlang";
+            bool as_json = false;
+            for (int i = 4; i < argc; i++) {
+                std::string a = argv[i];
+                if ((a == "-o" || a == "--out" || a == "--out-dir") && i + 1 < argc) out_dir = argv[++i];
+                else if (a == "--store" && i + 1 < argc) store_dir = argv[++i];
+                else if (a == "--json") as_json = true;
+                else throw CompileError("unknown flag: " + a);
+            }
+            return cmd_notebook(sub, nb_path, out_dir, store_dir, as_json, cli_root);
+        }
+        if (cmd == "lift-lean") {
+            if (argc < 3) throw CompileError("usage: math lift-lean <export.ndjson> --map <map.json> --out <dir> [--targets a,b,...] [--json]");
+            std::string nd = argv[2], map_p = (std::filesystem::path(cli_root) / "bridges" / "lean_to_mathlang.map.json").string(), out_d = "lifted_lean";
+            std::vector<std::string> targets; bool as_json = false;
+            for (int i = 3; i < argc; i++) {
+                std::string a = argv[i];
+                if (a == "--map" && i + 1 < argc) map_p = argv[++i];
+                else if ((a == "--out" || a == "-o") && i + 1 < argc) out_d = argv[++i];
+                else if (a == "--targets" && i + 1 < argc) {
+                    std::istringstream ts(argv[++i]); std::string tk;
+                    while (std::getline(ts, tk, ',')) if (!tk.empty()) targets.push_back(tk);
+                } else if (a == "--json") as_json = true;
+                else throw CompileError("unknown flag: " + a);
+            }
+            return cmd_lift_lean(nd, map_p, out_d, targets, as_json, cli_root);
+        }
+        if (cmd == "lift-mm") {
+            if (argc < 3) throw CompileError("usage: math lift-mm <slice.mm> --out <dir> [--targets id,idi,...] [--json]");
+            std::string mm_p = argv[2], out_d = "lifted_mm";
+            std::vector<std::string> targets; bool as_json = false;
+            for (int i = 3; i < argc; i++) {
+                std::string a = argv[i];
+                if ((a == "--out" || a == "-o") && i + 1 < argc) out_d = argv[++i];
+                else if (a == "--targets" && i + 1 < argc) {
+                    std::istringstream ts(argv[++i]); std::string tk;
+                    while (std::getline(ts, tk, ',')) if (!tk.empty()) targets.push_back(tk);
+                } else if (a == "--json") as_json = true;
+                else throw CompileError("unknown flag: " + a);
+            }
+            return cmd_lift_mm(mm_p, out_d, targets, as_json, cli_root);
+        }
         if (cmd == "studio") {
             std::string port = "8765";
             for (int i = 2; i < argc; i++) {
@@ -196,6 +261,8 @@ int main(int argc, char** argv) {
                 "tests/algebra_tests/run_release_tests.js",
                 "tests/qa_suite/run_qa.js",
                 "examples/imported_mm/verify_imported_mm.js",
+                "tests/notebook_tests/run_v02_tests.js",
+                "tests/mathir_tests/lift_audit.js",
                 "tests/studio_tests/run_phase5_tests.js",
             };
             for (const char* s : suites) {
@@ -207,9 +274,19 @@ int main(int argc, char** argv) {
             }
             return 0;
         }
-        throw CompileError("unknown command '" + cmd + "'");
+        throw CompileError("unknown command '" + cmd + "' (run 'math --help' for usage)");
     } catch (const CompileError& e) {
-        std::cerr << "COMPILE ERROR: " << e.what() << "\n";
+        std::string msg = e.what();
+        std::cerr << "COMPILE ERROR: " << msg << "\n";
+        if (msg.find("implicit juxtaposition") != std::string::npos) {
+            std::cerr << "HINT: MathLang forbids implicit multiplication; write explicit '*', e.g. '2 * x'.\n";
+        } else if (msg.find("missing verified dependency receipt") != std::string::npos) {
+            std::cerr << "HINT: Run 'math check' on the imported dependency .math file into the same --store first.\n";
+        } else if (msg.find("cannot open file:") != std::string::npos) {
+            std::cerr << "HINT: Check the file path relative to your current working directory.\n";
+        } else if (msg.find("CYCLE DETECTED") != std::string::npos) {
+            std::cerr << "HINT: Prove the theorem directly without referencing a theorem of identical structural hash.\n";
+        }
         return 1;
     } catch (const std::exception& e) {
         std::cerr << "ERROR: " << e.what() << "\n";

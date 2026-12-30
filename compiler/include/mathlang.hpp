@@ -191,14 +191,15 @@ struct CalcStep {
 };
 
 struct TacticStep {
-    enum Kind { Exact, Apply, Have, Unfold, Refl, Symm, Trans, Cong, Rw, Calc, Ring, NatRing, AcRefl } kind = Refl;
+    enum Kind { Exact, Apply, Have, Unfold, Refl, Symm, Trans, Cong, Rw, Calc, Ring, NatRing, AcRefl, Induction, DecideFinite } kind = Refl;
     std::string name;              // lemma / def / hypothesis / local name
     bool reverse = false;          // for `rw <- h`
     std::vector<FExprPtr> args;    // explicit term/proof args
-    std::vector<std::string> dummies; // for `unfold d with v1, v2`
+    std::vector<std::string> dummies; // for `unfold d with v1, v2` or `induction n with k, ih`
     std::vector<std::string> using_hyps; // for `apply lem using h1, h2;`
     FExprPtr expr;                 // for `have` type, `trans` mid, `exact` expr
-    std::vector<TacticPtr> sub;    // for `have ... := by { ... }`
+    std::vector<TacticPtr> sub;    // for `have` / `induction` base
+    std::vector<TacticPtr> sub2;   // for `induction` step
     std::vector<CalcStep> calc_steps;
     SrcLoc loc;
 };
@@ -291,6 +292,16 @@ int cmd_check_file(const std::string& math_path, const std::string& spec_path,
 int cmd_verify_direct(const std::string& spec_path, const std::string& mpb_path,
                       bool as_json, const std::string& cli_root);
 int cmd_import_mm(const std::string& mm_path, const std::string& out_dir, size_t limit, const std::string& cli_root);
+int cmd_notebook(const std::string& subcmd, const std::string& nb_path,
+                 const std::string& out_dir, const std::string& store_root,
+                 bool as_json, const std::string& cli_root);
+int cmd_verify_bundle(const std::string& bundle_dir, bool as_json, const std::string& cli_root);
+int cmd_lift_lean(const std::string& ndjson_path, const std::string& map_path,
+                  const std::string& out_dir, const std::vector<std::string>& targets,
+                  bool as_json, const std::string& cli_root);
+int cmd_lift_mm(const std::string& mm_path, const std::string& out_dir,
+                const std::vector<std::string>& targets,
+                bool as_json, const std::string& cli_root);
 int run_mathvm(const Program& prog, bool print_bench = false);
 int build_native_c11(const Program& prog, const std::string& out_path, const std::string& mathrt_dir);
 

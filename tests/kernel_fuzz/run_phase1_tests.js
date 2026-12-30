@@ -18,11 +18,12 @@ const {
 const { ERR, refVerify } = require('./ref_verifier');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+const EXE = process.platform === 'win32' ? '.exe' : '';
 const MATHV_C_LIB = path.join(ROOT, 'kernel', 'mathv-c', 'build', 'libmathv-c.a');
-const MATHV_C_CLI = path.join(ROOT, 'kernel', 'mathv-c', 'build', 'mathv-c.exe');
-const DISASM_CLI = path.join(ROOT, 'kernel', 'mpb-disasm', 'build', 'mpb-disasm.exe');
+const MATHV_C_CLI = path.join(ROOT, 'kernel', 'mathv-c', 'build', 'mathv-c' + EXE);
+const DISASM_CLI = path.join(ROOT, 'kernel', 'mpb-disasm', 'build', 'mpb-disasm' + EXE);
 const BUILD_DIR = path.join(__dirname, 'build');
-const DRIVER_BIN = path.join(BUILD_DIR, 'fuzz_driver_c.exe');
+const DRIVER_BIN = path.join(BUILD_DIR, 'fuzz_driver_c' + EXE);
 
 function findGcc() {
   for (const c of ['gcc', 'C:\\msys64\\mingw64\\bin\\gcc.exe', 'C:\\msys64\\ucrt64\\bin\\gcc.exe']) {

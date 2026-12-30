@@ -1,15 +1,17 @@
-# MathLang `v0.1.0`
+# MathLang `v0.3.0`
 
-**MathLang** is a 100% standalone, Lean-independent programming language, dual-kernel formal proof verifier, and browser-based textbook Studio.
+**MathLang** is a 100% standalone, Lean-independent programming language, dual-kernel formal proof verifier, **math-first notebook engine**, and zero-install browser WASM verifier.
 
-Write everyday exact-arithmetic programs (`pure fn` / `fn`), author textbook symbolic proofs (`.mspec` / `.math` with `calc` blocks), compile proofs into canonical non-malleable `.mpb` bytecode, and verify them identically across **two independent Layer 0 kernels**:
+Write everyday exact-arithmetic programs (`pure fn` / `fn`), author textbook symbolic proofs (`.mspec` / `.math` with `calc`, `induction`, `decide_finite`, and `ring`), compile proofs into canonical non-malleable `.mpb` bytecode, and verify them identically across **two independent Layer 0 kernels**:
 
 - **`libmathv-c`** - pure C11, zero `malloc`, zero file I/O, caller-supplied arena hash-consing.
-- **`libmathv-rs`** - independent Rust `no_std`-core twin compiled to both native `mathv-rs.exe` and a **~52 KB zero-import WebAssembly module** (`studio/wasm/libmathv.wasm`) for client-side browser verification.
+- **`libmathv-rs`** - independent Rust `no_std`-core twin compiled to both native `mathv-rs.exe` and a **52 KB zero-import WebAssembly module** (`studio/wasm/libmathv.wasm` and `site/wasm/libmathv.wasm`) for offline browser verification.
 
 > **Scope & Non-Goals:** Layer 0 is intentionally a minimal, MM0-inspired symbolic verification kernel (**17 primitive opcodes**, `0x01`-`0x11`, zero domain-specific rules). It is **not** a dependent-type / HoTT proof assistant like Lean 4 or Coq; it optimizes for tiny auditable trust boundaries, canonical binary hashing, deterministic gas metering, and fast dual-kernel verification.
 >
-> **Want to see the math rendered like a textbook?** Open [docs/TEXTBOOK_PREVIEW.md](docs/TEXTBOOK_PREVIEW.md) (GitHub-rendered LaTeX equations and step-by-step proofs) or launch **MathLang Studio** locally with `.\math.exe studio`.
+> **Static Browser Demo:** `site/` is a zero-backend static web app (`0.28 MB` total) ready for GitHub Pages that verifies 28 preloaded certificates (or any dropped `.mspb` + `.mpb` pair) live inside your browser using `libmathv.wasm`.
+>
+> **Textbook Rendering:** Open [docs/TEXTBOOK_PREVIEW.md](docs/TEXTBOOK_PREVIEW.md) (GitHub-rendered LaTeX) or launch **MathLang Studio** locally with `.\math.exe studio`.
 
 ---
 
@@ -17,8 +19,9 @@ Write everyday exact-arithmetic programs (`pure fn` / `fn`), author textbook sym
 
 ```mermaid
 flowchart TD
-    subgraph L3["Layer 3 - Presentation & Visual Input (Untrusted)"]
+    subgraph L3["Layer 3 - Presentation & Zero-Install Web Demo (Untrusted)"]
         Studio["MathLang Studio (studio/)\nMathML Core + MathLive + Auto @kbd Tabs"]
+        Site["Static WASM Verifier (site/)\n0.28 MB · GitHub Pages Ready"]
         Exports["Exporters (--latex / --mathml / --mathjson)"]
     end
 
@@ -26,9 +29,10 @@ flowchart TD
         Parser["Symbol-First Pratt Parser\n(strips @latex / @mathml / @kbd)"]
         VM["mathvm (.mxb bytecode)\nmath run"]
         CGen["C11 Codegen + mathrt.h\nmath build"]
-        Elab["Proof Elaborator + Proof Factory\ncalc / rw / ring / nat_ring / DAG sharing"]
+        Elab["Proof Elaborator + Tactics\ninduction / calc / rw / ring / decide_finite"]
         MM["Metamath Bridge\nmath import-mm (set.mm)"]
-        Store[".mathlang/store/\nSHA-256 DAG · Tamper-Evident Closure"]
+        MIR["MathIR v0.1 Lifter\nmath lift-lean / lift-mm"]
+        Store[".mathlang/store/\nSHA-256 DAG · Cycle-Free Closure"]
     end
 
     subgraph L0["Layer 0 - Frozen Dual Verification Kernels (17 Opcodes)"]
@@ -38,6 +42,7 @@ flowchart TD
     end
 
     Studio <-->|"MathJSON <-> AST"| Parser
+    Site --> KR
     Parser --> Exports
     Parser --> VM
     Parser --> CGen
@@ -46,6 +51,7 @@ flowchart TD
     Elab -->|"Canonical MSP1 + MPB1"| KR
     MM -->|"Canonical MSP1 + MPB1"| KC
     MM -->|"Canonical MSP1 + MPB1"| KR
+    MIR --> Elab
     KC --> Rcpt
     KR --> Rcpt
     Rcpt --> Store
@@ -55,157 +61,140 @@ Every `.mspec` presentation annotation (`@latex`, `@mathml`, `@kbd`) is **stripp
 
 ---
 
-## Quickstart
+## 30-Second Quickstart
 
-From the repo root (or an unpacked `mathlang-v0.1.0-windows-x64.zip`):
+From an unpacked `mathlang-v0.3.0-windows-x64.zip` (or the repo root):
 
 ```powershell
+# 0. Check version
+.\math.exe --version
+
 # 1. Run exact arbitrary-precision code on mathvm (or compile natively with `math build`)
 .\math.exe run examples/collatz_exact.math
 
-# 2. Elaborate & dual-verify formal GPS proofs through C11 + Rust kernels
-.\math.exe check std/gps/chamber.math --spec std/gps/chamber.mspec
+# 2. Check minimal Peano core (all semiring laws proved by induction!)
+.\math.exe check std/core/logic.math --spec std/core/logic.mspec
+.\math.exe check std/core/nat.math --spec std/core/nat.mspec
 
-# 3. Launch MathLang Studio (zero npm install required; opens http://127.0.0.1:8765)
+# 3. Verify certified finite magma countermodels (5/5 non-implications)
+.\math.exe check std/algebra/countermodels.math --spec std/algebra/countermodels.mspec
+
+# 4. Run, check, bundle, and verify math-first notebooks offline
+.\math.exe notebook run examples/notebooks/gps_oppermann_exploration.mnb
+.\math.exe notebook check examples/notebooks/gps_oppermann_exploration.mnb
+.\math.exe notebook bundle examples/notebooks/gps_oppermann_exploration.mnb -o .mathlang/gps_bundle
+.\math.exe verify-bundle .mathlang/gps_bundle
+
+# 5. Import & dual-verify 5,340 real Metamath set.mm theorems + 61 helpers (5,401 closed proofs, 0 dangling, 0 skipped!)
+.\math.exe import-mm examples/imported_mm/set_mm_prefix.mm --out .mathlang/mm_out --limit 6000
+
+# 6. Launch MathLang Studio (http://127.0.0.1:8765) or run the full test suite
 .\math.exe studio
-
-# 4. Import & C11-verify 1,000 real Metamath set.mm theorems (CC0 prefix included)
-.\math.exe import-mm examples/imported_mm/set_mm_prefix.mm --out .mathlang/mm_out --limit 1000
-
-# 5. Run the full verification suite (Phases 0-5 + 10,500 fuzz + QA 9/9 + 1,102 theorems)
 .\math.exe test
 ```
 
-See [docs/QUICKSTART.md](docs/QUICKSTART.md) for a 5-minute tutorial.
+See [docs/QUICKSTART.md](docs/QUICKSTART.md) for a 5-minute walkthrough and [docs/AUDIT.md](docs/AUDIT.md) for a 30-minute maintainer review guide.
 
 ---
 
-## Side-by-Side Example: Specification, Proof & `VerifyReceipt`
+## Math-First Notebook Mode (`.mnb`)
 
-From [std/gps/chamber.mspec](std/gps/chamber.mspec):
+Write pure-math formulas, empirical hypothesis checks, and step-by-step formal proofs without memorizing internal lemma names. Every `.mnb` notebook transparently desugars into ordinary `.mspec` + `.math` (`math notebook emit`).
 
-```mathlang
-def gnomon(s: Nat) : Nat := 2 * s + 1
-    @latex("\\mathrm{gnomon}({0})")
-    @kbd(tab="GPS", label="W(S)", template="\\mathrm{gnomon}({#0})");
-
-def chamber(s: Nat) : Interval := [s^2, (s + 1)^2]
-    @latex("\\left[{0}^{2},\\, ({0}+1)^{2}\\right]")
-    @kbd(tab="GPS", label="C_S", template="\\left[{#0}^{2}, ({#0}+1)^{2}\\right]");
-
-theorem gnomon_identity (s: Nat) |- s^2 + gnomon(s) = (s + 1)^2;
-```
-
-From [std/gps/chamber.math](std/gps/chamber.math):
+From [examples/notebooks/gps_oppermann_exploration.mnb](examples/notebooks/gps_oppermann_exploration.mnb):
 
 ```mathlang
-proof std.gps.chamber.gnomon_identity (s: Nat) |- s^2 + gnomon(s) = (s + 1)^2 := by {
-    unfold gnomon;
-    calc {
-        s^2 + (2 * s + 1)     = s * s + (2 * s + 1)       by { rw pow_two; };
-                              = s * s + ((s + s) + 1)     by { rw two_mul; };
-                              = (s * s + (s + s)) + 1     by { rw <- add_assoc; };
-                              = ((s * s + s) + s) + 1     by { rw <- add_assoc; };
-                              = (s * s + s) + (s + 1)     by { rw add_assoc; };
-                              = (s * s + s * 1) + (s + 1) by { rw <- mul_one; };
-                              = s * (s + 1) + (s + 1)     by { rw <- mul_add_left; };
-                              = s * (s + 1) + 1 * (s + 1) by { rw <- one_mul; };
-                              = (s + 1) * (s + 1)         by { rw <- mul_add_right; };
-                              = (s + 1)^2                 by { rw <- pow_two; };
-    };
-};
+notebook gps_oppermann_exploration;
+use std.gps.chamber;
+
+define prime_count(lo, hi) = count p in (lo, hi) where is_prime(p)
+test for s in 2..200: prime_count(s^2, s^2 + s) >= 1
+
+prove gnomon_identity_nb (s: Nat): s^2 + gnomon(s) = (s + 1)^2:
+  = s^2 + (2 * s + 1) (definition of gnomon)
+  = s^2 + 2 * s + 1     (regroup terms)
+  = (s + 1)^2           (factor square)
 ```
 
-Resulting `VerifyReceipt` (dual-verified by both C11 and Rust, `922` bytes vs. `1,860` raw - **50.4%** DAG compression):
-
-```json
-{
-  "verdict": "ACCEPT",
-  "error_code": 0,
-  "error_name": "MATHV_OK",
-  "error_offset": 0,
-  "kernel_abi_version": 1,
-  "kernel_c11": "ACCEPT",
-  "kernel_rust": "ACCEPT",
-  "spec_hash": "37c63756a7e58a00d736240787b9d40356aded21687dc57ef2ea6fef04b904fa",
-  "theorem_hash": "b7f3f244e3548a6ccc09ef25df7332a32a183e8cf4dd67150072c046a8aa677b",
-  "proof_hash": "79a5bb25088404000cc7faf06eadf2eaf7875419db024376ff09f7c2f49b679b",
-  "axiom_hashes": ["... (9 direct std/core axioms)"],
-  "dependency_hashes": ["... (two_mul, pow_two)"],
-  "transitive_axiom_hashes": ["... (14 total std/core axioms, 0 custom GPS axioms)"],
-  "step_gas_used": 1902,
-  "byte_size": 922
-}
-```
+In `v0.3.0`, step 2 closes cleanly via `rw <- add_assoc;` and Gate 4's `pf_term_mul` optimization cuts `gnomon_identity_nb` from `5,217 B` / `14,371` gas down to **`1,897 B` / `4,157` gas** (**-63.6%** bytes / **-71.1%** gas), and exported Proof Bundles verify standalone offline via **`math verify-bundle <bundle_dir>`** with strict separation between `EMPIRICAL` test outputs and `DUAL-VERIFIED` formal proofs.
 
 ---
 
-## Explore the Libraries, Proof Factory & Metamath Bridge
+## Minimal Peano Foundation (`std/core/nat`, `v0.3.0`)
 
-**1,102 dual-verified theorems** (`C11: ACCEPT | Rust: ACCEPT`, zero `sorry`) - **102 native `std/` theorems** across 9 modules plus **1,000 imported Metamath `set.mm` theorems**:
+`std/core/nat.mspec` no longer postulates semiring laws. All `16` congruence and semiring laws (`eq_cong_succ`, `eq_cong_add_l`, `eq_cong_add_r`, `eq_cong_add`, `zero_add`, `succ_add`, `add_assoc`, `add_comm`, `zero_mul`, `succ_mul`, `mul_comm`, `mul_add_left`, `mul_add_right`, `mul_assoc`, `mul_one`, `one_mul`) are now machine-checked theorems proved via the Layer 1 `induction` tactic in [std/core/nat.math](std/core/nat.math). Extensibility primitives (`the_nat`, `rec_nat`, `exists_unique`, `rec_zero`, `rec_succ`, `the_spec`) live cleanly in [std/core/ext.mspec](std/core/ext.mspec).
 
-| Domain | Module | Theorems | Highlights & Axiom Footprint |
+| Metric | `v0.2.0` (`std/core/nat.mspec`) | `v0.3.0` (`std/core/nat.mspec`) |
+| --- | ---: | ---: |
+| Total axioms in `nat.mspec` | 24 | **18** (`3` ext axioms moved to `ext.mspec`) |
+| Postulated semiring laws | 9 | **0** (all proved by `induction`) |
+| Minimal Peano axioms (`succ_ne_zero`, `succ_inj`, `nat_ind_eq`, `+/-/*/^` defs) | 6 | **9** |
+| Explicit MM0 `sb_*` / `eq_imp_*` / `eq_cong_mul` / `eq_cong_pow` plumbing | 6 | **9** |
+| Theorems proved in `std/core/nat.math` | 4 | **20** |
+| `gnomon_identity` raw transitive axiom count | 14 | 23 (7 Peano + 6 FOL/eq + 10 explicit MM0 plumbing) |
+
+Because frozen Layer 0 has no built-in lambda beta-reduction or Deduction Theorem, explicit `sb_*` and `eq_imp_*` axioms appear transparently in `VerifyReceipt` rather than being hidden inside the kernel.
+
+---
+
+## Libraries, Countermodels, Proof Factory & Deep `set.mm` Import
+
+**5,525 dual-verified closed proofs** (`C11: ACCEPT | Rust: ACCEPT`, zero `sorry`): **124 native `std/` theorems** across 10 modules plus **5,340 imported Metamath `set.mm` base theorems + 61 verified specialized helpers (`5,401` closed proofs, `dangling_thrm_imp = 0`, `cycles = 0`, `extra_axioms = 0`)** across propositional logic, predicate calculus, and ZFC sets.
+
+| Domain | Module | Theorems | Highlights |
 | --- | --- | ---: | --- |
-| **Core** | `std/core/logic` | 2 | Classical FOL, equality, `Interval` sort, capture-free `sb_nat`/`sb_prop` |
-| **Core** | `std/core/nat` | 4 | Peano/semiring axioms + `the_nat` (definite description) & `rec_nat` (primitive recursion) |
-| **Algebra** | `std/algebra/structures` | 6 | Monoid (`monoid_id_unique`, **0 inverse axioms**) + Group (`group_left_cancel`, `group_right_cancel`, `group_inv_unique`, `group_inv_inv`, `group_inv_mul`) |
-| **Algebra** | `std/algebra/equational` | 5 | Magma equational implication grid (`eq_const_implies_assoc`, `eq_comm_lid_implies_rid`, `eq_left_proj_implies_assoc`, `eq_left_proj_rectangular`, `eq_medial_from_comm_assoc`) |
-| **Algebra** | `std/algebra/ring` | 11 | Manual `calc` proofs: `diff_of_squares`, `binomial_sq_add`, `binomial_sq_sub`, `sum_of_cubes`, `brahmagupta_fibonacci`, `euclid_pythagorean` |
-| **Algebra (Auto)** | `std/algebra/identities` | 54 | 1-line `by { ring; }` identities: Sophie Germain, `diff_of_fifth`/`sum_of_fifth`, `binom_fourth_add/sub`, `lagrange_3sq_id` (6-var deg-4, WASM-verified in `12.83 ms`), `gauss_cubic_factor`, `vandermonde_3`, `euler_four_diff_sq`, `prod_four_consec_p1`, GPS ring identities (**−70.5%** DAG compression) |
-| **Number Theory** | `std/math/number_theory` | 7 | `div_refl`, `div_mul_right`, `div_mul_left`, `div_trans`, `div_add`, `pronic_eq_sq_add`, `tri_step` (**std/core axioms only**) + `pure fn` `isqrt`, `nt_gcd`, `is_prime`, `mod_pow`, `is_square`, `euler_totient` |
-| **GPS** | `std/gps/chamber` | 7 | `gnomon_identity`, `pronic_chamber_split`, `pronic_div_left`, `pronic_div_right`, `gnomon_step`, `pronic_step`, `double_chamber_span` (**0 custom GPS axioms**) + chamber prime probes |
-| **GPS (Auto)** | `std/gps/auto_identities` | 6 | 1-line `nat_ring;` identities: `auto_gnomon_id`, `auto_gnomon_step`, `auto_pronic_step`, `auto_triple_chamber`, `auto_gnomon_sq`, `auto_tri_sum` (**−66.8%** DAG compression) |
-| **Metamath** | `examples/imported_mm/` | 1,000 | Genuine CC0/PD `set.mm` propositional prefix (`idi` .. `pm4.44`), `$d`-faithful translation via `math import-mm` (`373.9 thm/s` import, `63 ms` C11 / `69 ms` Rust dual verify, top-20 largest exact on `libmathv.wasm`) |
-
-> **Zero Layer 0 shortcuts:** The `ring`, `nat_ring`, and `ac_refl` tactics live strictly in Layer 1 (`compiler/src/elaborator/`). They normalize polynomial equalities and emit primitive ring/semiring axiom applications into canonical 17-opcode `.mpb` bytecode checked identically by frozen `libmathv-c`, `libmathv-rs`, and `libmathv.wasm`.
-
-**6 standalone runnable examples** (all verified VM == native C11 byte-for-byte):
-
-| Example | What It Demonstrates |
-| --- | --- |
-| `examples/hello.math` | Basic MathLang program on VM and native C11 |
-| `examples/prime_sieve.math` | Sieve up to `200,000`, `2^128 + 1`, `50!`, and exact `Rat` arithmetic |
-| `examples/gps_chamber_demo.math` | Exact GPS chamber scan `S = 1..200`, Oppermann check, `isqrt(10^36)`, and formal proof |
-| `examples/pythagorean_explorer.math` | Euclid primitive triples (including `m = 10^12`), `mod_pow`, `is_square`, `euler_totient` |
-| `examples/equational_explorer.math` | Exhaustive scan of all 16 order-2 magmas + `Z/3Z` associativity check |
-| `examples/collatz_exact.math` | Exact arbitrary-precision Collatz trajectories on `2^100 - 1` and `2^128 + 1` |
+| **Core** | `std/core/logic` | 3 | Classical FOL (`imp_self`, `imp_trans`, `eq_symm_thm`), `Interval` sort, `sb_nat`/`sb_prop` |
+| **Core** | `std/core/nat` | 20 | Minimal Peano (0 postulated semiring laws) + `induction` proofs + `pow_one`/`pow_two`/`two_mul` |
+| **Core** | `std/core/ext` | - | Isolated `the_nat` (definite description) and `rec_nat` (primitive recursion) axioms |
+| **Algebra** | `std/algebra/structures` | 6 | Monoid (`monoid_id_unique`, 0 inverse axioms) + Group cancellation/inverse laws |
+| **Algebra** | `std/algebra/equational` | 5 | Positive magma implication mini-grid (`eq_const_implies_assoc`, `eq_medial_from_comm_assoc`, etc.) |
+| **Algebra** | `std/algebra/countermodels` | 5 | Certified finite non-implications via `decide_finite`: `cm_left_id_not_comm`, `cm_comm_not_assoc`, `cm_idemp_not_comm`, `cm_assoc_not_comm`, `cm_comm_not_idemp` |
+| **Algebra** | `std/algebra/ring` | 11 | Manual `calc` proofs: `diff_of_squares`, `binomial_sq_add/sub`, `sum_of_cubes`, `brahmagupta_fibonacci`, `euclid_pythagorean` |
+| **Algebra (Auto)** | `std/algebra/identities` | 54 | 1-line `by { ring; }` identities (`lagrange_3sq_id`: **`17,154 B`**, **-82.8%** vs `99,768 B` raw; total **`263,974 B`**, **-74.0%** vs `1,014,706 B` raw) |
+| **Number Theory** | `std/math/number_theory` | 7 | `div_refl`, `div_mul_right/left`, `div_trans`, `div_add`, `pronic_eq_sq_add`, `tri_step` + `pure fn` helpers |
+| **GPS** | `std/gps/chamber` | 7 | `gnomon_identity`, `pronic_chamber_split`, `pronic_div_left/right`, `gnomon_step`, `pronic_step`, `double_chamber_span` (0 custom GPS axioms) |
+| **GPS (Auto)** | `std/gps/auto_identities` | 6 | 1-line `nat_ring;` GPS proofs |
+| **Metamath** | `examples/imported_mm/` | **5,401** | `2.35 MB` CC0/PD `set.mm` slice (`5,340` base + `61` replayed `__u_*` helpers; `prop` ~1,795 + `pred/eq` `ax-4`..`ax-13`/`19.*` ~898 + `ZFC` `ax-ext`..`disjxiun` ~2,647). **`skipped(dv=0, syn=0, other=0)`**, **`dangling_thrm_imp=0`**, **`cycles=0`**, **`extra_axioms=0`** |
 
 ---
 
-## Measured Benchmarks & Security Verification
+## Proof Compression & Benchmarks (`v0.3.0`)
 
-| Metric | Measured Result |
-| --- | --- |
-| **Dual-kernel differential fuzz** (`tests/kernel_fuzz/dual_c_rs.js`) | `10,500` cases (`27 ACCEPT`, `10,473 REJECT`) - **`0` disagreements** (`gasOnly=0, nonGas=0`) |
-| **Dual-kernel batch throughput** | C11: `234 ms` · Rust: `254 ms` (`10,500` proofs) |
-| **1-bit malleability sweep** | `3,864` single-bit mutations - **`0` accepted** |
-| **QA adversarial audit** (`tests/qa_suite/run_qa.js`) | **9/9 PASS**: cross-file `def` cycles, nested `CONV_UNFOLD` capture (`err=79, off=101` C11==Rust==WASM), exact `VerifyLimits` boundaries, tamper-evident `.mathlang/store/`, `BigInt`/`BigRat`/`INT64_MIN`/OOB traps, `@latex`/`@mathml` XSS sanitization, Studio HTTP `400`/`403`/`413` hardening |
-| **Metamath `set.mm` import** (`math import-mm`) | `1,000/1,000` **ACCEPT** (`373.9 thm/s` import, `63 ms` C11 / `69 ms` Rust, `181,811 B` total, `avg_gas=141`, top-20 largest exact on WASM in `6 ms`, **`0` diffs**) |
-| **Browser WASM kernel** (`studio/wasm/libmathv.wasm`) | `52.0 KB`, **`0` external imports**, `16 MB` arena, exact `C11 == Rust == WASM` parity (including `lagrange_3sq_id`: `gas=86,270` in `12.83 ms`) |
-| **DAG `.mpb` compression** (`STORE_EXPR` / `LOAD_EXPR`) | `gnomon_identity`: `1,860 -> 922 B` (**−50.4%**) · `euclid_pythagorean`: `11,076 -> 1,906 B` (**−82.8%**) · 54 `ring;` proofs: `1,660,946 -> 490,440 B` (**−70.5%**) · 6 `nat_ring;` proofs: `92,746 -> 30,834 B` (**−66.8%**) |
-| **`prime_sieve.math` (VM vs. native C11)** | VM `653.8 ms` vs. native `75.4 ms` (note: tiny examples' native timings in `run_release_tests.js` include Windows process launch / unsigned `.exe` scan overhead) |
-| **Legacy `gps_kernel.c` exploit regressions** (`tests/legacy_exploits/`) | **5/5** reproduced on baseline and structurally eliminated: `POLY_ZERO` garbage pass, `MAX_LIMBS=128` silent truncation, `uint16_t` exponent wraparound, vacuous inverted complex box, and `fgets(8192)` comment smuggling |
+| Benchmark | Previous (`v0.2.0`) | Current (`v0.3.0`) | Improvement |
+| --- | ---: | ---: | ---: |
+| `lagrange_3sq_id` `.mpb` size | 38,074 B | **17,154 B** (raw 99,768 B) | **-54.9%** (`-82.8%` vs raw) |
+| `lagrange_3sq_id` step gas | 86,270 | **38,164** | **-55.8%** |
+| `identities.math` (54 theorems) total `.mpb` | 490,440 B | **263,974 B** (raw 1,014,706 B) | **-46.2%** (`-74.0%` vs raw) |
+| `gnomon_identity_nb` `.mpb` size / gas | 5,217 B / 14,371 | **1,897 B / 4,157** | **-63.6% B / -71.1% gas** |
+| `set.mm` import & closed DAG verify | 1,000 thms (63/69 ms) | **5,340 base + 61 helpers = 5,401 (415 ms C11 / 426 ms Rust, 0 diffs)** | **0 dangling, 0 cycles, 0 skipped** |
+| `set.mm` WASM top-30 largest | 20/20 (6 ms) | **30/30 EXACT (max 4,199 B `disjxiun`, 29 ms)** | **+10 largest ZFC proofs** |
+| Static `site/` WASM demo total | - | **0.28 MB (28/28 WASM ACCEPT, 0 404s)** | Zero-install GitHub Pages ready |
+| Dual-kernel differential fuzz | 10,500 cases | **10,500 cases, 0 disagreements** | Frozen Layer 0 unchanged |
+| `MathIR` v0.1 live Lean v4.36.0 + `set.mm` audit | 9/9 PASS | **9/9 PASS** (exact cross-frontend hashes) | Convergence preserved |
 
 ---
 
-## Documentation & Specifications
+## Known Limitations & Audit Status
 
+- **Sentinel lock status:** `sentinel/policy.lock.json` is promoted to the `v0.3.0` minimal Peano baseline (`min_verified_count: 5340`, `max_skipped_dv: 0`, `max_skipped_syn: 0`, `max_skipped_other: 0`, `max_dangling_thrm_imp: 0`). All 6/6 strict Sentinel checks pass with `EXIT=0`. See [docs/AUDIT.md](docs/AUDIT.md).
+- **Non-`$d` specializations in `set.mm`:** All `61` specialized helpers (including diagonal proofs `ax-12__u_2tox` from `ax-1`/`alimi`/`a1i` and `ax-11__u_2tox` from `id`, zero extra axioms) are recursively replayed, dual-verified across C11 and Rust (plus 3-way WASM in Sentinel), and checked for full DAG closure (`dangling_thrm_imp = 0`, `cycles = 0`). Real `$d` violations and all other `$a` unifications are strictly rejected.
+- **No external third-party audit yet:** Layer 0 is small, frozen, and fuzz-tested, but not yet audited by an independent formal-methods team.
+- **Platform notes:** Windows x64 standalone binaries (`math.exe`, `mathv-rs.exe`, `mpb-disasm.exe`) are packaged in the release zip with zero MSYS2 DLL dependency; Linux builds are supported via `scripts/build.sh` and `.github/workflows/ci.yml`.
+
+---
+
+## Documentation
+
+- [docs/AUDIT.md](docs/AUDIT.md) - 30-minute maintainer audit guide and Peano transition report
 - [docs/QUICKSTART.md](docs/QUICKSTART.md) - 5-minute hands-on guide
-- [docs/01_CORE_LOGIC.md](docs/01_CORE_LOGIC.md) - Foundational logic, sorts, variable hygiene, structural SHA-256 hashing
-- [docs/02_MPB_BINARY_SPEC.md](docs/02_MPB_BINARY_SPEC.md) - Canonical `MSP1`/`MPB1` layout, 17-opcode table, `VerifyLimits`, `VerifyReceipt` ABI
-- [docs/03_MATHLANG_SYNTAX.md](docs/03_MATHLANG_SYNTAX.md) - Symbol-first grammar, dynamic notations, presentation annotations
-- [docs/04_RUNTIME_AND_ABI.md](docs/04_RUNTIME_AND_ABI.md) - Exact `Int`/`Rat`, checked integers, purity boundary, `.mxb` VM & `mathrt.h`
-- [docs/05_CLI_AND_STORE.md](docs/05_CLI_AND_STORE.md) - CLI reference, content-addressed `.mathlang/store/`, external-adapter boundary
-
-`studio/wasm/libmathv.wasm` is kept tracked so MathLang Studio runs client-side WASM verification out of the box on a fresh clone.
-
----
-
-## External Adapters & Roadmap
-
-MathLang is intentionally independent of any network, token, or registry layer. External systems - CI pipelines, theorem registries, proof-bounty platforms, or future decentralised ledgers - can snap on cleanly as separate outer repositories that embed `libmathv-c` / `libmathv-rs` / `libmathv.wasm` and consume canonical `VerifyReceipt` JSON without modifying MathLang syntax, `.mpb` bytecode, or Layer 0.
+- [docs/MATHIR_SPEC.md](docs/MATHIR_SPEC.md) - `MathIR` v0.1 cross-prover lifting specification
+- [docs/01_CORE_LOGIC.md](docs/01_CORE_LOGIC.md) - Foundational logic, sorts, variable hygiene, SHA-256 hashing
+- [docs/02_MPB_BINARY_SPEC.md](docs/02_MPB_BINARY_SPEC.md) - Canonical `MSP1`/`MPB1` layout, 17 opcodes, `VerifyLimits`/`VerifyReceipt`
+- [docs/03_MATHLANG_SYNTAX.md](docs/03_MATHLANG_SYNTAX.md) - Symbol-first grammar and presentation annotations
+- [docs/04_RUNTIME_AND_ABI.md](docs/04_RUNTIME_AND_ABI.md) - Exact `Int`/`Rat`, purity boundary, `.mxb` VM & `mathrt.h`
+- [docs/05_CLI_AND_STORE.md](docs/05_CLI_AND_STORE.md) - CLI reference and `.mathlang/store/`
 
 ## License & Attribution
 
 - **MathLang:** MIT - Copyright (c) 2026 Udaybhansinh Rathore. See [LICENSE](LICENSE).
-- **Vendored Metamath prefix (`examples/imported_mm/set_mm_prefix.mm`):** Adapted from [metamath/set.mm](https://github.com/metamath/set.mm), created by Norman Dwight Megill (1950–2021) and maintained by the Metamath `set.mm` contributors, dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/).
+- **Vendored Metamath prefix (`examples/imported_mm/set_mm_prefix.mm`):** Adapted from [metamath/set.mm](https://github.com/metamath/set.mm), created by Norman Dwight Megill (1950-2021) and maintained by the Metamath `set.mm` contributors, dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/). Reproduce or adjust the prefix with `examples/imported_mm/fetch_set_mm.ps1`.

@@ -74,6 +74,11 @@ if ($Target -eq "build-math") {
         (Join-Path $Root "compiler\src\store\store.cpp") `
         (Join-Path $Root "compiler\src\elaborator\elaborator.cpp") `
         (Join-Path $Root "compiler\src\import_mm.cpp") `
+        (Join-Path $Root "compiler\src\notebook.cpp") `
+        (Join-Path $Root "compiler\src\mathir\concept_map.cpp") `
+        (Join-Path $Root "compiler\src\mathir\lean_reader.cpp") `
+        (Join-Path $Root "compiler\src\mathir\emitter.cpp") `
+        (Join-Path $Root "compiler\src\mathir\mm_lifter.cpp") `
         (Join-Path $Root "compiler\src\vm\mathvm.cpp") `
         (Join-Path $Root "compiler\src\codegen_c\codegen_c.cpp") `
         (Join-Path $Root "compiler\src\main.cpp") `

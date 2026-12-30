@@ -19,11 +19,12 @@ const { SORT_PROVABLE, SORT_STRICT, OP, V, T, SpecBuilder, buildMpb, encOps } = 
 const { ERR } = require('../kernel_fuzz/ref_verifier.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MATH = path.join(ROOT, 'compiler', 'build', 'math.exe');
+const EXE = process.platform === 'win32' ? '.exe' : '';
+const MATH = path.join(ROOT, 'compiler', 'build', 'math' + EXE);
 const WASM_PATH = path.join(ROOT, 'studio', 'wasm', 'libmathv.wasm');
-const RUST_BIN = path.join(ROOT, 'kernel', 'mathv-rs', 'target', 'release', 'mathv-rs.exe');
-const DRIVER_C = path.join(ROOT, 'tests', 'kernel_fuzz', 'build', 'fuzz_driver_c.exe');
-const DRIVER_RS = path.join(ROOT, 'tests', 'kernel_fuzz', 'build', 'fuzz_driver_rs.exe');
+const RUST_BIN = path.join(ROOT, 'kernel', 'mathv-rs', 'target', 'release', 'mathv-rs' + EXE);
+const DRIVER_C = path.join(ROOT, 'tests', 'kernel_fuzz', 'build', 'fuzz_driver_c' + EXE);
+const DRIVER_RS = path.join(ROOT, 'tests', 'kernel_fuzz', 'build', 'fuzz_driver_rs' + EXE);
 const RUST_DIR = path.join(ROOT, 'kernel', 'mathv-rs', 'target', 'release');
 
 function runMath(args) {
@@ -105,7 +106,7 @@ function checkParity(label, fn) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ml-qa-rt-'));
   try {
     const src = path.join(tmp, 't.math');
-    const exe = path.join(tmp, 't.exe');
+    const exe = path.join(tmp, 't' + EXE);
     fs.writeFileSync(src, fn, 'utf8');
     const vmRes = runMath(['run', src]);
     const bRes = runMath(['build', src, '-o', exe]);
@@ -162,7 +163,10 @@ async function main() {
       OP.END_PROOF
     ));
     const wv = loadWasmVerifier();
-    const rsEnv = { PATH: RUST_DIR + path.delimiter + (process.env.PATH || '') };
+    const rsEnv = {
+      PATH: RUST_DIR + path.delimiter + (process.env.PATH || ''),
+      LD_LIBRARY_PATH: RUST_DIR + path.delimiter + (process.env.LD_LIBRARY_PATH || ''),
+    };
     const cCap = batchRun(DRIVER_C, specCap, mpbCap, 100000, 1024, 4 * 1024 * 1024);
     const rCap = batchRun(DRIVER_RS, specCap, mpbCap, 100000, 1024, 4 * 1024 * 1024, rsEnv);
     const wCap = wasmVerifyWithLimits(wv, specCap, mpbCap, 100000, 1024, 4 * 1024 * 1024);

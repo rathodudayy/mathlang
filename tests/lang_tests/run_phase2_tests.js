@@ -16,7 +16,8 @@ const { execFileSync, spawnSync } = require('child_process');
 const { performance } = require('perf_hooks');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MATH_BIN = path.join(ROOT, 'compiler', 'build', 'math.exe');
+const EXE = process.platform === 'win32' ? '.exe' : '';
+const MATH_BIN = path.join(ROOT, 'compiler', 'build', 'math' + EXE);
 const TMP_DIR = path.join(__dirname, 'tmp');
 fs.mkdirSync(TMP_DIR, { recursive: true });
 
@@ -44,7 +45,7 @@ function main() {
   // 1. hello.math & prime_sieve.math VM vs native C11 parity + timing
   for (const name of ['hello.math', 'prime_sieve.math']) {
     const src = path.join(ROOT, 'examples', name);
-    const exe = path.join(TMP_DIR, name.replace('.math', '.exe'));
+    const exe = path.join(TMP_DIR, name.replace('.math', EXE));
 
     const t0 = performance.now();
     const vmRes = runCmd(['run', src]);
@@ -84,7 +85,7 @@ function main() {
   // 3. Checked i64 overflow traps identically on VM and native C11
   const ovSrc = writeTmp('overflow.math', 'fn main() { let x: i64 = 9223372036854775807; let y: i64 = x + 1; println(str(y)); }');
   const ovVm = runCmd(['run', ovSrc], false);
-  const ovExe = path.join(TMP_DIR, 'overflow.exe');
+  const ovExe = path.join(TMP_DIR, 'overflow' + EXE);
   runCmd(['build', ovSrc, '-o', ovExe]);
   const ovNat = spawnSync(ovExe, [], { encoding: 'utf8' });
   if (ovVm.status !== 2 || ovNat.status !== 2) throw new Error(`Overflow exit mismatch: VM=${ovVm.status} C11=${ovNat.status}`);

@@ -1,0 +1,23 @@
+notebook divisibility_scratchpad;
+use std.math.number_theory;
+
+// Pure-math formulas: piecewise, summation, and prime counting
+define abs_diff(a, b) = (a - b) if a >= b else (b - a)
+define sum_odds(n) = sum(k = 0..n - 1, 2 * k + 1)
+define primes_up_to(n) = count p in [2, n] where is_prime(p)
+
+compute abs_diff(7, 19)
+compute sum_odds(10)
+compute primes_up_to(100)
+
+// Empirical check: sum of first n odd numbers equals n^2
+test for n in 1..40: sum_odds(n) == n^2
+
+// Formal Nat proofs in plain math steps
+prove pronic_eq_sq_add_nb (s: Nat): pronic(s) = s^2 + s:
+  = s * (s + 1) (definition of pronic)
+  = s^2 + s     (distribute)
+
+prove tri_step_nb (n: Nat): tri_double(n) + 2 * (n + 1) = (n + 1) * (n + 2):
+  = n * (n + 1) + 2 * (n + 1) (definition of tri_double)
+  = (n + 1) * (n + 2)         (factor)

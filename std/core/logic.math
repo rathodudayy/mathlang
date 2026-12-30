@@ -8,6 +8,14 @@ proof std.core.logic.imp_self (p: Prop) |- p ==> p := by {
     apply ax_mp(p ==> (p ==> p), p ==> p) using h4, h3;
 };
 
+proof std.core.logic.imp_trans (p: Prop) (q: Prop) (r: Prop) [h1: p ==> q] [h2: q ==> r] |- p ==> r := by {
+    have hk: (q ==> r) ==> (p ==> (q ==> r)) := by { apply ax_k(q ==> r, p); };
+    have hpqr: p ==> (q ==> r) := by { apply ax_mp(q ==> r, p ==> (q ==> r)) using h2, hk; };
+    have hs: (p ==> (q ==> r)) ==> ((p ==> q) ==> (p ==> r)) := by { apply ax_s(p, q, r); };
+    have hpqpr: (p ==> q) ==> (p ==> r) := by { apply ax_mp(p ==> (q ==> r), (p ==> q) ==> (p ==> r)) using hpqr, hs; };
+    apply ax_mp(p ==> q, p ==> r) using h1, hpqpr;
+};
+
 proof std.core.logic.eq_symm_thm (a: Nat) (b: Nat) [h: a = b] |- b = a := by {
     symm;
     exact h;

@@ -1,0 +1,39 @@
+import "bridges/lean_nat_bridge.mspec";
+
+// Machine-checked proof obligations certifying bridge soundness between Lean 4
+// constructor/recursor equations and MathLang native std/core/nat definitions.
+proof bridges.lean_nat_bridge.bridge_nat_add_zero (a: Nat) |- a + 0 = a := by {
+    apply add_zero(a);
+};
+
+proof bridges.lean_nat_bridge.bridge_nat_add_succ (a: Nat) (b: Nat) |- a + succ(b) = succ(a + b) := by {
+    apply add_succ(a, b);
+};
+
+proof bridges.lean_nat_bridge.bridge_nat_mul_zero (a: Nat) |- a * 0 = 0 := by {
+    apply mul_zero(a);
+};
+
+proof bridges.lean_nat_bridge.bridge_nat_mul_succ (a: Nat) (b: Nat) |- a * succ(b) = a * b + a := by {
+    apply mul_succ(a, b);
+};
+
+proof bridges.lean_nat_bridge.bridge_nat_zero_add (a: Nat) |- 0 + a = a := by {
+    induction a with {
+        base => { rw add_zero; };
+        step k ih => {
+            calc {
+                0 + succ(k) = succ(0 + k) by { rw add_succ; };
+                            = succ(k)     by { rw ih; };
+            };
+        };
+    };
+};
+
+proof bridges.lean_nat_bridge.bridge_nat_mul_one (a: Nat) |- a * 1 = a := by {
+    calc {
+        a * 1 = a * 0 + a by { rw mul_succ; };
+              = 0 + a     by { rw mul_zero; };
+              = a         by { rw zero_add; };
+    };
+};

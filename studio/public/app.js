@@ -807,6 +807,9 @@
         await loadSchema(m.path);
         await loadTextbookPreview(m.path);
         editorTabsCtrl.select($('ed-tab-spec'));
+      } else if (m.kind === 'notebook') {
+        if (window.MathLangNotebook) await window.MathLangNotebook.loadNotebook(m.path);
+        editorTabsCtrl.select($('ed-tab-notebook'));
       } else if (m.category === 'Examples') {
         await loadSlotFile('demo', m.path);
         editorTabsCtrl.select($('ed-tab-demo'));
@@ -836,7 +839,7 @@
         btn.className = 'nav-item';
         btn.dataset.path = m.path;
         const nameSpan = document.createElement('span');
-        nameSpan.textContent = m.name.replace(/\.(mspec|math)$/, '');
+        nameSpan.textContent = m.name.replace(/\.(mspec|math|mnb)$/, '');
         const kindSpan = document.createElement('span');
         kindSpan.className = 'nav-kind';
         kindSpan.textContent = m.kind;
@@ -876,6 +879,9 @@
       });
     }
 
+    if (window.MathLangNotebook) {
+      await window.MathLangNotebook.init(status.notebooks || []);
+    }
     setActiveNav(state.activeSpec);
 
     await Promise.all([

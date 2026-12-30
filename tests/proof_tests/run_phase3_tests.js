@@ -18,13 +18,18 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MATH = path.join(ROOT, 'compiler', 'build', 'math.exe');
+const EXE = process.platform === 'win32' ? '.exe' : '';
+const MATH = path.join(ROOT, 'compiler', 'build', 'math' + EXE);
 const TMP = path.join(__dirname, 'tmp');
 const STORE = path.join(TMP, '.mathlang');
 const EMPTY_STORE = path.join(TMP, '.mathlang_empty');
 
 function run(args, opts = {}) {
-  const env = opts.cleanPath ? { SystemRoot: process.env.SystemRoot || 'C:\\Windows', PATH: 'C:\\Windows\\System32' } : process.env;
+  const env = opts.cleanPath
+    ? (process.platform === 'win32'
+        ? { SystemRoot: process.env.SystemRoot || 'C:\\Windows', PATH: 'C:\\Windows\\System32' }
+        : { PATH: '/usr/bin:/bin' })
+    : process.env;
   return spawnSync(MATH, args, { encoding: 'utf8', env });
 }
 

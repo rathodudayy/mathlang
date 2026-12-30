@@ -1,5 +1,218 @@
 import "std/core/nat.mspec";
 
+// Congruence rules derived from equational-implication axioms (zero induction needed)
+proof std.core.nat.eq_cong_succ (a: Nat) (b: Nat) [h: a = b] |- succ(a) = succ(b) := by {
+    have hi: (a = b) ==> (succ(a) = succ(b)) := by { apply eq_imp_succ(a, b); };
+    apply ax_mp(a = b, succ(a) = succ(b)) using h, hi;
+};
+
+proof std.core.nat.eq_cong_add_l (a: Nat) (b: Nat) (c: Nat) [h: a = b] |- a + c = b + c := by {
+    have hi: (a = b) ==> (a + c = b + c) := by { apply eq_imp_add_l(a, b, c); };
+    apply ax_mp(a = b, a + c = b + c) using h, hi;
+};
+
+proof std.core.nat.eq_cong_add_r (a: Nat) (b: Nat) (c: Nat) [h: b = c] |- a + b = a + c := by {
+    have hi: (b = c) ==> (a + b = a + c) := by { apply eq_imp_add_r(a, b, c); };
+    apply ax_mp(b = c, a + b = a + c) using h, hi;
+};
+
+proof std.core.nat.eq_cong_add (a: Nat) (b: Nat) (c: Nat) (d: Nat)
+    [h1: a = b] [h2: c = d] |- a + c = b + d := by {
+    have l1: a + c = b + c := by { apply eq_cong_add_l(a, b, c) using h1; };
+    have l2: b + c = b + d := by { apply eq_cong_add_r(b, c, d) using h2; };
+    trans b + c;
+    exact l1;
+    exact l2;
+};
+
+// Semiring laws proved strictly by Peano induction (zero postulated semiring axioms!)
+proof std.core.nat.zero_add (a: Nat) |- 0 + a = a := by {
+    induction a with {
+        base => { rw add_zero; };
+        step k ih => {
+            calc {
+                0 + succ(k) = succ(0 + k) by { rw add_succ; };
+                            = succ(k)     by { rw ih; };
+            };
+        };
+    };
+};
+
+proof std.core.nat.succ_add (a: Nat) (b: Nat) |- succ(a) + b = succ(a + b) := by {
+    induction b with {
+        base => {
+            calc {
+                succ(a) + 0 = succ(a)     by { rw add_zero; };
+                            = succ(a + 0) by { rw <- add_zero; };
+            };
+        };
+        step k ih => {
+            calc {
+                succ(a) + succ(k) = succ(succ(a) + k) by { rw add_succ; };
+                                  = succ(succ(a + k)) by { rw ih; };
+                                  = succ(a + succ(k)) by { rw <- add_succ; };
+            };
+        };
+    };
+};
+
+proof std.core.nat.add_assoc (a: Nat) (b: Nat) (c: Nat) |- (a + b) + c = a + (b + c) := by {
+    induction c with {
+        base => {
+            calc {
+                (a + b) + 0 = a + b       by { rw add_zero; };
+                            = a + (b + 0) by { rw <- add_zero; };
+            };
+        };
+        step k ih => {
+            calc {
+                (a + b) + succ(k) = succ((a + b) + k) by { rw add_succ; };
+                                  = succ(a + (b + k)) by { rw ih; };
+                                  = a + succ(b + k)   by { rw <- add_succ; };
+                                  = a + (b + succ(k)) by { rw <- add_succ; };
+            };
+        };
+    };
+};
+
+proof std.core.nat.add_comm (a: Nat) (b: Nat) |- a + b = b + a := by {
+    induction b with {
+        base => {
+            calc {
+                a + 0 = a     by { rw add_zero; };
+                      = 0 + a by { rw <- zero_add; };
+            };
+        };
+        step k ih => {
+            calc {
+                a + succ(k) = succ(a + k) by { rw add_succ; };
+                            = succ(k + a) by { rw ih; };
+                            = succ(k) + a by { rw <- succ_add; };
+            };
+        };
+    };
+};
+
+proof std.core.nat.zero_mul (a: Nat) |- 0 * a = 0 := by {
+    induction a with {
+        base => { rw mul_zero; };
+        step k ih => {
+            calc {
+                0 * succ(k) = 0 * k + 0 by { rw mul_succ; };
+                            = 0 * k     by { rw add_zero; };
+                            = 0         by { exact ih; };
+            };
+        };
+    };
+};
+
+proof std.core.nat.succ_mul (a: Nat) (b: Nat) |- succ(a) * b = a * b + b := by {
+    induction b with {
+        base => {
+            calc {
+                succ(a) * 0 = 0         by { rw mul_zero; };
+                            = 0 + 0     by { rw <- add_zero; };
+                            = a * 0 + 0 by { rw <- mul_zero; };
+            };
+        };
+        step k ih => {
+            calc {
+                succ(a) * succ(k) = succ(a) * k + succ(a) by { rw mul_succ; };
+                                  = (a * k + k) + succ(a) by { rw ih; };
+                                  = succ((a * k + k) + a) by { rw add_succ; };
+                                  = succ(a * k + (k + a)) by { rw add_assoc; };
+                                  = succ(a * k + (a + k)) by { rw add_comm(k, a); };
+                                  = succ((a * k + a) + k) by { rw <- add_assoc; };
+                                  = (a * k + a) + succ(k) by { rw <- add_succ; };
+                                  = a * succ(k) + succ(k) by { rw <- mul_succ; };
+            };
+        };
+    };
+};
+
+proof std.core.nat.mul_comm (a: Nat) (b: Nat) |- a * b = b * a := by {
+    induction b with {
+        base => {
+            calc {
+                a * 0 = 0     by { rw mul_zero; };
+                      = 0 * a by { rw <- zero_mul; };
+            };
+        };
+        step k ih => {
+            calc {
+                a * succ(k) = a * k + a   by { rw mul_succ; };
+                            = k * a + a   by { rw ih; };
+                            = succ(k) * a by { rw <- succ_mul; };
+            };
+        };
+    };
+};
+
+proof std.core.nat.mul_add_left (a: Nat) (b: Nat) (c: Nat) |- a * (b + c) = a * b + a * c := by {
+    induction c with {
+        base => {
+            calc {
+                a * (b + 0) = a * b         by { rw add_zero; };
+                            = a * b + 0     by { rw <- add_zero; };
+                            = a * b + a * 0 by { rw <- mul_zero; };
+            };
+        };
+        step k ih => {
+            calc {
+                a * (b + succ(k)) = a * succ(b + k)     by { rw add_succ; };
+                                  = a * (b + k) + a     by { rw mul_succ; };
+                                  = (a * b + a * k) + a by { rw ih; };
+                                  = a * b + (a * k + a) by { rw add_assoc; };
+                                  = a * b + a * succ(k) by { rw <- mul_succ; };
+            };
+        };
+    };
+};
+
+proof std.core.nat.mul_add_right (a: Nat) (b: Nat) (c: Nat) |- (a + b) * c = a * c + b * c := by {
+    calc {
+        (a + b) * c = c * (a + b)   by { rw mul_comm; };
+                    = c * a + c * b by { rw mul_add_left; };
+                    = a * c + c * b by { rw mul_comm(c, a); };
+                    = a * c + b * c by { rw mul_comm(c, b); };
+    };
+};
+
+proof std.core.nat.mul_assoc (a: Nat) (b: Nat) (c: Nat) |- (a * b) * c = a * (b * c) := by {
+    induction c with {
+        base => {
+            calc {
+                (a * b) * 0 = 0           by { rw mul_zero; };
+                            = a * 0       by { rw <- mul_zero; };
+                            = a * (b * 0) by { rw <- mul_zero; };
+            };
+        };
+        step k ih => {
+            calc {
+                (a * b) * succ(k) = (a * b) * k + a * b by { rw mul_succ; };
+                                  = a * (b * k) + a * b by { rw ih; };
+                                  = a * (b * k + b)     by { rw <- mul_add_left; };
+                                  = a * (b * succ(k))   by { rw <- mul_succ; };
+            };
+        };
+    };
+};
+
+proof std.core.nat.mul_one (a: Nat) |- a * 1 = a := by {
+    calc {
+        a * 1 = a * 0 + a by { rw mul_succ; };
+              = 0 + a     by { rw mul_zero; };
+              = a         by { rw zero_add; };
+    };
+};
+
+proof std.core.nat.one_mul (a: Nat) |- 1 * a = a := by {
+    calc {
+        1 * a = a * 1 by { rw mul_comm; };
+              = a     by { rw mul_one; };
+    };
+};
+
 proof std.core.nat.add_one_eq_succ (a: Nat) |- a + 1 = succ(a) := by {
     calc {
         a + 1 = succ(a + 0) by { rw add_succ; };

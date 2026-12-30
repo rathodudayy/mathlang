@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build MathLang (Windows)
+        shell: pwsh
+        run: |
+          ./scripts/build.ps1 -Target build-math
+          cd kernel/mathv-rs
+          cargo build --release
+      - name: Run full test suite and strict Sentinel
+        shell: pwsh
+        run: |
+          ./compiler/build/math.exe test
+          node sentinel/sentinel.js --strict
+
+  ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build MathLang (Linux)
+        run: |
+          chmod +x scripts/build.sh
+          ./scripts/build.sh
+      - name: Run tests and strict Sentinel
+        run: |
+          ./compiler/build/math --version
+          ./compiler/build/math test
+          node sentinel/sentinel.js --strict

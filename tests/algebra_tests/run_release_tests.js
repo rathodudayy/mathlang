@@ -15,7 +15,8 @@ const { spawnSync } = require('child_process');
 const { performance } = require('perf_hooks');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MATH = path.join(ROOT, 'compiler', 'build', 'math.exe');
+const EXE = process.platform === 'win32' ? '.exe' : '';
+const MATH = path.join(ROOT, 'compiler', 'build', 'math' + EXE);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mathlang-rel-'));
 
 function run(args) {
@@ -34,10 +35,11 @@ function main() {
   try {
     // 1. Dual-verify ALL 9 std/ modules in topological order
     const modules = [
-      ['std/core/logic.math', 'std/core/logic.mspec', 2],
-      ['std/core/nat.math', 'std/core/nat.mspec', 4],
+      ['std/core/logic.math', 'std/core/logic.mspec', 3],
+      ['std/core/nat.math', 'std/core/nat.mspec', 20],
       ['std/algebra/structures.math', 'std/algebra/structures.mspec', 6],
       ['std/algebra/equational.math', 'std/algebra/equational.mspec', 5],
+      ['std/algebra/countermodels.math', 'std/algebra/countermodels.mspec', 5],
       ['std/algebra/ring.math', 'std/algebra/ring.mspec', 11],
       ['std/algebra/identities.math', 'std/algebra/identities.mspec', 54],
       ['std/math/number_theory.math', 'std/math/number_theory.mspec', 7],
@@ -58,7 +60,7 @@ function main() {
       }
       totalThms += lines.length;
     }
-    ok(`All ${totalThms}/102 theorems across 9 std/ modules passed C11: ACCEPT | Rust: ACCEPT`);
+    ok(`All ${totalThms}/124 theorems across 10 std/ modules passed C11: ACCEPT | Rust: ACCEPT`);
 
     // 2. Axiom isolation audit: Monoid uses 0 inverse axioms; Equational non-semigroup uses 0 law_assoc/law_comm
     const aliases = JSON.parse(fs.readFileSync(path.join(store, 'aliases.json'), 'utf8'));
@@ -95,7 +97,7 @@ function main() {
     ];
     for (const [ex, sentinel] of examples) {
       const src = path.join(ROOT, 'examples', ex);
-      const exe = path.join(TMP, ex.replace('.math', '.exe'));
+      const exe = path.join(TMP, ex.replace('.math', EXE));
       const t0 = performance.now();
       const vm = run(['run', src]).stdout.replace(/\r\n/g, '\n');
       const vmMs = performance.now() - t0;

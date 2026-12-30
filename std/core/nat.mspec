@@ -1,7 +1,7 @@
 spec std.core.nat;
 import "std/core/logic.mspec";
 
-// Minimal Peano / semiring arithmetic constructors
+// Minimal Peano arithmetic constructors (extensibility primitives live in std/core/ext.mspec)
 term zero : Nat @latex("0");
 term succ(n: Nat) : Nat @latex("S({0})");
 term add(a: Nat, b: Nat) : Nat @latex("{0} + {1}")
@@ -14,14 +14,6 @@ term le(a: Nat, b: Nat) : Prop @latex("{0} \\le {1}");
 term lt(a: Nat, b: Nat) : Prop @latex("{0} < {1}");
 term pair(a: Nat, b: Nat) : Interval @latex("[{0}, {1}]");
 
-// Concept-extensibility primitives (strictly in std/core, NEVER in Layer 0):
-// 1. Definite description (iota): unique-existence implicit definitions
-term the_nat({x}: Nat, p: Prop {x}) : Nat @latex("\\iota {0},\\; {1}")
-    @kbd(tab="Logic", label="iota", template="\\iota {#0}, {#1}");
-// 2. Primitive recursion combinator: non-circular recursive definitions (fact, sum, isqrt)
-term rec_nat(base: Nat, {n}: Nat, {acc}: Nat, step: Nat {n, acc}, k: Nat) : Nat
-    @latex("\\mathrm{rec}({0}, {3}, {4})");
-
 infixl 50 "+"  => add;
 infixl 60 "*"  => mul;
 infixr 70 "^"  => pow;
@@ -29,48 +21,59 @@ infix  20 "<=" => le;
 infix  20 "<"  => lt;
 circumfix "[" "]" sep "," => pair;
 
-// Congruence rules for equality rewriting
-axiom eq_cong_succ (a: Nat) (b: Nat) [h: a = b] |- succ(a) = succ(b);
-axiom eq_cong_add  (a: Nat) (b: Nat) (c: Nat) (d: Nat) [h1: a = b] [h2: c = d] |- a + c = b + d;
+// Minimal Peano axioms (9 total - ZERO postulated semiring laws!)
+// 1-2. Peano constructor axioms
+axiom succ_ne_zero (n: Nat) |- neg(succ(n) = 0);
+axiom succ_inj     (a: Nat) (b: Nat) [h: succ(a) = succ(b)] |- a = b;
+
+// 3. Equational Peano induction schema (fresh dummy {k} guaranteed disjoint from outer hypotheses)
+axiom nat_ind_eq ({k}: Nat) (lhs: Nat {k}) (rhs: Nat {k}) (n: Nat)
+    [h0: sb_nat(k, 0, lhs) = sb_nat(k, 0, rhs)]
+    [hs: (lhs = rhs) ==> (sb_nat(k, succ(k), lhs) = sb_nat(k, succ(k), rhs))]
+    |- sb_nat(k, n, lhs) = sb_nat(k, n, rhs);
+
+// 4-9. Recursive defining equations for +, *, ^
+axiom add_zero (a: Nat) |- a + 0 = a;
+axiom add_succ (a: Nat) (b: Nat) |- a + succ(b) = succ(a + b);
+axiom mul_zero (a: Nat) |- a * 0 = 0;
+axiom mul_succ (a: Nat) (b: Nat) |- a * succ(b) = a * b + a;
+axiom pow_zero (a: Nat) |- a ^ 0 = 1;
+axiom pow_succ (a: Nat) (b: Nat) |- a ^ succ(b) = a ^ b * a;
+
+// Explicit MM0-style substitution & congruence plumbing (needed because Layer 0 has no beta-reduction or Deduction Theorem)
+axiom sb_succ ({x}: Nat) (t: Nat {x}) (a: Nat {x})
+    |- sb_nat(x, t, succ(a)) = succ(sb_nat(x, t, a));
+axiom sb_add ({x}: Nat) (t: Nat {x}) (a: Nat {x}) (b: Nat {x})
+    |- sb_nat(x, t, a + b) = sb_nat(x, t, a) + sb_nat(x, t, b);
+axiom sb_mul ({x}: Nat) (t: Nat {x}) (a: Nat {x}) (b: Nat {x})
+    |- sb_nat(x, t, a * b) = sb_nat(x, t, a) * sb_nat(x, t, b);
+
+axiom eq_imp_trans (a: Nat) (b: Nat) (c: Nat) |- (a = b) ==> ((b = c) ==> (a = c));
+axiom eq_imp_succ  (a: Nat) (b: Nat) |- (a = b) ==> (succ(a) = succ(b));
+axiom eq_imp_add_l (a: Nat) (b: Nat) (c: Nat) |- (a = b) ==> (a + c = b + c);
+axiom eq_imp_add_r (a: Nat) (b: Nat) (c: Nat) |- (b = c) ==> (a + b = a + c);
 axiom eq_cong_mul  (a: Nat) (b: Nat) (c: Nat) (d: Nat) [h1: a = b] [h2: c = d] |- a * c = b * d;
 axiom eq_cong_pow  (a: Nat) (b: Nat) (c: Nat) (d: Nat) [h1: a = b] [h2: c = d] |- a ^ c = b ^ d;
 
-// Substitution propagation over arithmetic
-axiom sb_add ({x}: Nat) (t: Nat) (a: Nat {x}) (b: Nat {x})
-    |- sb_nat(t, x, a + b) = sb_nat(t, x, a) + sb_nat(t, x, b);
-axiom sb_mul ({x}: Nat) (t: Nat) (a: Nat {x}) (b: Nat {x})
-    |- sb_nat(t, x, a * b) = sb_nat(t, x, a) * sb_nat(t, x, b);
+// ALL semiring laws and congruence rules below are THEOREMS proved in std/core/nat.math!
+theorem eq_cong_succ    (a: Nat) (b: Nat) [h: a = b] |- succ(a) = succ(b);
+theorem eq_cong_add_l   (a: Nat) (b: Nat) (c: Nat) [h: a = b] |- a + c = b + c;
+theorem eq_cong_add_r   (a: Nat) (b: Nat) (c: Nat) [h: b = c] |- a + b = a + c;
+theorem eq_cong_add     (a: Nat) (b: Nat) (c: Nat) (d: Nat) [h1: a = b] [h2: c = d] |- a + c = b + d;
 
-// Semiring & Peano arithmetic axioms (all isolated inside std/core/nat)
-axiom add_zero      (a: Nat) |- a + 0 = a;
-axiom zero_add      (a: Nat) |- 0 + a = a;
-axiom add_succ      (a: Nat) (b: Nat) |- a + succ(b) = succ(a + b);
-axiom add_comm      (a: Nat) (b: Nat) |- a + b = b + a;
-axiom add_assoc     (a: Nat) (b: Nat) (c: Nat) |- (a + b) + c = a + (b + c);
-axiom mul_zero      (a: Nat) |- a * 0 = 0;
-axiom mul_succ      (a: Nat) (b: Nat) |- a * succ(b) = a * b + a;
-axiom mul_comm      (a: Nat) (b: Nat) |- a * b = b * a;
-axiom mul_assoc     (a: Nat) (b: Nat) (c: Nat) |- (a * b) * c = a * (b * c);
-axiom mul_add_left  (a: Nat) (b: Nat) (c: Nat) |- a * (b + c) = a * b + a * c;
-axiom mul_add_right (a: Nat) (b: Nat) (c: Nat) |- (a + b) * c = a * c + b * c;
-axiom mul_one       (a: Nat) |- a * 1 = a;
-axiom one_mul       (a: Nat) |- 1 * a = a;
-axiom pow_zero      (a: Nat) |- a ^ 0 = 1;
-axiom pow_succ      (a: Nat) (b: Nat) |- a ^ succ(b) = a ^ b * a;
+theorem zero_add        (a: Nat) |- 0 + a = a;
+theorem succ_add        (a: Nat) (b: Nat) |- succ(a) + b = succ(a + b);
+theorem add_assoc       (a: Nat) (b: Nat) (c: Nat) |- (a + b) + c = a + (b + c);
+theorem add_comm        (a: Nat) (b: Nat) |- a + b = b + a;
+theorem zero_mul        (a: Nat) |- 0 * a = 0;
+theorem succ_mul        (a: Nat) (b: Nat) |- succ(a) * b = a * b + b;
+theorem mul_comm        (a: Nat) (b: Nat) |- a * b = b * a;
+theorem mul_add_left    (a: Nat) (b: Nat) (c: Nat) |- a * (b + c) = a * b + a * c;
+theorem mul_add_right   (a: Nat) (b: Nat) (c: Nat) |- (a + b) * c = a * c + b * c;
+theorem mul_assoc       (a: Nat) (b: Nat) (c: Nat) |- (a * b) * c = a * (b * c);
+theorem mul_one         (a: Nat) |- a * 1 = a;
+theorem one_mul         (a: Nat) |- 1 * a = a;
 
-// Primitive recursion defining equations
-axiom rec_zero (base: Nat) ({n}: Nat) ({acc}: Nat) (step: Nat {n, acc})
-    |- rec_nat(base, n, acc, step, 0) = base;
-axiom rec_succ (base: Nat) ({n}: Nat) ({acc}: Nat) (step: Nat {n, acc}) (k: Nat)
-    |- rec_nat(base, n, acc, step, succ(k)) = sb_nat(rec_nat(base, n, acc, step, k), acc, sb_nat(k, n, step));
-
-// Definite description specification (requires unique existence)
-def exists_unique({x}: Nat, p: Prop {x}) : Prop dummy (y: Nat)
-    := exists x: Nat, (p /\ (forall y: Nat, sb_prop(y, x, p) ==> (y = x)));
-axiom the_spec ({x}: Nat) (p: Prop {x}) [hu: exists_unique(x, p)]
-    |- sb_prop(the_nat(x, p), x, p);
-
-// Derived arithmetic lemmas proved strictly from std/core/nat axioms
 theorem add_one_eq_succ (a: Nat) |- a + 1 = succ(a);
 theorem pow_one         (a: Nat) |- a ^ 1 = a;
 theorem pow_two         (a: Nat) |- a ^ 2 = a * a;

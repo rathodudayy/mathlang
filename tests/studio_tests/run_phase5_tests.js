@@ -20,7 +20,8 @@ const { spawnSync } = require('child_process');
 const { createStudioServer } = require('../../studio/server.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MATH = path.join(ROOT, 'compiler', 'build', 'math.exe');
+const EXE = process.platform === 'win32' ? '.exe' : '';
+const MATH = path.join(ROOT, 'compiler', 'build', 'math' + EXE);
 
 function req(port, method, urlPath, body) {
   return new Promise((resolve, reject) => {

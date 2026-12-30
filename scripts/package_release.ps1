@@ -1,6 +1,6 @@
-# Builds and clean-room smoke-tests dist/mathlang-v0.1.0-windows-x64.zip
+# Builds and clean-room smoke-tests dist/mathlang-v0.3.0-windows-x64.zip
 param(
-    [string]$Version = "0.1.0"
+    [string]$Version = "0.3.0"
 )
 $ErrorActionPreference = "Stop"
 
@@ -56,6 +56,12 @@ try {
     Push-Location $Unpacked
     try {
         Write-Host "=== Clean-room smoke test (no MSYS2 on PATH) ==="
+        $ver = (& ".\math.exe" --version) -join " "
+        if ($LASTEXITCODE -ne 0 -or $ver -notmatch "0\.3\.0") {
+            throw "Clean-room math --version failed: $ver"
+        }
+        Write-Host "  [OK] math --version ($ver)"
+
         $outRun = & ".\math.exe" run "examples/collatz_exact.math"
         if ($LASTEXITCODE -ne 0 -or ($outRun -join "`n") -notmatch "steps=1465") {
             throw "Clean-room math run failed!"
@@ -68,6 +74,7 @@ try {
             @("std/core/nat.math", "std/core/nat.mspec"),
             @("std/math/number_theory.math", "std/math/number_theory.mspec"),
             @("std/gps/chamber.math", "std/gps/chamber.mspec"),
+            @("std/algebra/countermodels.math", "std/algebra/countermodels.mspec"),
             @("std/algebra/ring.math", "std/algebra/ring.mspec")
         )) {
             $chk = & ".\math.exe" check $pair[0] --spec $pair[1] --store $storeTmp
@@ -94,6 +101,23 @@ try {
             throw "Clean-room math export --latex failed!"
         }
         Write-Host "  [OK] math export std/gps/chamber.mspec --latex"
+
+        $nbRun = & ".\math.exe" notebook run "examples/notebooks/gps_oppermann_exploration.mnb"
+        if ($LASTEXITCODE -ne 0 -or ($nbRun -join "`n") -notmatch "EMPIRICAL PASS test#1 \(199/199 - NOT A FORMAL PROOF\)") {
+            throw "Clean-room math notebook run failed!"
+        }
+        $nbChk = & ".\math.exe" notebook check "examples/notebooks/gps_oppermann_exploration.mnb" --store $storeTmp
+        if ($LASTEXITCODE -ne 0 -or ($nbChk -join "`n") -notmatch "Rust: ACCEPT") {
+            throw "Clean-room math notebook check failed!"
+        }
+        $bunTmp = Join-Path $SmokeRoot "gps_bundle"
+        & ".\math.exe" notebook bundle "examples/notebooks/gps_oppermann_exploration.mnb" -o $bunTmp --store $storeTmp | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Clean-room math notebook bundle failed!" }
+        $vb = & ".\math.exe" verify-bundle $bunTmp
+        if ($LASTEXITCODE -ne 0 -or ($vb -join "`n") -notmatch "BUNDLE ACCEPT") {
+            throw "Clean-room math verify-bundle failed: $($vb -join "`n")"
+        }
+        Write-Host "  [OK] math notebook run, check, bundle & verify-bundle"
     } finally {
         Pop-Location
         $env:PATH = $SavedPath

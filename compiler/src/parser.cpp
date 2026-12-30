@@ -334,6 +334,32 @@ private:
         } else if (kw.text == "ac_refl") {
             ts->kind = TacticStep::AcRefl;
             expect(TokKind::Semi, "expected ';'");
+        } else if (kw.text == "decide_finite" || kw.text == "eval_table") {
+            ts->kind = TacticStep::DecideFinite;
+            expect(TokKind::Semi, "expected ';'");
+        } else if (kw.text == "induction") {
+            // induction n with { base => { ... }; step k ih => { ... }; };
+            ts->kind = TacticStep::Induction;
+            ts->name = expect(TokKind::Ident, "expected induction variable").text;
+            if (!at(TokKind::Ident) || cur().text != "with") throw CompileError("expected 'with' after induction variable", cur().loc);
+            adv();
+            expect(TokKind::LBrace, "expected '{' in induction");
+            if (!at(TokKind::Ident) || cur().text != "base") throw CompileError("expected 'base' branch in induction", cur().loc);
+            adv();
+            expect(TokKind::Eq, "expected '=>' after base");
+            expect(TokKind::Gt, "expected '>' after '=' in '=>'");
+            ts->sub = parse_tactic_block();
+            expect(TokKind::Semi, "expected ';' after base branch");
+            if (!at(TokKind::Ident) || cur().text != "step") throw CompileError("expected 'step' branch in induction", cur().loc);
+            adv();
+            ts->dummies.push_back(expect(TokKind::Ident, "expected step variable k").text);
+            ts->dummies.push_back(expect(TokKind::Ident, "expected induction hypothesis name").text);
+            expect(TokKind::Eq, "expected '=>' after step");
+            expect(TokKind::Gt, "expected '>' after '=' in '=>'");
+            ts->sub2 = parse_tactic_block();
+            expect(TokKind::Semi, "expected ';' after step branch");
+            expect(TokKind::RBrace, "expected '}' closing induction");
+            expect(TokKind::Semi, "expected ';' after induction");
         } else if (kw.text == "symm") {
             ts->kind = TacticStep::Symm;
             expect(TokKind::Semi, "expected ';'");

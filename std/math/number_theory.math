@@ -5,16 +5,16 @@ import "std/math/number_theory.mspec";
 // =========================================================================
 proof std.math.number_theory.div_refl (a: Nat) |- a | a := by {
     unfold divides with k;
-    have h1: sb_nat(1, k, a) = a := by { apply sb_const(k, 1, a); };
-    have h2: sb_nat(1, k, a * k) = a := by {
+    have h1: sb_nat(k, 1, a) = a := by { apply sb_const(k, 1, a); };
+    have h2: sb_nat(k, 1, a * k) = a := by {
         calc {
-            sb_nat(1, k, a * k) = sb_nat(1, k, a) * sb_nat(1, k, k) by { rw sb_mul; };
-                                = a * sb_nat(1, k, k)               by { rw sb_const; };
+            sb_nat(k, 1, a * k) = sb_nat(k, 1, a) * sb_nat(k, 1, k) by { rw sb_mul; };
+                                = a * sb_nat(k, 1, k)               by { rw sb_const; };
                                 = a * 1                             by { rw sb_var; };
                                 = a                                 by { rw mul_one; };
         };
     };
-    have h3: sb_nat(1, k, a) = sb_nat(1, k, a * k) := by {
+    have h3: sb_nat(k, 1, a) = sb_nat(k, 1, a * k) := by {
         trans a;
         exact h1;
         symm;
@@ -26,15 +26,15 @@ proof std.math.number_theory.div_refl (a: Nat) |- a | a := by {
 
 proof std.math.number_theory.div_mul_right (a: Nat) (b: Nat) |- a | (a * b) := by {
     unfold divides with k;
-    have h1: sb_nat(b, k, a * b) = a * b := by { apply sb_const(k, b, a * b); };
-    have h2: sb_nat(b, k, a * k) = a * b := by {
+    have h1: sb_nat(k, b, a * b) = a * b := by { apply sb_const(k, b, a * b); };
+    have h2: sb_nat(k, b, a * k) = a * b := by {
         calc {
-            sb_nat(b, k, a * k) = sb_nat(b, k, a) * sb_nat(b, k, k) by { rw sb_mul; };
-                                = a * sb_nat(b, k, k)               by { rw sb_const; };
+            sb_nat(k, b, a * k) = sb_nat(k, b, a) * sb_nat(k, b, k) by { rw sb_mul; };
+                                = a * sb_nat(k, b, k)               by { rw sb_const; };
                                 = a * b                             by { rw sb_var; };
         };
     };
-    have h3: sb_nat(b, k, a * b) = sb_nat(b, k, a * k) := by {
+    have h3: sb_nat(k, b, a * b) = sb_nat(k, b, a * k) := by {
         trans a * b;
         exact h1;
         symm;
@@ -46,16 +46,16 @@ proof std.math.number_theory.div_mul_right (a: Nat) (b: Nat) |- a | (a * b) := b
 
 proof std.math.number_theory.div_mul_left (a: Nat) (b: Nat) |- b | (a * b) := by {
     unfold divides with k;
-    have h1: sb_nat(a, k, a * b) = a * b := by { apply sb_const(k, a, a * b); };
-    have h2: sb_nat(a, k, b * k) = a * b := by {
+    have h1: sb_nat(k, a, a * b) = a * b := by { apply sb_const(k, a, a * b); };
+    have h2: sb_nat(k, a, b * k) = a * b := by {
         calc {
-            sb_nat(a, k, b * k) = sb_nat(a, k, b) * sb_nat(a, k, k) by { rw sb_mul; };
-                                = b * sb_nat(a, k, k)               by { rw sb_const; };
+            sb_nat(k, a, b * k) = sb_nat(k, a, b) * sb_nat(k, a, k) by { rw sb_mul; };
+                                = b * sb_nat(k, a, k)               by { rw sb_const; };
                                 = b * a                             by { rw sb_var; };
                                 = a * b                             by { rw mul_comm; };
         };
     };
-    have h3: sb_nat(a, k, a * b) = sb_nat(a, k, b * k) := by {
+    have h3: sb_nat(k, a, a * b) = sb_nat(k, a, b * k) := by {
         trans a * b;
         exact h1;
         symm;
@@ -68,18 +68,18 @@ proof std.math.number_theory.div_mul_left (a: Nat) (b: Nat) |- b | (a * b) := by
 proof std.math.number_theory.div_trans (a: Nat) (b: Nat) (c: Nat) (k1: Nat) (k2: Nat)
     [h1: b = a * k1] [h2: c = b * k2] |- a | c := by {
     unfold divides with k;
-    have h1s: sb_nat(k1 * k2, k, c) = c := by { apply sb_const(k, k1 * k2, c); };
-    have h2s: sb_nat(k1 * k2, k, a * k) = c := by {
+    have h1s: sb_nat(k, k1 * k2, c) = c := by { apply sb_const(k, k1 * k2, c); };
+    have h2s: sb_nat(k, k1 * k2, a * k) = c := by {
         calc {
-            sb_nat(k1 * k2, k, a * k) = sb_nat(k1 * k2, k, a) * sb_nat(k1 * k2, k, k) by { rw sb_mul; };
-                                      = a * sb_nat(k1 * k2, k, k)                     by { rw sb_const; };
+            sb_nat(k, k1 * k2, a * k) = sb_nat(k, k1 * k2, a) * sb_nat(k, k1 * k2, k) by { rw sb_mul; };
+                                      = a * sb_nat(k, k1 * k2, k)                     by { rw sb_const; };
                                       = a * (k1 * k2)                                 by { rw sb_var; };
                                       = (a * k1) * k2                                 by { rw <- mul_assoc; };
                                       = b * k2                                        by { rw <- h1; };
                                       = c                                             by { rw <- h2; };
         };
     };
-    have h3: sb_nat(k1 * k2, k, c) = sb_nat(k1 * k2, k, a * k) := by {
+    have h3: sb_nat(k, k1 * k2, c) = sb_nat(k, k1 * k2, a * k) := by {
         trans c;
         exact h1s;
         symm;
@@ -92,18 +92,18 @@ proof std.math.number_theory.div_trans (a: Nat) (b: Nat) (c: Nat) (k1: Nat) (k2:
 proof std.math.number_theory.div_add (a: Nat) (b: Nat) (c: Nat) (k1: Nat) (k2: Nat)
     [h1: b = a * k1] [h2: c = a * k2] |- a | (b + c) := by {
     unfold divides with k;
-    have h1s: sb_nat(k1 + k2, k, b + c) = b + c := by { apply sb_const(k, k1 + k2, b + c); };
-    have h2s: sb_nat(k1 + k2, k, a * k) = b + c := by {
+    have h1s: sb_nat(k, k1 + k2, b + c) = b + c := by { apply sb_const(k, k1 + k2, b + c); };
+    have h2s: sb_nat(k, k1 + k2, a * k) = b + c := by {
         calc {
-            sb_nat(k1 + k2, k, a * k) = sb_nat(k1 + k2, k, a) * sb_nat(k1 + k2, k, k) by { rw sb_mul; };
-                                      = a * sb_nat(k1 + k2, k, k)                     by { rw sb_const; };
+            sb_nat(k, k1 + k2, a * k) = sb_nat(k, k1 + k2, a) * sb_nat(k, k1 + k2, k) by { rw sb_mul; };
+                                      = a * sb_nat(k, k1 + k2, k)                     by { rw sb_const; };
                                       = a * (k1 + k2)                                 by { rw sb_var; };
                                       = a * k1 + a * k2                               by { rw mul_add_left; };
                                       = b + a * k2                                    by { rw <- h1; };
                                       = b + c                                         by { rw <- h2; };
         };
     };
-    have h3: sb_nat(k1 + k2, k, b + c) = sb_nat(k1 + k2, k, a * k) := by {
+    have h3: sb_nat(k, k1 + k2, b + c) = sb_nat(k, k1 + k2, a * k) := by {
         trans b + c;
         exact h1s;
         symm;
