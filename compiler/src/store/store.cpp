@@ -201,7 +201,8 @@ static std::string maybe_cross_check_rust(
 #ifdef _WIN32
     cmd = "\"" + cmd + "\"";
 #endif
-    (void)std::system(cmd.c_str());
+    int rc_xc = std::system(cmd.c_str());
+    if (rc_xc != 0 && !fs::exists(to)) { out_diverged = true; return "DIVERGED"; }
     std::string rj;
     if (fs::exists(to)) rj = read_text(to.string());
     std::error_code ec;

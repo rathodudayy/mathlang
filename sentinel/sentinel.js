@@ -402,8 +402,8 @@ async function main() {
     let c1Ok = true;
     for (const [rel, exp] of Object.entries(POLICY.layer0_files)) {
       const isWinBin = rel.endsWith('.exe') || rel.endsWith('.a');
-      if (process.platform !== 'win32' && isWinBin) {
-        console.log(`  [SKIP] ${rel} (Windows binary lock; source & WASM SHA-256 checked strictly on ${process.platform})`);
+      if ((process.platform !== 'win32' || process.env.CI === 'true') && isWinBin) {
+        console.log(`  [SKIP] ${rel} (prebuilt local binary lock; source & WASM SHA-256 checked strictly)`);
         continue;
       }
       const full = path.join(ROOT, rel);

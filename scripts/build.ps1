@@ -61,7 +61,30 @@ if ($Target -eq "build-math") {
     New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
     $LinkFlags = if ($Dynamic) { @() } else { @("-static-libgcc", "-static-libstdc++", "-Wl,-Bstatic", "-lstdc++", "-lpthread", "-Wl,-Bdynamic") }
     $LibMathvC = Join-Path $Root "kernel\mathv-c\build\libmathv-c.a"
-    if (-not (Test-Path $LibMathvC)) { throw "Frozen libmathv-c.a missing at $LibMathvC" }
+    $Ar = Find-Tool "ar" @((Join-Path (Split-Path -Parent $Gcc) "ar.exe"), "C:\msys64\mingw64\bin\ar.exe", "C:\msys64\ucrt64\bin\ar.exe")
+    if (-not (Test-Path $LibMathvC)) {
+        if (-not $Gcc -or -not $Ar) { throw "Frozen libmathv-c.a missing at $LibMathvC and gcc/ar not found to build it." }
+        Write-Host "=== Building libmathv-c (C11) on clean checkout ==="
+        $CBuild = Join-Path $Root "kernel\mathv-c\build"
+        New-Item -ItemType Directory -Force -Path $CBuild | Out-Null
+        & $Gcc -std=c11 -O2 -Wall -Wextra -Werror -I (Join-Path $Root "kernel\include") -c (Join-Path $Root "kernel\mathv-c\mathv_c.c") -o (Join-Path $CBuild "mathv_c.o")
+        if ($LASTEXITCODE -ne 0) { throw "Failed to compile mathv_c.c" }
+        & $Gcc -std=c11 -O2 -Wall -Wextra -Werror -I (Join-Path $Root "kernel\include") -c (Join-Path $Root "kernel\mathv-c\mathv_sha256.c") -o (Join-Path $CBuild "mathv_sha256.o")
+        if ($LASTEXITCODE -ne 0) { throw "Failed to compile mathv_sha256.c" }
+        & $Ar rcs $LibMathvC (Join-Path $CBuild "mathv_c.o") (Join-Path $CBuild "mathv_sha256.o")
+        if ($LASTEXITCODE -ne 0) { throw "Failed to archive libmathv-c.a" }
+        & $Gcc -std=c11 -O2 -Wall -Wextra -Werror -I (Join-Path $Root "kernel\include") (Join-Path $Root "kernel\mathv-c\mathv_cli.c") $LibMathvC -o (Join-Path $CBuild "mathv-c.exe")
+        if ($LASTEXITCODE -ne 0) { throw "Failed to link mathv-c.exe" }
+    }
+    $DisasmExe = Join-Path $Root "kernel\mpb-disasm\build\mpb-disasm.exe"
+    if (-not (Test-Path $DisasmExe)) {
+        if (-not $Gcc) { throw "gcc not found to build mpb-disasm.exe" }
+        Write-Host "=== Building mpb-disasm.exe on clean checkout ==="
+        $DBuild = Join-Path $Root "kernel\mpb-disasm\build"
+        New-Item -ItemType Directory -Force -Path $DBuild | Out-Null
+        & $Gcc -std=c11 -O2 -Wall -Wextra -Werror -I (Join-Path $Root "kernel\include") (Join-Path $Root "kernel\mpb-disasm\mpb_disasm.c") $LibMathvC -o $DisasmExe
+        if ($LASTEXITCODE -ne 0) { throw "Failed to link mpb-disasm.exe" }
+    }
     Write-Host "=== Building standalone math.exe (linked with frozen libmathv-c.a) ==="
     & $Gxx -std=c++20 -O2 -Wall -Wextra -Werror `
         -I (Join-Path $Root "compiler\include") `
