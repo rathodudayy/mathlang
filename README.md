@@ -1,6 +1,6 @@
 # MathLang `v0.4.0-dev`
 
-**Try it right now (no install):** [Open the live browser WASM verifier &amp; Math Lab](https://rathodudayy.github.io/mathlang/) to explore **67 preloaded proof certificates**, inspect human-readable walkthroughs and MathLang source, or test formulas live in your browser using a **52 KB zero-import WebAssembly kernel**.
+**Try it right now (no install):** [Open the live browser WASM verifier &amp; Math Lab](https://rathodudayy.github.io/mathlang/) to explore **90 preloaded proof certificates**, inspect [receipt-backed Visual Proofs](https://rathodudayy.github.io/mathlang/#visuals), or compile &amp; verify new Peano proofs live in your browser using a **52 KB zero-import WebAssembly kernel**.
 
 **MathLang** is a standalone programming language and formal proof verifier built from scratch (zero Lean or Mathlib dependency). You can write everyday exact-arithmetic programs, explore ideas in math-first notebooks (`.mnb`), write readable symbolic proofs (`.mspec` / `.math`), and compile proofs to tiny canonical `.mpb` certificates checked identically by **two independent verifiers**:
 
@@ -19,7 +19,7 @@
 
 - **Layer 0.5 Constitutional Math Roots (`sentinel/constitution.lock.json`):** Deterministic trust-tier classification (`CANONICAL (PEANO)`, `CANONICAL (ZFC)`, `PARAMETRIC (RING)`, `CUSTOM AXIOMS (+K unknown)`) wired into CLI receipts, `sentinel.js --strict` (Check 7 + 2 anti-cheat negative controls), and live Browser WASM Studio badges.
 - **Derived Binary Peano (`std/core/nat_bin.{mspec,math}` + `nat_bin;` tactic):** Conservative `bit0`/`bit1` numerals with **0 new axioms**, eliminating the unary `succ(...)` cliff (`12,345 * 67,890 = 838,102,050` in **6,231 B** MPB1 and **1.16 ms** WASM strictly under `CANONICAL (PEANO)`).
-- **Interactive Browser Verifier & Math Lab (`site/`):** Grouped problem gallery, 3-tab modal Proof Inspector (Human-Readable Proof / MathLang Code / Cryptographic Receipt), and reactive Math Lab with direct symbol/tactic toolbar and live formatted Notebook view.
+- **Interactive Browser Verifier, Visual Proofs &amp; Math Lab (`site/`):** Grouped problem gallery, 3-tab modal Proof Inspector, [receipt-backed SVG Visual Proofs](https://rathodudayy.github.io/mathlang/#visuals) (with live 1-byte tamper detection), and an in-browser Peano proof compiler (`Prove & Verify (WASM)`) with textbook math rendering.
 
 ---
 

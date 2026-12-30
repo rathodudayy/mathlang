@@ -10,6 +10,7 @@
 
   const views = {
     verifier: { el: document.getElementById('view-verifier'), h1: document.getElementById('verifier-h1'), title: 'MathLang | Browser WASM Verifier & Playground' },
+    visuals: { el: document.getElementById('view-visuals'), h1: document.getElementById('visuals-h1'), title: 'Visual Proofs | MathLang' },
     playground: { el: document.getElementById('view-playground'), h1: document.getElementById('playground-h1'), title: 'Playground | MathLang' },
     guide: { el: document.getElementById('view-guide'), h1: document.getElementById('guide-h1'), title: 'Guide | MathLang' },
   };
@@ -366,6 +367,8 @@
     }
   }
 
+  window.MathLangTrust = { classify: classifyTrust };
+
   function showReceipt(container, title, r, entry) {
     container.hidden = false;
     container.textContent = '';
@@ -686,6 +689,9 @@
       renderFilters();
       renderGallery();
       renderLeaderboard();
+      if (window.MathLangVisuals && typeof window.MathLangVisuals.init === 'function') {
+        window.MathLangVisuals.init(indexData);
+      }
       btnVerifyAll.disabled = false;
       btnVerifyPaste.disabled = false;
       btnVerifyAll.textContent = 'Verify All ' + indexData.entries.length + ' Preloaded Proofs';

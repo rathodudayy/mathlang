@@ -554,6 +554,14 @@ const READABLE_PROOFS = {
       { expr: 'Closed acyclic MPB1 DAG (4,199 B)', note: 'Verified identically in C11, Rust, and WASM' },
     ],
   },
+  det2_shear: {
+    statement: '∀ a, b, c, d, k ∈ R: a(d + kb) − b(c + ka) = ad − bc',
+    summary: 'Proves that shearing one basis vector by any multiple k of the other leaves the signed 2x2 determinant unchanged in any commutative ring.',
+    steps: [
+      { expr: 'a(d + kb) − b(c + ka) = ad + akb − bc − bka', note: 'Distribute a and b' },
+      { expr: '= ad − bc', note: 'akb − bka = 0 via ring' },
+    ],
+  },
 };
 
 module.exports = { READABLE_PROOFS };

@@ -43,7 +43,8 @@
         </button>
 
         <ul id="site-menu" class="site-menu" popover="auto">
-          <li><a href="#verifier" data-nav="verifier" aria-current="page">Proofs</a></li>
+          <li><a href="#verifier" data-nav="verifier" aria-current="page">Proof Explorer</a></li>
+          <li><a href="#visuals" data-nav="visuals">Visual Proofs</a></li>
           <li><a href="#playground" data-nav="playground">Math Lab</a></li>
           <li><a href="#guide" data-nav="guide">How It Works</a></li>
           <li><a href="https://github.com/rathodudayy/mathlang" target="_blank" rel="noopener">GitHub</a></li>
@@ -181,6 +182,32 @@
             </table>
           </div>
         </section>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1B: VISUAL PROOFS ==================== -->
+    <div id="view-visuals" class="view-section" hidden>
+      <section class="hero">
+        <div class="container">
+          <div class="hero-eyebrow">
+            <span class="badge badge-neutral">Receipt-Backed Diagrams</span>
+            <span class="badge badge-accept">Live 52 KB WASM Kernel</span>
+          </div>
+          <h1 id="visuals-h1" tabindex="-1">Visual Proofs, Certified Byte-for-Byte.</h1>
+          <p class="subtitle">
+            Every interactive diagram below is backed by a live <code>libmathv.wasm</code> verification receipt.
+            No green seal renders unless the canonical <code>.mspb</code> + <code>.mpb</code> certificate passes WASM and matches its expected <code>theorem_hash</code>.
+            Try <strong>Tamper 1 byte</strong> on any diagram to watch the kernel reject a forged proof live.
+          </p>
+          <div class="actions">
+            <button id="btn-verify-all-visuals" class="btn btn-primary" type="button" disabled>Verify All 4 Visual Proofs</button>
+            <a class="btn btn-secondary" href="#verifier" data-nav="verifier">Back to Proof Explorer</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="container">
+        <div id="visuals-grid" class="visuals-stack"></div>
       </div>
     </div>
 
@@ -399,6 +426,7 @@ node sentinel/sentinel.js --strict</pre>
   <script src="./wasm_adapter.js"></script>
   <script src="./prover.js"></script>
   <script src="./playground.js"></script>
+  <script src="./visuals.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

@@ -136,7 +136,11 @@ function main() {
     const stdMods = [
       { math: 'std/core/logic.math', spec: 'std/core/logic.mspec', domain: 'Core', pick: ['imp_self', 'imp_trans'] },
       { math: 'std/core/nat.math', spec: 'std/core/nat.mspec', domain: 'Peano', pick: ['add_comm', 'mul_assoc', 'mul_add_left'] },
-      { math: 'std/core/nat_bin.math', spec: 'std/core/nat_bin.mspec', domain: 'Canonical Binary Peano', pick: [] },
+      { math: 'std/core/nat_bin.math', spec: 'std/core/nat_bin.mspec', domain: 'Canonical Binary Peano', pick: [
+        'mul_bit0_l', 'mul_bit0_r', 'mul_bit1_l', 'mul_bit1_bit1',
+        'add_bit0_bit0', 'add_bit0_bit1', 'add_bit1_bit0', 'add_bit1_bit1',
+        'succ_add_bit0_bit0', 'succ_add_bit0_bit1', 'succ_add_bit1_bit0', 'succ_add_bit1_bit1',
+      ] },
       { math: 'std/math/number_theory.math', spec: 'std/math/number_theory.mspec', domain: 'Number Theory', pick: ['div_trans', 'pronic_eq_sq_add'] },
       { math: 'std/gps/chamber.math', spec: 'std/gps/chamber.mspec', domain: 'GPS', pick: ['gnomon_identity', 'pronic_chamber_split', 'double_chamber_span'] },
       { math: 'std/algebra/countermodels.math', spec: 'std/algebra/countermodels.mspec', domain: 'Countermodels', pick: ['cm_left_id_not_comm', 'cm_comm_not_assoc', 'cm_idemp_not_comm', 'cm_assoc_not_comm'] },
@@ -195,7 +199,9 @@ function main() {
           'brocard_sol_4', 'brocard_sol_5', 'fact_7_eq', 'ten_50_plus_4', 'ten_7_plus_1', 'brocard_sol_7',
           'brocard_excl_6_mod7', 'brocard_mod_n2_p7', 'brocard_mod_n8_p11', 'brocard_mod_n9_p11',
           'brocard_mod_n10_p19', 'brocard_mod_n15_p43',
-          'z4_sq_rem_3', 'z7_neg1_nsq_3', 'z11_neg1_nsq_4', 'z19_neg1_nsq_3',
+          'z4_sq_rem_3', 'z7_neg1_nsq_3',
+          'z11_neg1_nsq_0', 'z11_neg1_nsq_1', 'z11_neg1_nsq_2', 'z11_neg1_nsq_3', 'z11_neg1_nsq_4', 'z11_neg1_nsq_5',
+          'z19_neg1_nsq_3',
         ],
       },
       {
@@ -224,6 +230,15 @@ function main() {
           bin_big_mul: 'Canonical Binary Peano (zero new axioms): 12345 * 67890 = 838102050 (~838M) via nat_bin;',
         },
         pick: ['bin_ramanujan_7', 'bin_big_mul'],
+      },
+      {
+        math: 'examples/visual_proof_lemmas.math',
+        spec: 'examples/visual_proof_lemmas.mspec',
+        domain: 'Visual Proofs',
+        descriptions: {
+          det2_shear: '2x2 determinant invariance under shear: a(d + kb) - b(c + ka) = ad - bc over any commutative ring',
+        },
+        pick: ['det2_shear', 'z11_neg1_nsq_6', 'z11_neg1_nsq_7', 'z11_neg1_nsq_8', 'z11_neg1_nsq_9', 'z11_neg1_nsq_10'],
       },
     ];
 
