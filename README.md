@@ -1,17 +1,17 @@
 # MathLang `v0.3.0`
 
-**MathLang** is a 100% standalone, Lean-independent programming language, dual-kernel formal proof verifier, **math-first notebook engine**, and zero-install browser WASM verifier.
+**Try it right now (no install):** [Open the live browser WASM verifier](https://rathodudayy.github.io/mathlang/) to inspect and verify 28 preloaded proof certificates (or drop your own `.mspb` + `.mpb` files) offline in your browser using a **52 KB zero-import WebAssembly kernel**.
 
-Write everyday exact-arithmetic programs (`pure fn` / `fn`), author textbook symbolic proofs (`.mspec` / `.math` with `calc`, `induction`, `decide_finite`, and `ring`), compile proofs into canonical non-malleable `.mpb` bytecode, and verify them identically across **two independent Layer 0 kernels**:
+**MathLang** is a standalone programming language and formal proof verifier built from scratch (zero Lean or Mathlib dependency). You can write everyday exact-arithmetic programs, explore ideas in math-first notebooks (`.mnb`), write readable symbolic proofs (`.mspec` / `.math`), and compile proofs to tiny canonical `.mpb` certificates checked identically by **two independent verifiers**:
 
-- **`libmathv-c`** - pure C11, zero `malloc`, zero file I/O, caller-supplied arena hash-consing.
-- **`libmathv-rs`** - independent Rust `no_std`-core twin compiled to both native `mathv-rs.exe` and a **52 KB zero-import WebAssembly module** (`studio/wasm/libmathv.wasm` and `site/wasm/libmathv.wasm`) for offline browser verification.
+- **`libmathv-c`:** pure C11, zero `malloc`, zero file I/O, caller-supplied arena.
+- **`libmathv-rs`:** independent Rust `no_std`-core twin compiled to native `mathv-rs` and a **52 KB zero-import WASM binary** (`studio/wasm/libmathv.wasm` and `site/wasm/libmathv.wasm`).
 
-> **Scope & Non-Goals:** Layer 0 is intentionally a minimal, MM0-inspired symbolic verification kernel (**17 primitive opcodes**, `0x01`-`0x11`, zero domain-specific rules). It is **not** a dependent-type / HoTT proof assistant like Lean 4 or Coq; it optimizes for tiny auditable trust boundaries, canonical binary hashing, deterministic gas metering, and fast dual-kernel verification.
+> **Scope in one sentence:** MathLang's trusted core is a tiny **17-opcode** MM0-inspired verifier (`0x01`-`0x11`, zero domain-specific rules). It is **not** a dependent-type or HoTT proof assistant like Lean 4 or Agda; it optimizes for a small auditable core, canonical SHA-256 hashing, deterministic gas metering, and fast dual-kernel verification.
 >
-> **Static Browser Demo:** `site/` is a zero-backend static web app (`0.28 MB` total) ready for GitHub Pages that verifies 28 preloaded certificates (or any dropped `.mspb` + `.mpb` pair) live inside your browser using `libmathv.wasm`.
+> **CI & Releases:** Both `ubuntu-latest` and `windows-latest` CI pass on `main` (build + all 12 test suites + strict `sentinel.js` `6/6`). Grab the standalone Windows zip from [Releases](https://github.com/rathodudayy/mathlang/releases/tag/v0.3.0), or build on Linux/macOS with `./scripts/build.sh`.
 >
-> **Textbook Rendering:** Open [docs/TEXTBOOK_PREVIEW.md](docs/TEXTBOOK_PREVIEW.md) (GitHub-rendered LaTeX) or launch **MathLang Studio** locally with `.\math.exe studio`.
+> **See the math rendered:** Browse [docs/TEXTBOOK_PREVIEW.md](docs/TEXTBOOK_PREVIEW.md) (GitHub-rendered LaTeX) or run `.\math.exe studio` locally.
 
 ---
 
@@ -61,39 +61,39 @@ Every `.mspec` presentation annotation (`@latex`, `@mathml`, `@kbd`) is **stripp
 
 ---
 
-## 30-Second Quickstart
+## Try It in 60 Seconds
 
-From an unpacked `mathlang-v0.3.0-windows-x64.zip` (or the repo root):
+- **Zero install:** Open [https://rathodudayy.github.io/mathlang/](https://rathodudayy.github.io/mathlang/) and click **Verify WASM** on any theorem, magma countermodel, notebook proof, or `set.mm` ZFC proof.
+- **Windows:** Download and unzip `mathlang-v0.3.0-windows-x64.zip` from [Releases](https://github.com/rathodudayy/mathlang/releases/tag/v0.3.0) (no MSYS2 needed).
+- **Linux / macOS:** Run `./scripts/build.sh` (requires `gcc`, `g++`, Rust `cargo`, and Node.js), then use `./compiler/build/math`.
 
 ```powershell
-# 0. Check version
+# 1. Check version & run an exact arbitrary-precision program (no overflow!)
 .\math.exe --version
-
-# 1. Run exact arbitrary-precision code on mathvm (or compile natively with `math build`)
 .\math.exe run examples/collatz_exact.math
 
-# 2. Check minimal Peano core (all semiring laws proved by induction!)
+# 2. Verify minimal Peano core (all semiring laws proved by induction)
 .\math.exe check std/core/logic.math --spec std/core/logic.mspec
 .\math.exe check std/core/nat.math --spec std/core/nat.mspec
 
 # 3. Verify certified finite magma countermodels (5/5 non-implications)
 .\math.exe check std/algebra/countermodels.math --spec std/algebra/countermodels.mspec
 
-# 4. Run, check, bundle, and verify math-first notebooks offline
+# 4. Run, check, bundle, and verify a math-first notebook offline
 .\math.exe notebook run examples/notebooks/gps_oppermann_exploration.mnb
 .\math.exe notebook check examples/notebooks/gps_oppermann_exploration.mnb
 .\math.exe notebook bundle examples/notebooks/gps_oppermann_exploration.mnb -o .mathlang/gps_bundle
 .\math.exe verify-bundle .mathlang/gps_bundle
 
-# 5. Import & dual-verify 5,340 real Metamath set.mm theorems + 61 helpers (5,401 closed proofs, 0 dangling, 0 skipped!)
+# 5. Import & dual-verify 5,340 Metamath set.mm theorems + 61 helpers (5,401 closed proofs)
 .\math.exe import-mm examples/imported_mm/set_mm_prefix.mm --out .mathlang/mm_out --limit 6000
 
-# 6. Launch MathLang Studio (http://127.0.0.1:8765) or run the full test suite
+# 6. Open MathLang Studio (http://127.0.0.1:8765) or run all 12 test suites
 .\math.exe studio
 .\math.exe test
 ```
 
-See [docs/QUICKSTART.md](docs/QUICKSTART.md) for a 5-minute walkthrough and [docs/AUDIT.md](docs/AUDIT.md) for a 30-minute maintainer review guide.
+New here? Start with [docs/QUICKSTART.md](docs/QUICKSTART.md) (5 minutes). Reviewing soundness? Start with [docs/AUDIT.md](docs/AUDIT.md) (30 minutes).
 
 ---
 
@@ -178,8 +178,8 @@ Because frozen Layer 0 has no built-in lambda beta-reduction or Deduction Theore
 
 - **Sentinel lock status:** `sentinel/policy.lock.json` is promoted to the `v0.3.0` minimal Peano baseline (`min_verified_count: 5340`, `max_skipped_dv: 0`, `max_skipped_syn: 0`, `max_skipped_other: 0`, `max_dangling_thrm_imp: 0`). All 6/6 strict Sentinel checks pass with `EXIT=0`. See [docs/AUDIT.md](docs/AUDIT.md).
 - **Non-`$d` specializations in `set.mm`:** All `61` specialized helpers (including diagonal proofs `ax-12__u_2tox` from `ax-1`/`alimi`/`a1i` and `ax-11__u_2tox` from `id`, zero extra axioms) are recursively replayed, dual-verified across C11 and Rust (plus 3-way WASM in Sentinel), and checked for full DAG closure (`dangling_thrm_imp = 0`, `cycles = 0`). Real `$d` violations and all other `$a` unifications are strictly rejected.
-- **No external third-party audit yet:** Layer 0 is small, frozen, and fuzz-tested, but not yet audited by an independent formal-methods team.
-- **Platform notes:** Windows x64 standalone binaries (`math.exe`, `mathv-rs.exe`, `mpb-disasm.exe`) are packaged in the release zip with zero MSYS2 DLL dependency; Linux builds are supported via `scripts/build.sh` and `.github/workflows/ci.yml`.
+- **No external third-party audit yet:** Layer 0 is small, frozen, and fuzz-tested (`10,500` differential cases + `3,864` 1-bit flips), and compiler plumbing/UI were built with heavy AI coding-agent assistance. It has not yet been audited by an independent formal-methods reviewer.
+- **Platform notes:** Windows x64 standalone binaries (`math.exe`, `mathv-rs.exe`, `mpb-disasm.exe`) are packaged in the release zip with zero MSYS2 DLL dependency. Both Linux (`ubuntu-latest`) and Windows (`windows-latest`) are built and tested on every push via `.github/workflows/ci.yml`.
 
 ---
 

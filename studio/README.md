@@ -1,6 +1,8 @@
-# MathLang Studio (Phase 5)
+# MathLang Studio
 
-Book-style visual editor, textbook MathML Core preview, auto-generated on-screen maths keyboard, standalone execution console, and live Layer 0 `VerifyReceipt` inspector - **100% standalone and Lean-independent**.
+Local book-style visual editor, textbook MathML Core preview, auto-generated on-screen math keyboard, Notebook Mode (`.mnb`) editor, execution console, and live `VerifyReceipt` inspector. Runs completely offline with zero `npm install`.
+
+*(Want zero setup? Try the static browser WASM verifier at [https://rathodudayy.github.io/mathlang/](https://rathodudayy.github.io/mathlang/).)*
 
 ## Launch (One Command)
 
@@ -8,23 +10,22 @@ Book-style visual editor, textbook MathML Core preview, auto-generated on-screen
 # Recommended unified launcher:
 .\compiler\build\math.exe studio
 
-# Or custom port:
+# Custom port:
 .\compiler\build\math.exe studio --port 9000
 
-# Or directly via Node (zero npm dependencies):
+# Directly via Node (zero npm dependencies):
 node studio/server.js --port 8765
 ```
 
-Then open **http://127.0.0.1:8765** in any modern browser.
+On Linux/macOS, use `./compiler/build/math studio`. Then open **http://127.0.0.1:8765** in your browser.
 
-## Plug-and-Play WASM Verification Slot
+## In-Browser WASM Verification
 
-Today, `studio/server.js` bridges directly to your standalone `math.exe` (in-process frozen `libmathv-c`).
+The **52 KB zero-import `libmathv.wasm`** kernel (`studio/wasm/libmathv.wasm`) is bundled directly in the repository. `studio/public/wasm_adapter.js` auto-detects it on startup, so clicking **Verify in Browser (WASM)** checks canonical `.mspb` + `.mpb` certificates client-side in milliseconds with no backend trust required.
 
-Once Rust (`rustup target add wasm32-unknown-unknown`) or MSYS2 Clang (`clang --target=wasm32`) is installed, place the compiled binary at:
+To rebuild `libmathv.wasm` from the frozen Rust kernel:
 
-```text
-mathlang/studio/wasm/libmathv.wasm
+```bash
+cargo build --release --no-default-features --target wasm32-unknown-unknown --lib --manifest-path kernel/mathv-rs/Cargo.toml
+cp kernel/mathv-rs/target/wasm32-unknown-unknown/release/mathv_rs.wasm studio/wasm/libmathv.wasm
 ```
-
-`studio/public/wasm_adapter.js` auto-detects it via `/api/status` and switches to in-browser verification automatically.

@@ -1,6 +1,8 @@
 # 02 - Canonical `.mpb` / `.mspb` Binary Formats & Verification ABI (v1)
 
-**Status:** Phase 0 Frozen Spec (v1, M0-Patched) · **ABI Header:** [`kernel/include/mathv_abi.h`](../kernel/include/mathv_abi.h)
+**Status:** Frozen Spec (v1) · **ABI Header:** [`kernel/include/mathv_abi.h`](../kernel/include/mathv_abi.h)
+
+> **Reading guide:** This document specifies the exact byte layout of `MSP1` spec blobs, `MPB1` proof files, all 17 primitive opcodes (`0x01`-`0x11`), deterministic gas rules, and `VerifyReceipt` cross-kernel equality.
 
 ---
 
@@ -104,7 +106,7 @@ proof_bytes[proof_len]   (must end at exact byte offset header.total_len)
 
 ---
 
-## 4. `.mpb` Primitive Opcode Table (17 Opcodes: `0x01`–`0x11`)
+## 4. `.mpb` Primitive Opcode Table (17 Opcodes: `0x01`-`0x11`)
 
 **Zero domain-specific opcodes.** Opcodes `0x00` and `0x12..0xFF` are rejected.
 

@@ -58,6 +58,6 @@ Outputs inside `<dir>`:
 ## 4. Honest Limits
 
 `MathIR` removes syntactic, universe, `mdata`, and typeclass bloat, **not** mathematical depth:
-- Polymorphic `Sort u` declarations (such as Lean `Init`'s universe-polymorphic `Eq.symm`, `Eq.trans`, or `id`) stay honestly tagged `hybrid_island` because MathLang v0.1's `std/core` is first-order monomorphic (`Nat`, `Prop`).
+- Polymorphic `Sort u` declarations (such as Lean `Init`'s universe-polymorphic `Eq.symm`, `Eq.trans`, or `id`) stay honestly tagged `hybrid_island` because MathLang `v0.3.0`'s `std/core` is first-order monomorphic (`Nat`, `Prop`).
 - Large Mathlib analytic proofs (e.g., complex analysis, measure theory, `Finset`) cannot be lifted natively until matching native `std/` domains (`Real`, `Complex`, `Finset`, finite sums) exist with machine-checked bridge specs.
 - Even when a theorem lifts cleanly from Lean `propext` (for example via `ac_rfl`), the source axiom list is preserved in `lift_report.json`, while the native MathLang proof must independently clear frozen Layer 0 using only declared `std/core` axioms.

@@ -1,6 +1,6 @@
 # 04 - Runtime, Type System, `.mxb` VM & C11 Codegen (Layer 1)
 
-**Status:** Phase 0 Frozen Spec (v1) · **Layer:** Untrusted Execution & Witness Generation
+**Status:** Current (`v0.3.0`) · **Layer:** Untrusted Execution & Witness Generation
 
 ---
 
@@ -20,7 +20,7 @@ MathLang eliminates silent truncation and precision traps by construction:
 | `Struct` | Value-semantics named record (ordered fields) | No null pointers; explicit initialization | Yes (if all fields pure) |
 | `Tuple` | Fixed-arity heterogeneous value tuple | Destructured or indexed statically | Yes (if all fields pure) |
 
-*Division note:* On `Int` and checked `i64`/`u64`, `/` is Euclidean-or-truncated? Standardized to **truncation toward zero** (matching C11), paired with `%` such that `(a / b) * b + (a % b) == a`. `Rat` division is exact rational division.
+*Division note:* On `Int` and checked `i64`/`u64`, `/` truncates toward zero (matching C11), paired with `%` so that `(a / b) * b + (a % b) == a`. `Rat` division is exact rational division.
 
 ---
 
@@ -59,7 +59,7 @@ A normal `fn` has full access to `f64`, I/O, and OS utilities for everyday scrip
   - Checked `ml_i64_add/sub/mul/div/mod` and `ml_u64_*` helpers that trap identically to `mathvm`.
   - Bounds-checked `ml_array` and immutable UTF-8 `ml_string`.
   - Standard I/O helpers (`ml_println`, `ml_read_file`, `ml_write_file`) exposed **only** to impure `fn`.
-- **Parity guarantee:** Phase 2 exit gate runs the same test suite through both `math run` and `math build` and asserts byte-for-byte identical stdout and exit codes.
+- **Parity guarantee:** Automated tests run the exact same programs and edge cases through both `math run` and `math build` and assert byte-for-byte identical stdout and exit codes.
 
 ---
 

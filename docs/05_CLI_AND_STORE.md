@@ -1,6 +1,6 @@
 # 05 - Unified CLI, Content-Addressed Store & External-Adapter Boundary
 
-**Status:** Phase 0 Frozen Spec (v1) · **Scope:** Local tooling today; zero blockchain/P2P code
+**Status:** Current (`v0.3.0`) · **Scope:** Local tooling + static WASM verifier; zero blockchain/P2P code
 
 ---
 
@@ -8,18 +8,24 @@
 
 | Command | Behavior | Exit Codes |
 |---|---|---|
+| `math --version` / `--help` | Print version (`MathLang v0.3.0`) and command summary | `0` ok |
 | `math run <file.math>` | Type-check, enforce `pure fn` boundary, compile to `.mxb`, run on `mathvm` | `0` ok, `1` compile/type/purity error, `2` runtime trap |
 | `math build <file.math> -o <out>` | Type-check, transpile to C11 + `mathrt.h`, invoke local C compiler (`gcc`/`clang`/`cl`) | `0` ok, `1` compile error, `3` host C compiler error |
-| `math export <file.mspec\|.math> --latex` | Emit publication-ready LaTeX (arXiv/Zenodo compatible) using `@latex` templates & notations | `0` ok, `1` parse/type error |
+| `math export <file.mspec\|.math> --latex` | Emit publication-ready LaTeX using `@latex` templates & notations | `0` ok, `1` parse/type error |
 | `math export <file.mspec\|.math> --mathml` | Emit standalone HTML5 + native **MathML Core** (zero JS required to read) | `0` ok, `1` parse/type error |
 | `math export <file.mspec\|.math> --studio-schema` | Emit canonical JSON schema of symbols, precedence, `@latex`, `@kbd` templates, hashes & MathJSON mapping | `0` ok, `1` parse/type error |
 | `math export <file.mspec\|.math> --mathjson` | Emit structured MathJSON array for theorems/defs (round-trip bridge) | `0` ok, `1` parse/type error |
 | `math from-mathjson <expr.json> --spec <file.mspec>` | Deterministically translate a structured MathJSON tree into canonical MathLang syntax (fail-closed) | `0` ok, `1` unknown/ambiguous node |
-| `math check <file.math> [--spec file.mspec]` | *(Phase 3)* Elaborate proofs → canonical `.mpb`, persist in `.mathlang/store/`, dual-verify with `libmathv-c` + `libmathv-rs` | `0` dual-accept, `1` error, `4` reject, `5` divergence |
-| `math verify <spec.mspb> <proof.mpb> [--json] [--limits file.json]` | Invoke frozen `libmathv-c` (& `libmathv-rs` when installed) directly with canonical `MSP1` `spec_bytes`, emit `VerifyReceipt` | `0` dual-accept, `4` reject, `5` divergence |
-| `math hash <file.mspec> [--json]` | Compute and print structural SHA-256 hashes (presentation metadata `@latex`/`@mathml`/`@kbd` strictly stripped!) | `0` ok, `1` parse/type error |
-| `math disasm <proof.mpb>` | Decode and display `.mpb` header, direct `dep_hashes[]`, direct `axiom_hashes[]`, opcodes, and gas | `0` valid framing, `4` malformed |
-| `math test` | Run legacy exploit regression suite, dual-kernel differential fuzzing, non-malleability bit-flips, VM-vs-C11 parity, and export/round-trip tests | `0` all pass, non-zero on failure |
+| `math check <file.math> [--spec file.mspec] [--store dir]` | Elaborate proofs to canonical `.mpb`, persist in `.mathlang/store/`, dual-verify with `libmathv-c` + `libmathv-rs` | `0` dual-accept, `1` error, `4` reject, `5` divergence |
+| `math verify <spec.mspb\|.mspec> <proof.mpb> [--json]` | Invoke frozen `libmathv-c` (and `mathv-rs` when present) directly, emit `VerifyReceipt` | `0` dual-accept, `4` reject, `5` divergence |
+| `math verify-bundle <bundle_dir> [--json]` | Verify an exported notebook Proof Bundle completely offline | `0` dual-accept, `1` invalid bundle, `4` reject |
+| `math notebook emit\|run\|check\|bundle <file.mnb> [-o dir]` | Lower, execute, formally verify, or bundle a math-first `.mnb` notebook | `0` ok, `1` error, `4` reject |
+| `math import-mm <file.mm> --out <dir> [--limit N]` | Import Metamath `.mm` proofs (including recursive `__u_*` specialization replay) to canonical `.mspb`/`.mpb` | `0` ok, `1` replay/verify error |
+| `math lift-lean` / `math lift-mm` | Lift Lean 4 NDJSON v3.1.0 or Metamath slices through `MathIR` v0.1 (see [MATHIR_SPEC.md](MATHIR_SPEC.md)) | `0` ok, `1` lift/verify error |
+| `math hash <file.mspec> [--json]` | Compute structural SHA-256 hashes (presentation metadata `@latex`/`@mathml`/`@kbd` strictly stripped) | `0` ok, `1` parse/type error |
+| `math disasm <proof.mpb> [spec.mspb]` | Decode and display `.mpb` header, direct `dep_hashes[]`, direct `axiom_hashes[]`, opcodes, and gas | `0` valid framing, `4` malformed |
+| `math studio [--port N]` | Launch local MathLang Studio (`http://127.0.0.1:8765`, zero npm deps) | `0` clean exit |
+| `math test` | Run all 12 automated test suites (exploits, 10,500-case C11/Rust fuzz, parity, proof DAG, `std/`, QA, `set.mm`, notebooks, MathIR, Studio) | `0` all pass, non-zero on failure |
 
 ---
 
@@ -106,12 +112,9 @@ Any external system - a CI pipeline, a university theorem archive, a bounty plat
 
 ---
 
-## 5. Planned Phase 5: `studio/` - MathLang Studio (Spec Only)
+## 5. Interactive UIs: `studio/` & Static `site/`
 
-Offline web/desktop textbook editor built strictly **on top** of Phases 1–4 with zero Layer 0 changes:
+Both UIs sit strictly on top of the frozen Layer 0 binary format with zero kernel changes:
 
-- **Input widget:** MIT-licensed **MathLive** (`<math-field>`) providing clickable visual math editing (powers, fractions, quantifiers, intervals).
-- **Auto-generated keyboard tabs:** Loads JSON emitted by `math export <spec.mspec> --studio-schema` so every new `std/gps` symbol tagged with `@kbd(tab=..., label=..., template=...)` automatically appears as a clickable button.
-- **Unambiguous bridge:** Editor serializes expressions as structured **MathJSON** (never raw LaTeX string guessing) → translated via `math from-mathjson --spec <file.mspec>` into canonical MathLang AST.
-- **Live offline verification:** Compiles `.mpb` and executes `libmathv-c.wasm` / `libmathv-rs.wasm` in-browser to show instant green `VerifyReceipt` badges, direct axiom lists, and step gas counts.
-- **Textbook view:** Renders verified specs/proofs via `math export --mathml` (native MathML Core) and exports papers via `math export --latex`.
+- **Local MathLang Studio (`studio/`, `math studio`):** Zero-dependency Node bridge + MathLive (`<math-field>`) visual editor, auto-generated keyboard tabs from `--studio-schema`, Notebook Mode (`.mnb`) editor, native MathML Core preview, LaTeX export, and offline 52 KB `libmathv.wasm` verification.
+- **Zero-Install Static Verifier (`site/`, live at [https://rathodudayy.github.io/mathlang/](https://rathodudayy.github.io/mathlang/)):** `0.28 MB` static web app verifying 28 preloaded certificates (or any dropped `.mspb` + `.mpb` pair) directly in the browser using `site/wasm/libmathv.wasm`.

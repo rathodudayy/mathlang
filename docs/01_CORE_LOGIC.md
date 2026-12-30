@@ -1,6 +1,8 @@
 # 01 - MathLang Core Logic & Structural Hashing (Layer 0)
 
-**Status:** Phase 0 Frozen Spec (v1) · **Dependencies:** None (100% standalone, Lean-independent)
+**Status:** Frozen Spec (v1) · **Dependencies:** None (standalone, zero Lean dependency)
+
+> **Reading guide:** Start with [AUDIT.md](AUDIT.md) for a quick overview of the two-lock trust model. This document defines the exact foundational rules implemented identically by `libmathv-c` and `libmathv-rs`.
 
 ---
 
@@ -8,7 +10,7 @@
 
 MathLang separates **proof checking** from **proof authoring and computation** (the Metamath Zero / MM0 model):
 
-- **Layer 0 (`libmathv-c` & `libmathv-rs`)** is a tiny, frozen, pure-foundational proof checker (~500–800 LOC C11, independent Rust `no_std` twin). It performs **zero** file I/O, **zero** heap `malloc`, **zero** wall-clock calls, and **zero** text parsing.
+- **Layer 0 (`libmathv-c` & `libmathv-rs`)** is a small, frozen, foundational proof checker (pure C11 + independent Rust `no_std`-core twin). It performs **zero** file I/O, **zero** heap `malloc`, **zero** wall-clock calls, and **zero** text parsing.
 - **Layer 0 contains NO domain-specific rules.** There is no `POLY_ZERO`, `CHAMBER_CEILING`, `BALL_INEQ`, matrix solver, or BigInt shortcut inside `libmathv`. All mathematical domains - including arithmetic, modular theory, analysis, and `std/gps` - live strictly in `.mspec`/`.math` libraries built from Layer 0 primitives.
 
 ---

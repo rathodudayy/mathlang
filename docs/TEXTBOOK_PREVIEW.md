@@ -88,7 +88,7 @@ $$(a - b)(a^4 + a^3 b + a^2 b^2 + a b^3 + b^4) = a^5 - b^5$$
 
 $$(a^2 + b^2 + c^2)(x^2 + y^2 + z^2) - (ax + by + cz)^2 = (ay - bx)^2 + (bz - cy)^2 + (cx - az)^2$$
 
-*(The 6-variable degree-4 identity above compiles to a 38 KB `.mpb` certificate and verifies in `12.83 ms` inside the 52 KB browser WASM kernel.)*
+*(The 6-variable degree-4 identity above compiles to **`17,154 B`** of `.mpb` bytecode, down from `38,074 B` in `v0.2.0` and `99,768 B` raw, and verifies in milliseconds inside the 52 KB browser WASM kernel.)*
 
 $$a^3 + b^3 + c^3 - 3abc = (a + b + c)(a^2 + b^2 + c^2 - ab - bc - ac)$$
 
@@ -104,10 +104,13 @@ $$a(a + 1)(a + 2)(a + 3) + 1 = (a^2 + 3a + 1)^2$$
 
 ---
 
-## 5. View Live in MathLang Studio
+## 5. Try It Live (Browser or Local Studio)
+
+- **Zero install:** Open [https://rathodudayy.github.io/mathlang/](https://rathodudayy.github.io/mathlang/) to inspect and verify 28 preloaded certificates offline in your browser.
+- **Local Studio:**
 
 ```powershell
 .\math.exe studio
 ```
 
-Open `http://127.0.0.1:8765` to browse all 24 modules rendered in native MathML Core, enter formulas with the clickable keyboard, run scripts, and click **Verify in Browser (WASM)**.
+Open `http://127.0.0.1:8765` to browse all 30 auto-discovered modules rendered in native MathML Core, enter formulas with the clickable keyboard, edit `.mnb` notebooks, run scripts, and click **Verify in Browser (WASM)**.

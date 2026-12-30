@@ -1,15 +1,15 @@
-# 03 - MathLang Unified Syntax & Symbol-First Grammar (v2)
+# 03 - MathLang Unified Syntax & Symbol-First Grammar
 
-**Status:** Phase 2 Spec Upgrade (Zero Layer 0 changes - desugars purely to canonical `.mpb`)
-**Extensions:** `.mspec` (statement-only) and `.math` (proofs, notation, and executable code)
+**Status:** Current (`v0.3.0`, zero Layer 0 changes; desugars strictly to canonical `.mpb`)
+**Extensions:** `.mspec` (statements only), `.math` (proofs, notation, and code), and `.mnb` (math-first notebooks that lower into `.mspec` + `.math`)
 
 ---
 
 ## 1. 3-Layer Projection Architecture
 
-1. **Visual Input & Display (`studio/`, Phase 5):** MathLive (`<math-field>` + custom keyboard tabs) & native MathML Core / LaTeX. Pure presentation - never trusted by Layer 0.
-2. **Semantic Bridge (`mathc`, Phase 2):** Structured MathJSON ↔ Symbol-First MathLang AST (zero raw LaTeX string guessing). Fail-closed on implicit multiplication or ambiguous precedence.
-3. **Frozen Proof Core (`libmathv`, Phase 1 - LOCKED):** Canonical `.mpb` + `VerifyReceipt`. Never sees LaTeX, Unicode math, `@latex`, `@mathml`, or `@kbd` metadata.
+1. **Visual Input & Display (`studio/` & `site/`):** MathLive (`<math-field>` + auto-generated keyboard tabs), native MathML Core, and LaTeX export. Pure presentation, never trusted by Layer 0.
+2. **Semantic Bridge (`mathc`):** Structured MathJSON <-> symbol-first MathLang AST (zero raw LaTeX string guessing). Rejects implicit multiplication and ambiguous precedence fail-closed.
+3. **Frozen Proof Core (`libmathv`):** Canonical `.mpb` + `VerifyReceipt`. Never sees LaTeX, Unicode math, `@latex`, `@mathml`, or `@kbd` metadata.
 
 ---
 
@@ -155,3 +155,5 @@ theorem sq_def : forall s: Nat, sq(s) = s * s;
 // Arithmetic theorem (proved via calc or nat_ring in std/gps/chamber.math)
 theorem gnomon_diff : forall s: Nat, s^2 + gnomon(s) = (s + 1)^2;
 ```
+
+For an even lighter workflow without naming internal lemmas, see **Notebook Mode (`.mnb`)** examples under `examples/notebooks/` and [QUICKSTART.md](QUICKSTART.md).
