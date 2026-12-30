@@ -313,6 +313,7 @@ int build_native_c11(const Program& prog, const std::string& out_path, const std
     std::string cc_dir = std::filesystem::path(cc).parent_path().string();
     if (!cc_dir.empty()) cmd = "set \"PATH=" + cc_dir + ";%PATH%\" && ";
     cmd += "\"" + cc + "\" -std=c11 -O2 -I\"" + mathrt_dir + "\" \"" + c_path + "\" -o \"" + out_path + "\" -lm";
+    cmd = "\"" + cmd + "\"";
 #else
     cmd = "\"" + cc + "\" -std=c11 -O2 -I\"" + mathrt_dir + "\" \"" + c_path + "\" -o \"" + out_path + "\" -lm";
 #endif

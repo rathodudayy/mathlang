@@ -1,0 +1,7 @@
+* text=auto eol=lf
+kernel/** text eol=lf
+*.sh text eol=lf
+*.wasm binary
+*.mpb binary
+*.mspb binary
+*.png binary
