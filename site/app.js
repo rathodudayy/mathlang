@@ -1,7 +1,110 @@
 (function () {
   'use strict';
 
+  const header = document.getElementById('site-header');
+  const headerInner = header.querySelector('.header-inner');
+  const siteMenu = document.getElementById('site-menu');
   const statusBadge = document.getElementById('wasm-status');
+  const themeToggle = document.getElementById('theme-toggle');
+  const colorMeta = document.querySelector('meta[name="color-scheme"]');
+
+  const views = {
+    verifier: { el: document.getElementById('view-verifier'), h1: document.getElementById('verifier-h1'), title: 'MathLang | Browser WASM Verifier & Playground' },
+    playground: { el: document.getElementById('view-playground'), h1: document.getElementById('playground-h1'), title: 'Playground | MathLang' },
+    guide: { el: document.getElementById('view-guide'), h1: document.getElementById('guide-h1'), title: 'Guide | MathLang' },
+  };
+
+  /* ==================== RESPONSIVE NAVBAR ==================== */
+  let lastWideWidth = 0;
+  function syncNavLayout() {
+    const curW = header.clientWidth;
+    const isWide = header.classList.contains('is-wide');
+    if (!isWide && curW <= lastWideWidth && lastWideWidth > 0) return;
+
+    const wasOpen = !isWide && siteMenu.matches(':popover-open');
+    header.classList.add('is-measuring');
+    header.classList.add('is-wide');
+    siteMenu.removeAttribute('popover');
+    const fits = headerInner.scrollWidth <= headerInner.clientWidth + 1;
+    if (fits) {
+      lastWideWidth = 0;
+    } else {
+      header.classList.remove('is-wide');
+      siteMenu.setAttribute('popover', 'auto');
+      lastWideWidth = curW;
+      if (wasOpen && typeof siteMenu.showPopover === 'function') {
+        try { siteMenu.showPopover(); } catch {}
+      }
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  }
+  const ro = new ResizeObserver(() => syncNavLayout());
+  ro.observe(header);
+  ro.observe(siteMenu);
+  syncNavLayout();
+
+  /* ==================== DARK MODE TOGGLE (SYSTEM-AWARE 2-STATE) ==================== */
+  function systemIsDark() {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function currentRenderedScheme() {
+    const c = colorMeta.content;
+    if (c === 'light' || c === 'dark') return c;
+    return systemIsDark() ? 'dark' : 'light';
+  }
+  themeToggle.addEventListener('click', () => {
+    const target = currentRenderedScheme() === 'dark' ? 'light' : 'dark';
+    const sys = systemIsDark() ? 'dark' : 'light';
+    try {
+      if (target === sys) {
+        localStorage.removeItem('color-scheme');
+        colorMeta.content = 'light dark';
+      } else {
+        localStorage.setItem('color-scheme', target);
+        colorMeta.content = target;
+      }
+    } catch {
+      colorMeta.content = target === sys ? 'light dark' : target;
+    }
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'color-scheme') {
+      colorMeta.content = (e.newValue === 'light' || e.newValue === 'dark') ? e.newValue : 'light dark';
+    }
+  });
+
+  /* ==================== HASH VIEW ROUTER ==================== */
+  function showView(name, moveFocus) {
+    const key = Object.prototype.hasOwnProperty.call(views, name) ? name : 'verifier';
+    for (const [k, v] of Object.entries(views)) v.el.hidden = (k !== key);
+    document.title = views[key].title;
+    document.querySelectorAll('.site-menu a[data-nav]').forEach((a) => {
+      if (a.getAttribute('data-nav') === key) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    if (siteMenu.matches(':popover-open') && typeof siteMenu.hidePopover === 'function') {
+      try { siteMenu.hidePopover(); } catch {}
+    }
+    if (moveFocus) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      views[key].h1.focus();
+    }
+  }
+  document.querySelectorAll('a[data-nav]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = a.getAttribute('data-nav');
+      if (!target) return;
+      e.preventDefault();
+      if (location.hash !== '#' + target) location.hash = '#' + target;
+      showView(target, true);
+    });
+  });
+  window.addEventListener('hashchange', () => {
+    const h = (location.hash || '#verifier').slice(1);
+    showView(h, false);
+  });
+
+  /* ==================== VERIFIER UI ==================== */
   const btnVerifyAll = document.getElementById('btn-verify-all');
   const batchSummary = document.getElementById('batch-summary');
   const filterWrap = document.getElementById('domain-filters');
@@ -13,6 +116,33 @@
   const dropLabel = document.getElementById('drop-label');
   const dropResult = document.getElementById('drop-result');
 
+  const certTabs = [
+    { tab: document.getElementById('cert-tab-file'), panel: document.getElementById('cert-panel-file') },
+    { tab: document.getElementById('cert-tab-paste'), panel: document.getElementById('cert-panel-paste') },
+  ];
+  const pasteMspb = document.getElementById('paste-mspb');
+  const pasteMpb = document.getElementById('paste-mpb');
+  const btnVerifyPaste = document.getElementById('btn-verify-paste');
+  const btnLoadSamplePaste = document.getElementById('btn-load-sample-paste');
+  const btnClearPaste = document.getElementById('btn-clear-paste');
+
+  function selectCertTab(idx) {
+    certTabs.forEach((p, i) => {
+      p.tab.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      p.panel.hidden = i !== idx;
+    });
+  }
+  certTabs.forEach((p, i) => {
+    p.tab.addEventListener('click', () => selectCertTab(i));
+    p.tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const n = (i + 1) % certTabs.length;
+        selectCertTab(n);
+        certTabs[n].tab.focus();
+      }
+    });
+  });
+
   let indexData = null;
   let activeDomain = 'All';
   const verifiedState = new Map();
@@ -22,6 +152,26 @@
     if (cls) el.className = cls;
     if (text !== undefined) el.textContent = String(text);
     return el;
+  }
+
+  function decodeBytes(raw) {
+    const s = String(raw || '').trim().replace(/\s+/g, '');
+    if (!s) throw new Error('Input is empty');
+    if (/^[0-9a-fA-F]+$/.test(s) && s.length % 2 === 0) {
+      const out = new Uint8Array(s.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);
+      return out;
+    }
+    const bin = atob(s);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function bytesToBase64(u8) {
+    let s = '';
+    for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    return btoa(s);
   }
 
   function showReceipt(container, title, r) {
@@ -79,11 +229,11 @@
       const st = verifiedState.get(e.id);
       if (st) {
         foot.appendChild(mk('span', 'badge ' + (st.ok ? 'badge-accept' : 'badge-reject'),
-          st.ok ? 'WASM ACCEPT (' + st.receipt.elapsed_ms + ' ms)' : 'REJECT'));
+          st.ok ? 'ACCEPT (' + st.receipt.elapsed_ms + ' ms)' : 'REJECT'));
       } else {
-        foot.appendChild(mk('span', 'badge badge-neutral', 'Not yet checked'));
+        foot.appendChild(mk('span', 'badge badge-neutral', 'Ready'));
       }
-      const btn = mk('button', 'btn btn-sm', 'Verify');
+      const btn = mk('button', 'btn btn-sm', 'Verify WASM');
       btn.type = 'button';
       btn.disabled = !window.MathLangWasm.wasmReady;
       btn.addEventListener('click', async () => {
@@ -91,6 +241,7 @@
         try {
           const out = await verifyEntry(e);
           showReceipt(activeReceipt, e.name, out.receipt);
+          activeReceipt.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (err) {
           activeReceipt.hidden = false;
           activeReceipt.textContent = 'Error: ' + (err && err.message ? err.message : String(err));
@@ -151,12 +302,39 @@
   dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
   dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
 
+  btnVerifyPaste.addEventListener('click', () => {
+    try {
+      const sb = decodeBytes(pasteMspb.value);
+      const mb = decodeBytes(pasteMpb.value);
+      const r = window.MathLangWasm.verifyBytes(sb, mb);
+      showReceipt(dropResult, 'pasted certificate', r);
+    } catch (err) {
+      dropResult.hidden = false;
+      dropResult.textContent = 'Decode/verify error: ' + (err && err.message ? err.message : String(err));
+    }
+  });
+  btnLoadSamplePaste.addEventListener('click', async () => {
+    if (!indexData) return;
+    const gn = indexData.entries.find(e => e.name === 'gnomon_identity') || indexData.entries[0];
+    if (!gn) return;
+    const [spRes, mpRes] = await Promise.all([fetch('./' + gn.spec_file), fetch('./' + gn.proof_file)]);
+    const [sb, mb] = await Promise.all([spRes.arrayBuffer(), mpRes.arrayBuffer()]);
+    pasteMspb.value = bytesToBase64(new Uint8Array(sb));
+    pasteMpb.value = bytesToBase64(new Uint8Array(mb));
+    dropResult.hidden = true;
+  });
+  btnClearPaste.addEventListener('click', () => {
+    pasteMspb.value = '';
+    pasteMpb.value = '';
+    dropResult.hidden = true;
+  });
+
   btnVerifyAll.addEventListener('click', async () => {
     btnVerifyAll.disabled = true;
     const t0 = performance.now();
     let ok = 0;
     for (const e of indexData.entries) {
-      try { const res = await verifyEntry(e); if (res.ok) ok++; } catch { /* shown as REJECT */ }
+      try { const res = await verifyEntry(e); if (res.ok) ok++; } catch {}
     }
     const ms = (performance.now() - t0).toFixed(1);
     batchSummary.textContent = ok + '/' + indexData.entries.length + ' WASM ACCEPT in ' + ms + ' ms';
@@ -164,15 +342,19 @@
   });
 
   async function boot() {
+    window.MathLangPlayground.init();
+    const initialHash = (location.hash || '#verifier').slice(1);
+    showView(initialHash, false);
     try {
       const [idxRes] = await Promise.all([fetch('./index.json'), window.MathLangWasm.init('./wasm/libmathv.wasm')]);
       if (!idxRes.ok) throw new Error('Could not load index.json');
       indexData = await idxRes.json();
       statusBadge.className = 'badge badge-accept';
-      statusBadge.textContent = 'libmathv.wasm ready (' + Math.round(window.MathLangWasm.wasmBytesLen / 1024) + ' KB, 0 imports)';
+      statusBadge.textContent = Math.round(window.MathLangWasm.wasmBytesLen / 1024) + ' KB WASM Ready';
       if (indexData.summary) {
         document.getElementById('stat-std').textContent = String(indexData.summary.std_theorems);
-        document.getElementById('stat-mm').textContent = Number(indexData.summary.setmm_theorems).toLocaleString();
+        const closed = indexData.summary.setmm_closed_proofs || indexData.summary.setmm_theorems;
+        document.getElementById('stat-mm').textContent = Number(closed).toLocaleString();
         document.getElementById('stat-cm').textContent = String(indexData.summary.countermodels);
         document.getElementById('stat-wasm').textContent = Math.round(indexData.wasm_bytes / 1024) + ' KB';
       }
@@ -180,9 +362,13 @@
       renderGallery();
       renderLeaderboard();
       btnVerifyAll.disabled = false;
+      btnVerifyPaste.disabled = false;
+      btnVerifyAll.textContent = 'Verify All ' + indexData.entries.length + ' Preloaded Proofs';
     } catch (err) {
       statusBadge.className = 'badge badge-reject';
-      statusBadge.textContent = 'WASM load failed: ' + (err && err.message ? err.message : String(err));
+      statusBadge.textContent = 'WASM load failed';
+      activeReceipt.hidden = false;
+      activeReceipt.textContent = 'WASM load failed: ' + (err && err.message ? err.message : String(err));
     }
   }
 

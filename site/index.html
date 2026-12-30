@@ -4,93 +4,369 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Verify formal MathLang, Peano, magma countermodel, and Metamath set.mm proofs offline in your browser with a 52 KB zero-import WASM kernel, and test MathLang code in the built-in sandbox.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
-  <title>MathLang v0.3.0 - Zero-Install WASM Proof Verifier</title>
+  <script src="./theme_init.js"></script>
+  <title>MathLang | Browser WASM Verifier &amp; Playground</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="hero">
-    <div class="container">
-      <div class="hero-top">
-        <span class="badge badge-neutral">MathLang v0.3.0</span>
-        <span id="wasm-status" class="badge badge-warn">Loading libmathv.wasm...</span>
-      </div>
-      <h1>Verify formal proofs directly in your browser.</h1>
-      <p class="subtitle">
-        100% client-side verification using the frozen 52 KB zero-import Rust <code>no_std</code> Layer 0 kernel
-        (17 opcodes, MM0-style foundational logic, zero backend, zero network calls).
-      </p>
-      <div class="stats" id="summary-stats">
-        <div class="stat"><strong id="stat-std">124</strong><span>dual-verified std/ theorems</span></div>
-        <div class="stat"><strong id="stat-mm">5,340</strong><span>imported set.mm proofs (0 skipped)</span></div>
-        <div class="stat"><strong id="stat-cm">5</strong><span>certified magma countermodels</span></div>
-        <div class="stat"><strong id="stat-wasm">52 KB</strong><span>zero-import WASM kernel</span></div>
-      </div>
-      <div class="actions">
-        <button id="btn-verify-all" class="btn btn-primary" disabled>Verify All Preloaded Proofs</button>
-        <span id="batch-summary" class="mono muted" aria-live="polite"></span>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#verifier" data-nav="verifier">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="27" height="27" rx="6" stroke="currentColor" stroke-width="2.2" opacity="0.38"/>
+          <rect x="7.5" y="7.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="2.2" opacity="0.72"/>
+          <rect x="12.5" y="12.5" width="7" height="7" rx="1.5" fill="currentColor"/>
+        </svg>
+        <span class="brand-word">MathLang</span>
+        <span class="brand-ver">v0.3.0</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <button
+          class="menu-button"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+          <span>Menu</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="#verifier" data-nav="verifier" aria-current="page">Verifier</a></li>
+          <li><a href="#playground" data-nav="playground">Playground</a></li>
+          <li><a href="#guide" data-nav="guide">Guide</a></li>
+          <li><a href="https://github.com/rathodudayy/mathlang" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/rathodudayy/mathlang/releases/tag/v0.3.0" target="_blank" rel="noopener">Releases</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-tools">
+        <span id="wasm-status" class="badge badge-warn">Loading WASM...</span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span class="visually-hidden theme-label-to-dark">Switch to dark theme</span>
+          <span class="visually-hidden theme-label-to-light">Switch to light theme</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <section class="panel trust-wall" aria-labelledby="trust-heading">
-      <h2 id="trust-heading">Trust Boundary</h2>
-      <p>
-        Every badge below labeled <span class="badge badge-accept">WASM VERIFIED</span> is produced live by executing
-        <code>mathv_verify</code> over canonical binary <code>MSP1</code> + <code>MPB1</code> bytes inside your browser.
-        Empirical notebook checks (<code>test for ...</code>) are strictly separate and are never marked as formal proofs.
-      </p>
-    </section>
+  <main id="main-content" class="main-shell">
+    <!-- ==================== VIEW 1: VERIFIER ==================== -->
+    <div id="view-verifier" class="view-section">
+      <section class="hero">
+        <div class="container">
+          <div class="hero-eyebrow">
+            <span class="badge badge-neutral">17-Opcode Frozen Layer 0</span>
+            <span class="badge badge-accept">CI Green: Linux + Windows</span>
+          </div>
+          <h1 id="verifier-h1" tabindex="-1">Verify formal proofs directly in your browser.</h1>
+          <p class="subtitle">
+            Client-side verification powered by the frozen <strong>52 KB zero-import Rust <code>no_std</code> kernel</strong>
+            (<code>libmathv.wasm</code>). Zero backend, zero tracking, zero Lean dependency, and deterministic SHA-256 receipts.
+          </p>
+          <div class="stats" id="summary-stats">
+            <div class="stat"><strong id="stat-std">124</strong><span>native <code>std/</code> theorems</span></div>
+            <div class="stat"><strong id="stat-mm">5,401</strong><span>closed <code>set.mm</code> proofs (0 dangling)</span></div>
+            <div class="stat"><strong id="stat-cm">5</strong><span>certified magma countermodels</span></div>
+            <div class="stat"><strong id="stat-wasm">52 KB</strong><span>zero-import WASM kernel</span></div>
+          </div>
+          <div class="actions">
+            <button id="btn-verify-all" class="btn btn-primary" type="button" disabled>Verify All 28 Preloaded Proofs</button>
+            <a class="btn btn-secondary" href="#playground" data-nav="playground">Open Code Playground</a>
+            <span id="batch-summary" class="mono muted" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
 
-    <section class="panel" aria-labelledby="drop-heading">
-      <h2 id="drop-heading">Drop Your Own Certificate</h2>
-      <p class="muted">Select or drop a matching <code>.mspb</code> spec and <code>.mpb</code> proof file to verify offline in milliseconds.</p>
-      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop .mspb and .mpb files here or click to choose">
-        <input id="file-input" type="file" multiple accept=".mspb,.mpb" hidden>
-        <p id="drop-label">Drop a <code>.mspb</code> + <code>.mpb</code> pair here, or click to pick files.</p>
-      </div>
-      <div id="drop-result" class="receipt-box" hidden aria-live="polite"></div>
-    </section>
+      <div class="container">
+        <section class="panel trust-wall" aria-labelledby="trust-heading">
+          <h2 id="trust-heading">Iron Trust Wall</h2>
+          <p>
+            Every green <span class="badge badge-accept">WASM VERIFIED</span> badge runs real <code>mathv_verify</code>
+            over canonical binary <code>MSP1</code> + <code>MPB1</code> bytes inside WebAssembly. Code executed in the
+            <a href="#playground" data-nav="playground">Playground</a> sandbox is always labeled separately as
+            <span class="badge badge-warn">SANDBOX - NOT A FORMAL PROOF</span>.
+          </p>
+        </section>
 
-    <section class="panel" aria-labelledby="gallery-heading">
-      <div class="panel-head">
-        <h2 id="gallery-heading">Preloaded Proof Gallery</h2>
-        <div id="domain-filters" class="filters" role="group" aria-label="Filter proofs by domain"></div>
-      </div>
-      <div id="gallery-grid" class="gallery-grid"></div>
-      <div id="active-receipt" class="receipt-box" hidden aria-live="polite"></div>
-    </section>
+        <section class="panel" aria-labelledby="drop-heading">
+          <div class="panel-head">
+            <h2 id="drop-heading">Verify Your Own Certificate</h2>
+            <div class="mini-tabs" role="tablist" aria-label="Certificate input method">
+              <button type="button" id="cert-tab-file" role="tab" aria-selected="true" class="mini-tab">Drop / Pick Files</button>
+              <button type="button" id="cert-tab-paste" role="tab" aria-selected="false" class="mini-tab">Paste Base64 / Hex</button>
+            </div>
+          </div>
 
-    <section class="panel" aria-labelledby="lb-caption">
-      <div tabindex="0" role="region" aria-labelledby="lb-caption" class="table-wrapper">
-        <table>
-          <caption id="lb-caption">Proof Compression Leaderboard (Canonical DAG MPB1 vs. Uncompressed Stream)</caption>
-          <thead>
-            <tr>
-              <th scope="col">Theorem</th>
-              <th scope="col">Domain</th>
-              <th scope="col">MPB Bytes</th>
-              <th scope="col">Raw Bytes</th>
-              <th scope="col">Saved</th>
-              <th scope="col">Step Gas</th>
-              <th scope="col">WASM</th>
-            </tr>
-          </thead>
-          <tbody id="leaderboard-body"></tbody>
-        </table>
+          <div id="cert-panel-file" role="tabpanel" aria-labelledby="cert-tab-file">
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop .mspb and .mpb files here or click to choose">
+              <input id="file-input" type="file" multiple accept=".mspb,.mpb" hidden>
+              <p id="drop-label">Drop a matching <code>.mspb</code> spec + <code>.mpb</code> proof pair here, or click to select files.</p>
+              <p class="muted small">Tip: generate pairs locally with <code>math notebook bundle file.mnb -o out/</code> or <code>math import-mm</code>.</p>
+            </div>
+          </div>
+
+          <div id="cert-panel-paste" role="tabpanel" aria-labelledby="cert-tab-paste" hidden>
+            <div class="paste-grid">
+              <div>
+                <label for="paste-mspb" class="field-label">Spec bytes (<code>.mspb</code>, Base64 or Hex)</label>
+                <textarea id="paste-mspb" class="mono-input" rows="4" spellcheck="false" placeholder="Paste Base64 or hex-encoded MSP1 bytes..."></textarea>
+              </div>
+              <div>
+                <label for="paste-mpb" class="field-label">Proof bytes (<code>.mpb</code>, Base64 or Hex)</label>
+                <textarea id="paste-mpb" class="mono-input" rows="4" spellcheck="false" placeholder="Paste Base64 or hex-encoded MPB1 bytes..."></textarea>
+              </div>
+            </div>
+            <div class="actions">
+              <button id="btn-verify-paste" type="button" class="btn btn-primary btn-sm" disabled>Verify Pasted Certificate</button>
+              <button id="btn-load-sample-paste" type="button" class="btn btn-sm">Load gnomon_identity Example</button>
+              <button id="btn-clear-paste" type="button" class="btn btn-sm">Clear</button>
+            </div>
+          </div>
+
+          <div id="drop-result" class="receipt-box" hidden aria-live="polite"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="gallery-heading">
+          <div class="panel-head">
+            <h2 id="gallery-heading">Preloaded Proof Gallery</h2>
+            <div id="domain-filters" class="filters" role="group" aria-label="Filter proofs by domain"></div>
+          </div>
+          <div id="gallery-grid" class="gallery-grid"></div>
+          <div id="active-receipt" class="receipt-box" hidden aria-live="polite"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="lb-caption">
+          <div tabindex="0" role="region" aria-labelledby="lb-caption" class="table-wrapper">
+            <table>
+              <caption id="lb-caption">Proof Compression Leaderboard (Canonical DAG MPB1 vs. Raw Stream)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Theorem</th>
+                  <th scope="col">Domain</th>
+                  <th scope="col">MPB Bytes</th>
+                  <th scope="col">Raw Bytes</th>
+                  <th scope="col">Saved</th>
+                  <th scope="col">Step Gas</th>
+                  <th scope="col">WASM</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
+
+    <!-- ==================== VIEW 2: PLAYGROUND / STUDIO ==================== -->
+    <div id="view-playground" class="view-section" hidden>
+      <section class="studio-bar">
+        <div class="container studio-bar-inner">
+          <div>
+            <h1 id="playground-h1" tabindex="-1" class="studio-title">MathLang Playground</h1>
+            <p class="studio-sub">
+              Paste or edit <code>.mnb</code>, <code>.math</code>, or <code>.mspec</code> code below.
+              Exact <code>BigInt</code> execution and syntax checks run locally in your browser; formal <code>.mpb</code> proofs require the local <code>math</code> CLI / <code>math studio</code>.
+            </p>
+          </div>
+          <div class="studio-sample-row">
+            <label for="pg-sample" class="field-label-inline">Preset</label>
+            <select id="pg-sample" class="select-input">
+              <option value="gps_nb">GPS Notebook (.mnb)</option>
+              <option value="euler_nb">Euler Counterexample (.mnb)</option>
+              <option value="collatz_math">Exact BigInt Collatz (.math)</option>
+              <option value="primes_math">Primes &amp; GCD Helper (.math)</option>
+              <option value="peano_spec">Symbolic Spec (.mspec)</option>
+              <option value="blank">Blank Scratchpad</option>
+            </select>
+            <button id="pg-run" type="button" class="btn btn-primary btn-sm">Run Sandbox</button>
+            <button id="pg-check" type="button" class="btn btn-sm">Lint &amp; Rules</button>
+            <button id="pg-copy" type="button" class="btn btn-sm">Copy</button>
+            <button id="pg-download" type="button" class="btn btn-sm">Download</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="container playground-wrap">
+        <div class="kbd-bar" role="toolbar" aria-label="Insert MathLang snippets">
+          <span class="kbd-label">Insert</span>
+          <button type="button" class="kbd-key" data-insert="pure fn f(n: Int) -> Int {&#10;  return n * n + Int(1);&#10;}&#10;">pure fn</button>
+          <button type="button" class="kbd-key" data-insert="define f(s) = s^2 + 2 * s + 1&#10;">define</button>
+          <button type="button" class="kbd-key" data-insert="compute f(10)&#10;">compute</button>
+          <button type="button" class="kbd-key" data-insert="test for s in 2..50: is_prime(s^2 + s + 41)&#10;">test for</button>
+          <button type="button" class="kbd-key" data-insert="prove demo (s: Nat): s^2 + gnomon(s) = (s + 1)^2:&#10;  = s^2 + (2 * s + 1)&#10;  = (s + 1)^2&#10;">prove</button>
+          <button type="button" class="kbd-key" data-insert=" |- ">&#x22A2;</button>
+          <button type="button" class="kbd-key" data-insert=" := ">:=</button>
+          <button type="button" class="kbd-key" data-insert=" -> ">&#x2192;</button>
+          <button type="button" class="kbd-key" data-insert=" <-> ">&#x2194;</button>
+          <button type="button" class="kbd-key" data-insert="^2">x&#x00B2;</button>
+          <button type="button" class="kbd-key" data-insert="forall ">&#x2200;</button>
+          <button type="button" class="kbd-key" data-insert="exists ">&#x2203;</button>
+          <button type="button" class="kbd-key" data-insert=" @latex(&quot;{0}^{2}&quot;)">@latex</button>
+        </div>
+
+        <div class="studio-grid">
+          <div class="editor-card">
+            <div class="editor-head">
+              <div class="editor-meta">
+                <label for="pg-editor" id="pg-filename" class="mono strong-text">gps_oppermann_exploration.mnb</label>
+                <span id="pg-mode-badge" class="badge badge-neutral">.mnb Notebook</span>
+              </div>
+              <div class="editor-stats mono muted" id="pg-cursor-info">Ln 1, Col 1</div>
+            </div>
+            <div class="editor-body">
+              <div id="pg-gutter" class="editor-gutter" aria-hidden="true">1</div>
+              <div class="editor-stack">
+                <pre id="pg-highlight" class="editor-highlight" aria-hidden="true"></pre>
+                <textarea
+                  id="pg-editor"
+                  class="editor-textarea"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  autocorrect="off"
+                  aria-label="MathLang code editor"
+                  placeholder="Paste .mnb, .math, or .mspec code here..."
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <aside class="output-card" aria-label="Playground output and diagnostics">
+            <div class="output-head">
+              <div class="mini-tabs" role="tablist" aria-label="Output view">
+                <button type="button" id="out-tab-run" role="tab" aria-selected="true" class="mini-tab">Output</button>
+                <button type="button" id="out-tab-lint" role="tab" aria-selected="false" class="mini-tab">Diagnostics</button>
+                <button type="button" id="out-tab-cli" role="tab" aria-selected="false" class="mini-tab">CLI &amp; Next</button>
+              </div>
+              <span class="badge badge-warn">Browser Sandbox (Not Formal Proof)</span>
+            </div>
+
+            <div id="out-panel-run" role="tabpanel" aria-labelledby="out-tab-run" class="output-pane">
+              <div id="pg-output" class="output-log" aria-live="polite">Click <strong>Run Sandbox</strong> (or press Ctrl+Enter) to execute exact BigInt formulas, empirical tests, or pure functions.</div>
+            </div>
+
+            <div id="out-panel-lint" role="tabpanel" aria-labelledby="out-tab-lint" class="output-pane" hidden>
+              <div id="pg-diagnostics" class="diag-list" aria-live="polite"></div>
+            </div>
+
+            <div id="out-panel-cli" role="tabpanel" aria-labelledby="out-tab-cli" class="output-pane" hidden>
+              <div class="cli-box">
+                <p class="small muted">
+                  This browser page verifies <strong>compiled <code>.mspb</code> + <code>.mpb</code></strong> certificates in WebAssembly.
+                  To compile your edited source into a dual-verified C11 + Rust + WASM proof receipt, save the file locally and run:
+                </p>
+                <pre id="pg-cli-cmd" class="cli-code"></pre>
+                <button id="pg-copy-cli" type="button" class="btn btn-sm">Copy CLI Commands</button>
+                <p class="small muted spacer-top">
+                  To edit visually with clickable MathLive math formulas and auto-generated <code>@kbd</code> tabs, run <code>math studio</code> locally.
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: GUIDE ==================== -->
+    <div id="view-guide" class="view-section" hidden>
+      <div class="container guide-wrap">
+        <h1 id="guide-h1" tabindex="-1">How MathLang Fits Together</h1>
+        <p class="subtitle">
+          A quick visual guide to the three file types, why the verifier stays frozen at 17 opcodes, and how to run MathLang locally in two minutes.
+        </p>
+
+        <div class="guide-grid">
+          <article class="panel guide-card">
+            <h2>1. <code>.mspec</code> (Statements Only)</h2>
+            <p class="muted">Declares sorts, term constructors, conservative definitions, explicit axioms, and theorem statements. Contains zero proofs. Stripped of <code>@latex</code>/<code>@kbd</code> metadata before SHA-256 hashing.</p>
+          </article>
+          <article class="panel guide-card">
+            <h2>2. <code>.math</code> / <code>.mnb</code> (Untrusted Source)</h2>
+            <p class="muted">Holds proofs (<code>calc</code>, <code>induction</code>, <code>ring</code>, <code>decide_finite</code>), notebooks, and exact-arithmetic code (<code>pure fn</code> / <code>fn</code>). Bugs here can never sneak a false theorem past Layer 0.</p>
+          </article>
+          <article class="panel guide-card">
+            <h2>3. <code>.mpb</code> (Verified Certificate)</h2>
+            <p class="muted">Canonical, non-malleable binary proof bytecode checked identically by C11 (<code>libmathv-c</code>), Rust (<code>libmathv-rs</code>), and the 52 KB zero-import WASM build running right on this page.</p>
+          </article>
+        </div>
+
+        <section class="panel">
+          <h2>Run Locally (Windows, Linux, macOS)</h2>
+          <div class="guide-cmds">
+            <div>
+              <h3>Windows Standalone (No MSYS2 Needed)</h3>
+              <pre class="cli-code"># Unpack mathlang-v0.3.0-windows-x64.zip from GitHub Releases
+.\math.exe --version
+.\math.exe notebook run examples/notebooks/gps_oppermann_exploration.mnb
+.\math.exe check std/core/nat.math --spec std/core/nat.mspec
+.\math.exe studio</pre>
+            </div>
+            <div>
+              <h3>Linux / macOS (From Source)</h3>
+              <pre class="cli-code">git clone https://github.com/rathodudayy/mathlang.git
+cd mathlang
+./scripts/build.sh
+./compiler/build/math test
+node sentinel/sentinel.js --strict</pre>
+            </div>
+          </div>
+          <div class="actions spacer-top">
+            <a class="btn btn-primary" href="#playground" data-nav="playground">Try Playground</a>
+            <a class="btn" href="https://github.com/rathodudayy/mathlang/blob/main/docs/AUDIT.md" target="_blank" rel="noopener">Read AUDIT.md</a>
+            <a class="btn" href="https://github.com/rathodudayy/mathlang/blob/main/docs/QUICKSTART.md" target="_blank" rel="noopener">Read QUICKSTART.md</a>
+            <a class="btn" href="https://github.com/rathodudayy/mathlang/releases/tag/v0.3.0" target="_blank" rel="noopener">Download v0.3.0</a>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Current Verification Status (<code>v0.3.0</code>)</h2>
+          <ul class="status-list">
+            <li><strong>Minimal Peano <code>std/core/nat</code>:</strong> 0 postulated semiring laws; all 16 congruence and semiring laws proved via <code>induction</code>.</li>
+            <li><strong>Deep Metamath <code>set.mm</code> import:</strong> 5,340 base theorems + 61 replayed helpers = 5,401 closed acyclic proofs (<code>dangling_thrm_imp = 0</code>, <code>cycles = 0</code>, <code>extra_axioms = 0</code>, <code>skipped = 0</code>).</li>
+            <li><strong>Finite countermodels:</strong> 5 certified magma non-implications in <code>std/algebra/countermodels</code>.</li>
+            <li><strong>Two-lock audit:</strong> <code>sentinel.js --strict</code> checks Layer 0 SHA-256 locks, axiom ceilings, 170 cold 3-way replays, statement fidelity, and negative controls on every CI push.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
   </main>
 
-  <footer class="container footer">
-    <p>
-      MathLang v0.3.0 (MIT License). Imported <code>set.mm</code> proofs are dedicated to the public domain under CC0 1.0
-      (credit: Norman Megill and the Metamath <code>set.mm</code> contributors).
-    </p>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>MathLang</strong> v0.3.0 (MIT License). Imported <code>set.mm</code> proofs are public domain under CC0 1.0
+        (credit: Norman Megill &amp; Metamath contributors).
+      </p>
+      <div class="footer-links">
+        <a href="https://github.com/rathodudayy/mathlang" target="_blank" rel="noopener">Source</a>
+        <a href="https://github.com/rathodudayy/mathlang/blob/main/docs/AUDIT.md" target="_blank" rel="noopener">Audit Guide</a>
+        <a href="https://github.com/rathodudayy/mathlang/blob/main/docs/01_CORE_LOGIC.md" target="_blank" rel="noopener">Core Logic</a>
+        <a href="https://github.com/rathodudayy/mathlang/releases/tag/v0.3.0" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </div>
   </footer>
 
   <script src="./wasm_adapter.js"></script>
+  <script src="./playground.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
