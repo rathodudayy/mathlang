@@ -1,6 +1,6 @@
-# MathLang `v0.3.0`
+# MathLang `v0.4.0-dev`
 
-**Try it right now (no install):** [Open the live browser WASM verifier](https://rathodudayy.github.io/mathlang/) to inspect and verify 65 preloaded proof certificates (or drop your own `.mspb` + `.mpb` files) offline in your browser using a **52 KB zero-import WebAssembly kernel**.
+**Try it right now (no install):** [Open the live browser WASM verifier &amp; Math Lab](https://rathodudayy.github.io/mathlang/) to explore **67 preloaded proof certificates**, inspect human-readable walkthroughs and MathLang source, or test formulas live in your browser using a **52 KB zero-import WebAssembly kernel**.
 
 **MathLang** is a standalone programming language and formal proof verifier built from scratch (zero Lean or Mathlib dependency). You can write everyday exact-arithmetic programs, explore ideas in math-first notebooks (`.mnb`), write readable symbolic proofs (`.mspec` / `.math`), and compile proofs to tiny canonical `.mpb` certificates checked identically by **two independent verifiers**:
 
@@ -9,9 +9,17 @@
 
 > **Scope in one sentence:** MathLang's trusted core is a tiny **17-opcode** MM0-inspired verifier (`0x01`-`0x11`, zero domain-specific rules). It is **not** a dependent-type or HoTT proof assistant like Lean 4 or Agda; it optimizes for a small auditable core, canonical SHA-256 hashing, deterministic gas metering, and fast dual-kernel verification.
 >
-> **CI & Releases:** Both `ubuntu-latest` and `windows-latest` CI pass on `main` (build + all 12 test suites + strict `sentinel.js` `6/6`). Grab the standalone Windows zip from [Releases](https://github.com/rathodudayy/mathlang/releases/tag/v0.3.0), or build on Linux/macOS with `./scripts/build.sh`.
+> **CI & Releases:** Both `ubuntu-latest` and `windows-latest` CI pass on `main` (build + all 12 test suites + strict `sentinel.js` `7/7`). Grab the latest packaged Windows zip from [Releases (`v0.3.0`)](https://github.com/rathodudayy/mathlang/releases/tag/v0.3.0), or build `v0.4.0-dev` on Linux/macOS with `./scripts/build.sh`.
 >
 > **See the math rendered:** Browse [docs/TEXTBOOK_PREVIEW.md](docs/TEXTBOOK_PREVIEW.md) (`std/` libraries), [docs/SHOWCASES_2026.md](docs/SHOWCASES_2026.md) (Jacobian 2026, Brocard-Ramanujan 2026 & `zf_157` core walkthroughs), or run `.\math.exe studio` locally.
+
+---
+
+## What's New on `main` (`v0.4.0-dev`)
+
+- **Layer 0.5 Constitutional Math Roots (`sentinel/constitution.lock.json`):** Deterministic trust-tier classification (`CANONICAL (PEANO)`, `CANONICAL (ZFC)`, `PARAMETRIC (RING)`, `CUSTOM AXIOMS (+K unknown)`) wired into CLI receipts, `sentinel.js --strict` (Check 7 + 2 anti-cheat negative controls), and live Browser WASM Studio badges.
+- **Derived Binary Peano (`std/core/nat_bin.{mspec,math}` + `nat_bin;` tactic):** Conservative `bit0`/`bit1` numerals with **0 new axioms**, eliminating the unary `succ(...)` cliff (`12,345 * 67,890 = 838,102,050` in **6,231 B** MPB1 and **1.16 ms** WASM strictly under `CANONICAL (PEANO)`).
+- **Interactive Browser Verifier & Math Lab (`site/`):** Grouped problem gallery, 3-tab modal Proof Inspector (Human-Readable Proof / MathLang Code / Cryptographic Receipt), and reactive Math Lab with direct symbol/tactic toolbar and live formatted Notebook view.
 
 ---
 
