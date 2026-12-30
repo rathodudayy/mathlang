@@ -1,7 +1,7 @@
 import "std/math/number_theory.mspec";
 
 // =========================================================================
-// Formal Machine-Checked Proofs (zero new axioms — std/core only!)
+// Formal Machine-Checked Proofs (zero new axioms - std/core only!)
 // =========================================================================
 proof std.math.number_theory.div_refl (a: Nat) |- a | a := by {
     unfold divides with k;

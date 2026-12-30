@@ -6,7 +6,7 @@
  * from `run_phase1_tests.js` and asserts ZERO disagreements across ALL 10,500 cases on:
  *   verdict, error_code, error_offset, step_gas_used, byte_size,
  *   spec_hash, theorem_hash, proof_hash, axiom_hashes[], dependency_hashes[].
- * (Only `kernel_id` — 1 for C11, 2 for Rust — is excluded per mathv_abi.h.)
+ * (Only `kernel_id` - 1 for C11, 2 for Rust - is excluded per mathv_abi.h.)
  */
 const fs = require('fs');
 const path = require('path');

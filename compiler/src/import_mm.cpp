@@ -1,5 +1,5 @@
 /*
- * import_mm.cpp — Metamath (.mm) -> MathLang Canonical MSP1 + MPB1 Importer
+ * import_mm.cpp - Metamath (.mm) -> MathLang Canonical MSP1 + MPB1 Importer
  *
  * Parses standard Metamath ($c, $v, $f, $e, $d, $a, $p ... $= ... $., including
  * compressed proofs with Z save/load), preserves $d disjoint-variable constraints
@@ -374,7 +374,7 @@ static bool emit_thm_pair(
     EmittedPair& out,
     std::string& err_out) {
     // 1. Collect transitive syntax rules & direct assertions used in this theorem's proof
-    //    (Layer 0 MSP1 stays minimal per theorem — tiny spec_hash & blazing fast verify!)
+    //    (Layer 0 MSP1 stays minimal per theorem - tiny spec_hash & blazing fast verify!)
     std::set<std::string> need_sorts = {"wff"};
     std::set<std::string> need_syn, need_ax, need_imp;
     std::vector<std::string> syn_order;
@@ -864,7 +864,7 @@ int cmd_import_mm(const std::string& mm_path, const std::string& out_dir, size_t
                 continue;
             }
             if (sort != "|-") {
-                // Syntax theorem ($p wff ...) — skip cleanly (proofs only require primitive syntax rules)
+                // Syntax theorem ($p wff ...) - skip cleanly (proofs only require primitive syntax rules)
                 skipped_syn++;
                 continue;
             }

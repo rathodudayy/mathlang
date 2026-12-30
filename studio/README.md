@@ -1,6 +1,6 @@
 # MathLang Studio (Phase 5)
 
-Book-style visual editor, textbook MathML Core preview, auto-generated on-screen maths keyboard, standalone execution console, and live Layer 0 `VerifyReceipt` inspector — **100% standalone and Lean-independent**.
+Book-style visual editor, textbook MathML Core preview, auto-generated on-screen maths keyboard, standalone execution console, and live Layer 0 `VerifyReceipt` inspector - **100% standalone and Lean-independent**.
 
 ## Launch (One Command)
 

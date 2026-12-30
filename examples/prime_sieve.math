@@ -1,4 +1,4 @@
-// examples/prime_sieve.math — Fast Sieve + Large Exact Int (>64-bit) & Rat check
+// examples/prime_sieve.math - Fast Sieve + Large Exact Int (>64-bit) & Rat check
 pure fn sieve_count(limit: i64) -> i64 {
     let mut is_prime: Array<Bool> = repeat_bool(limit + 1, true);
     is_prime[0] = false;

@@ -338,7 +338,7 @@
     const mj = parseFormulaToMathJSON(raw);
     if (!mj) {
       mjEl.textContent = 'null';
-      outEl.textContent = '—';
+      outEl.textContent = '-';
       outEl.className = 'bridge-output';
       return;
     }
@@ -516,7 +516,7 @@
 
   function syncFooter() {
     const map = { spec: state.activeSpec, proof: state.activeProof, demo: state.activeDemo };
-    $('editor-path-label').textContent = map[state.activeSlot] || '—';
+    $('editor-path-label').textContent = map[state.activeSlot] || '-';
     $('dirty-indicator').hidden = !state.dirty[state.activeSlot];
   }
 
@@ -528,7 +528,7 @@
     const code = document.createElement('code');
     code.id = idPrefix;
     code.className = 'receipt-hash-val';
-    code.textContent = fullHex ? `${fullHex.slice(0, 16)}…${fullHex.slice(-8)}` : '—';
+    code.textContent = fullHex ? `${fullHex.slice(0, 16)}…${fullHex.slice(-8)}` : '-';
     code.dataset.fullHash = fullHex || '';
     dd.appendChild(code);
     if (fullHex) {
@@ -760,7 +760,7 @@
     });
     $('btn-insert-formula').addEventListener('click', () => {
       const expr = $('mathlang-output').textContent.trim();
-      if (!expr || expr.startsWith('REJECT:') || expr === '—') return;
+      if (!expr || expr.startsWith('REJECT:') || expr === '-') return;
       const ed = $(`editor-${state.activeSlot}`);
       const s = ed.selectionStart ?? ed.value.length;
       const e = ed.selectionEnd ?? ed.value.length;

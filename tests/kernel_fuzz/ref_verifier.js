@@ -2,7 +2,7 @@
 /**
  * Independent pure-JS reference Layer 0 verifier for differential fuzzing
  * against libmathv-c (and libmathv-rs once Rust toolchain is installed).
- * Uses Node crypto.createHash('sha256') — separate codebase from mathv_c.c.
+ * Uses Node crypto.createHash('sha256') - separate codebase from mathv_c.c.
  */
 const crypto = require('crypto');
 

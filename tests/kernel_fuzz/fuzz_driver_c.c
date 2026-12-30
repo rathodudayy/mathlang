@@ -1,4 +1,4 @@
-/* fuzz_driver_c.c — Fast batch stdin/stdout driver linked to frozen libmathv-c.a */
+/* fuzz_driver_c.c - Fast batch stdin/stdout driver linked to frozen libmathv-c.a */
 #include "../../kernel/include/mathv_abi.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,4 +1,4 @@
-# 04 — Runtime, Type System, `.mxb` VM & C11 Codegen (Layer 1)
+# 04 - Runtime, Type System, `.mxb` VM & C11 Codegen (Layer 1)
 
 **Status:** Phase 0 Frozen Spec (v1) · **Layer:** Untrusted Execution & Witness Generation
 
@@ -12,7 +12,7 @@ MathLang eliminates silent truncation and precision traps by construction:
 |---|---|---|---|
 | `Int` | Sign + dynamic base-$2^{64}$ (native) / base-$2^{32}$ (WASM) limb array | **Exact arbitrary precision**; zero fixed-limb truncation (fails cleanly only on OOM) | Yes |
 | `Rat` | Exact reduced pair `(num: Int, den: Int)` with `den > 0`, `gcd(\|num\|, den) == 1` | **Exact rational**; division by zero aborts deterministically | Yes |
-| `i64` / `u64` | Signed / unsigned 64-bit integer | **Checked arithmetic** — overflow, shift `>= 64`, or `INT64_MIN / -1` traps with nonzero exit code (never wraps silently) | Yes |
+| `i64` / `u64` | Signed / unsigned 64-bit integer | **Checked arithmetic** - overflow, shift `>= 64`, or `INT64_MIN / -1` traps with nonzero exit code (never wraps silently) | Yes |
 | `f64` | IEEE-754 double precision | Standard hardware rounding (hardware/libm variances possible) | **No** |
 | `Bool` | `0` or `1` | Logical short-circuit `and`/`or` | Yes |
 | `String` | Immutable length-prefixed UTF-8 byte sequence | Safe bounds-checked indexing/slicing | Yes (no I/O) |

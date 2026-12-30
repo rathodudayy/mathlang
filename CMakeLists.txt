@@ -6,7 +6,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Strict phase gating — Phase 0 ships specifications, ABI headers, and
+# Strict phase gating - Phase 0 ships specifications, ABI headers, and
 # legacy red-team exploits only. Phase 1-4 targets unlock after sign-off.
 option(MATHLANG_BUILD_PHASE1 "Build libmathv-c, mathv-c, mpb-disasm (Phase 1)" OFF)
 option(MATHLANG_BUILD_PHASE2 "Build mathc, mathvm, C11 codegen (Phase 2-3)" OFF)

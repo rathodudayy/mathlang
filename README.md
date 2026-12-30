@@ -4,8 +4,8 @@
 
 Write everyday exact-arithmetic programs (`pure fn` / `fn`), author textbook symbolic proofs (`.mspec` / `.math` with `calc` blocks), compile proofs into canonical non-malleable `.mpb` bytecode, and verify them identically across **two independent Layer 0 kernels**:
 
-- **`libmathv-c`** — pure C11, zero `malloc`, zero file I/O, caller-supplied arena hash-consing.
-- **`libmathv-rs`** — independent Rust `no_std`-core twin compiled to both native `mathv-rs.exe` and a **~52 KB zero-import WebAssembly module** (`studio/wasm/libmathv.wasm`) for client-side browser verification.
+- **`libmathv-c`** - pure C11, zero `malloc`, zero file I/O, caller-supplied arena hash-consing.
+- **`libmathv-rs`** - independent Rust `no_std`-core twin compiled to both native `mathv-rs.exe` and a **~52 KB zero-import WebAssembly module** (`studio/wasm/libmathv.wasm`) for client-side browser verification.
 
 > **Scope & Non-Goals:** Layer 0 is intentionally a minimal, MM0-inspired symbolic verification kernel (**17 primitive opcodes**, `0x01`–`0x11`, zero domain-specific rules). It is **not** a dependent-type / HoTT proof assistant like Lean 4 or Coq; it optimizes for tiny auditable trust boundaries, canonical binary hashing, deterministic gas metering, and fast dual-kernel verification.
 
@@ -15,12 +15,12 @@ Write everyday exact-arithmetic programs (`pure fn` / `fn`), author textbook sym
 
 ```mermaid
 flowchart TD
-    subgraph L3["Layer 3 — Presentation & Visual Input (Untrusted)"]
+    subgraph L3["Layer 3 - Presentation & Visual Input (Untrusted)"]
         Studio["MathLang Studio (studio/)\nMathML Core + MathLive + Auto @kbd Tabs"]
         Exports["Exporters (--latex / --mathml / --mathjson)"]
     end
 
-    subgraph L2["Layer 2 — Unified Compiler & Execution (C++20, Untrusted)"]
+    subgraph L2["Layer 2 - Unified Compiler & Execution (C++20, Untrusted)"]
         Parser["Symbol-First Pratt Parser\n(strips @latex / @mathml / @kbd)"]
         VM["mathvm (.mxb bytecode)\nmath run"]
         CGen["C11 Codegen + mathrt.h\nmath build"]
@@ -29,7 +29,7 @@ flowchart TD
         Store[".mathlang/store/\nSHA-256 DAG · Tamper-Evident Closure"]
     end
 
-    subgraph L0["Layer 0 — Frozen Dual Verification Kernels (17 Opcodes)"]
+    subgraph L0["Layer 0 - Frozen Dual Verification Kernels (17 Opcodes)"]
         KC["libmathv-c (pure C11)\nZero malloc · Zero I/O"]
         KR["libmathv-rs (Rust no_std)\nNative + 52 KB zero-import WASM"]
         Rcpt["Deterministic VerifyReceipt\n(direct axioms + direct deps + gas + hashes)"]
@@ -114,7 +114,7 @@ proof std.gps.chamber.gnomon_identity (s: Nat) |- s^2 + gnomon(s) = (s + 1)^2 :=
 };
 ```
 
-Resulting `VerifyReceipt` (dual-verified by both C11 and Rust, `922` bytes vs. `1,860` raw — **50.4%** DAG compression):
+Resulting `VerifyReceipt` (dual-verified by both C11 and Rust, `922` bytes vs. `1,860` raw - **50.4%** DAG compression):
 
 ```json
 {
@@ -140,7 +140,7 @@ Resulting `VerifyReceipt` (dual-verified by both C11 and Rust, `922` bytes vs. `
 
 ## Explore the Libraries, Proof Factory & Metamath Bridge
 
-**1,102 dual-verified theorems** (`C11: ACCEPT | Rust: ACCEPT`, zero `sorry`) — **102 native `std/` theorems** across 9 modules plus **1,000 imported Metamath `set.mm` theorems**:
+**1,102 dual-verified theorems** (`C11: ACCEPT | Rust: ACCEPT`, zero `sorry`) - **102 native `std/` theorems** across 9 modules plus **1,000 imported Metamath `set.mm` theorems**:
 
 | Domain | Module | Theorems | Highlights & Axiom Footprint |
 | --- | --- | ---: | --- |
@@ -174,9 +174,9 @@ Resulting `VerifyReceipt` (dual-verified by both C11 and Rust, `922` bytes vs. `
 
 | Metric | Measured Result |
 | --- | --- |
-| **Dual-kernel differential fuzz** (`tests/kernel_fuzz/dual_c_rs.js`) | `10,500` cases (`27 ACCEPT`, `10,473 REJECT`) — **`0` disagreements** (`gasOnly=0, nonGas=0`) |
+| **Dual-kernel differential fuzz** (`tests/kernel_fuzz/dual_c_rs.js`) | `10,500` cases (`27 ACCEPT`, `10,473 REJECT`) - **`0` disagreements** (`gasOnly=0, nonGas=0`) |
 | **Dual-kernel batch throughput** | C11: `234 ms` · Rust: `254 ms` (`10,500` proofs) |
-| **1-bit malleability sweep** | `3,864` single-bit mutations — **`0` accepted** |
+| **1-bit malleability sweep** | `3,864` single-bit mutations - **`0` accepted** |
 | **QA adversarial audit** (`tests/qa_suite/run_qa.js`) | **9/9 PASS**: cross-file `def` cycles, nested `CONV_UNFOLD` capture (`err=79, off=101` C11==Rust==WASM), exact `VerifyLimits` boundaries, tamper-evident `.mathlang/store/`, `BigInt`/`BigRat`/`INT64_MIN`/OOB traps, `@latex`/`@mathml` XSS sanitization, Studio HTTP `400`/`403`/`413` hardening |
 | **Metamath `set.mm` import** (`math import-mm`) | `1,000/1,000` **ACCEPT** (`373.9 thm/s` import, `63 ms` C11 / `69 ms` Rust, `181,811 B` total, `avg_gas=141`, top-20 largest exact on WASM in `6 ms`, **`0` diffs**) |
 | **Browser WASM kernel** (`studio/wasm/libmathv.wasm`) | `52.0 KB`, **`0` external imports**, `16 MB` arena, exact `C11 == Rust == WASM` parity (including `lagrange_3sq_id`: `gas=86,270` in `12.83 ms`) |
@@ -188,12 +188,12 @@ Resulting `VerifyReceipt` (dual-verified by both C11 and Rust, `922` bytes vs. `
 
 ## Documentation & Specifications
 
-- [docs/QUICKSTART.md](docs/QUICKSTART.md) — 5-minute hands-on guide
-- [docs/01_CORE_LOGIC.md](docs/01_CORE_LOGIC.md) — Foundational logic, sorts, variable hygiene, structural SHA-256 hashing
-- [docs/02_MPB_BINARY_SPEC.md](docs/02_MPB_BINARY_SPEC.md) — Canonical `MSP1`/`MPB1` layout, 17-opcode table, `VerifyLimits`, `VerifyReceipt` ABI
-- [docs/03_MATHLANG_SYNTAX.md](docs/03_MATHLANG_SYNTAX.md) — Symbol-first grammar, dynamic notations, presentation annotations
-- [docs/04_RUNTIME_AND_ABI.md](docs/04_RUNTIME_AND_ABI.md) — Exact `Int`/`Rat`, checked integers, purity boundary, `.mxb` VM & `mathrt.h`
-- [docs/05_CLI_AND_STORE.md](docs/05_CLI_AND_STORE.md) — CLI reference, content-addressed `.mathlang/store/`, external-adapter boundary
+- [docs/QUICKSTART.md](docs/QUICKSTART.md) - 5-minute hands-on guide
+- [docs/01_CORE_LOGIC.md](docs/01_CORE_LOGIC.md) - Foundational logic, sorts, variable hygiene, structural SHA-256 hashing
+- [docs/02_MPB_BINARY_SPEC.md](docs/02_MPB_BINARY_SPEC.md) - Canonical `MSP1`/`MPB1` layout, 17-opcode table, `VerifyLimits`, `VerifyReceipt` ABI
+- [docs/03_MATHLANG_SYNTAX.md](docs/03_MATHLANG_SYNTAX.md) - Symbol-first grammar, dynamic notations, presentation annotations
+- [docs/04_RUNTIME_AND_ABI.md](docs/04_RUNTIME_AND_ABI.md) - Exact `Int`/`Rat`, checked integers, purity boundary, `.mxb` VM & `mathrt.h`
+- [docs/05_CLI_AND_STORE.md](docs/05_CLI_AND_STORE.md) - CLI reference, content-addressed `.mathlang/store/`, external-adapter boundary
 
 `studio/wasm/libmathv.wasm` is kept tracked so MathLang Studio runs client-side WASM verification out of the box on a fresh clone.
 
@@ -201,9 +201,9 @@ Resulting `VerifyReceipt` (dual-verified by both C11 and Rust, `922` bytes vs. `
 
 ## External Adapters & Roadmap
 
-MathLang is intentionally independent of any network, token, or registry layer. External systems — CI pipelines, theorem registries, proof-bounty platforms, or future decentralised ledgers — can snap on cleanly as separate outer repositories that embed `libmathv-c` / `libmathv-rs` / `libmathv.wasm` and consume canonical `VerifyReceipt` JSON without modifying MathLang syntax, `.mpb` bytecode, or Layer 0.
+MathLang is intentionally independent of any network, token, or registry layer. External systems - CI pipelines, theorem registries, proof-bounty platforms, or future decentralised ledgers - can snap on cleanly as separate outer repositories that embed `libmathv-c` / `libmathv-rs` / `libmathv.wasm` and consume canonical `VerifyReceipt` JSON without modifying MathLang syntax, `.mpb` bytecode, or Layer 0.
 
 ## License & Attribution
 
-- **MathLang:** MIT — Copyright (c) 2026 Udaybhansinh Rathore. See [LICENSE](LICENSE).
+- **MathLang:** MIT - Copyright (c) 2026 Udaybhansinh Rathore. See [LICENSE](LICENSE).
 - **Vendored Metamath prefix (`examples/imported_mm/set_mm_prefix.mm`):** Adapted from [metamath/set.mm](https://github.com/metamath/set.mm), created by Norman Dwight Megill (1950–2021) and maintained by the Metamath `set.mm` contributors, dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/).

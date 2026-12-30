@@ -1,9 +1,9 @@
 'use strict';
 /**
- * MathLang Studio — Zero-Dependency Local Bridge Server (v0.1.0)
+ * MathLang Studio - Zero-Dependency Local Bridge Server (v0.1.0)
  *
  * - Auto-discovers every module in `std/` and `examples/` grouped by category
- *   (Core, Algebra, Number Theory, GPS, Examples) — zero hardcoded file lists.
+ *   (Core, Algebra, Number Theory, GPS, Examples) - zero hardcoded file lists.
  * - Serves `studio/wasm/libmathv.wasm` (53 KB zero-import Rust no_std kernel)
  *   and raw `.mspb`/`.mpb` proof bundles for live client-side WASM verification.
  * - Wraps standalone `math.exe` cleanly over 127.0.0.1 with strict path guards.

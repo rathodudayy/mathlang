@@ -1,4 +1,4 @@
-# 05 — Unified CLI, Content-Addressed Store & External-Adapter Boundary
+# 05 - Unified CLI, Content-Addressed Store & External-Adapter Boundary
 
 **Status:** Phase 0 Frozen Spec (v1) · **Scope:** Local tooling today; zero blockchain/P2P code
 
@@ -76,11 +76,11 @@ Emitted by `math verify --json` and `math check --json` (fixed key order, lowerc
 
 ## 4. Thin External-Adapter Boundary (Future-Proofing Without Protocol Code)
 
-Any external system — a CI pipeline, a university theorem archive, a bounty platform, or a future decentralized consensus/coin ledger — can snap directly around MathLang **without modifying syntax, `mathc`, `.mpb`, or Layer 0**:
+Any external system - a CI pipeline, a university theorem archive, a bounty platform, or a future decentralized consensus/coin ledger - can snap directly around MathLang **without modifying syntax, `mathc`, `.mpb`, or Layer 0**:
 
 ```text
 +-------------------------------------------------------------------+
-|  External Adapter Shell (CI / Registry / Future Ledger — NOT here)|
+|  External Adapter Shell (CI / Registry / Future Ledger - NOT here)|
 |    - Problem Contracts: pins (expected_spec_hash, theorem_hash,   |
 |      allowed_axiom_hashes[], VerifyLimits)                        |
 |    - Commit-Reveal: binds SHA-256(proof_bytes || submitter_id)    |
@@ -106,7 +106,7 @@ Any external system — a CI pipeline, a university theorem archive, a bounty pl
 
 ---
 
-## 5. Planned Phase 5: `studio/` — MathLang Studio (Spec Only)
+## 5. Planned Phase 5: `studio/` - MathLang Studio (Spec Only)
 
 Offline web/desktop textbook editor built strictly **on top** of Phases 1–4 with zero Layer 0 changes:
 

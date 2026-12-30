@@ -1,4 +1,4 @@
-// examples/gps_chamber_demo.math — Combined Executable GPS Probe + Formal Proof
+// examples/gps_chamber_demo.math - Combined Executable GPS Probe + Formal Proof
 import "std/gps/chamber.mspec";
 import "std/math/number_theory.math";
 import "std/gps/chamber.math";

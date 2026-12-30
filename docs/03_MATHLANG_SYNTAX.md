@@ -1,15 +1,15 @@
-# 03 — MathLang Unified Syntax & Symbol-First Grammar (v2)
+# 03 - MathLang Unified Syntax & Symbol-First Grammar (v2)
 
-**Status:** Phase 2 Spec Upgrade (Zero Layer 0 changes — desugars purely to canonical `.mpb`)
+**Status:** Phase 2 Spec Upgrade (Zero Layer 0 changes - desugars purely to canonical `.mpb`)
 **Extensions:** `.mspec` (statement-only) and `.math` (proofs, notation, and executable code)
 
 ---
 
 ## 1. 3-Layer Projection Architecture
 
-1. **Visual Input & Display (`studio/`, Phase 5):** MathLive (`<math-field>` + custom keyboard tabs) & native MathML Core / LaTeX. Pure presentation — never trusted by Layer 0.
+1. **Visual Input & Display (`studio/`, Phase 5):** MathLive (`<math-field>` + custom keyboard tabs) & native MathML Core / LaTeX. Pure presentation - never trusted by Layer 0.
 2. **Semantic Bridge (`mathc`, Phase 2):** Structured MathJSON ↔ Symbol-First MathLang AST (zero raw LaTeX string guessing). Fail-closed on implicit multiplication or ambiguous precedence.
-3. **Frozen Proof Core (`libmathv`, Phase 1 — LOCKED):** Canonical `.mpb` + `VerifyReceipt`. Never sees LaTeX, Unicode math, `@latex`, `@mathml`, or `@kbd` metadata.
+3. **Frozen Proof Core (`libmathv`, Phase 1 - LOCKED):** Canonical `.mpb` + `VerifyReceipt`. Never sees LaTeX, Unicode math, `@latex`, `@mathml`, or `@kbd` metadata.
 
 ---
 

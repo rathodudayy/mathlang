@@ -7,7 +7,7 @@
 
 namespace mathlang {
 
-// Frozen Layer 0 opcodes (0x01..0x11 ONLY — zero domain shortcuts!)
+// Frozen Layer 0 opcodes (0x01..0x11 ONLY - zero domain shortcuts!)
 static constexpr uint8_t OP_DECL_DUMMY  = 0x01;
 static constexpr uint8_t OP_PUSH_VAR    = 0x02;
 static constexpr uint8_t OP_PUSH_TERM   = 0x03;
@@ -812,7 +812,7 @@ private:
     // =========================================================================
     // LAYER 1 PROOF FACTORY: `ring`, `nat_ring`, `ac_refl`
     // Emits ONLY primitive axiom applications + canonical MPB1 opcodes!
-    // Zero Layer 0 changes — verified byte-for-byte by libmathv-c & libmathv-rs.
+    // Zero Layer 0 changes - verified byte-for-byte by libmathv-c & libmathv-rs.
     // =========================================================================
     struct RingCfg {
         bool has_ring = false; // neg + sub present

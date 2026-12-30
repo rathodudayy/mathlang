@@ -2,7 +2,7 @@
 
 All notable changes to **MathLang** are documented in this file.
 
-## v0.1.0 — 2026-12-30
+## v0.1.0 - 2026-12-30
 
 First public release of **MathLang**, a 100% standalone, Lean-independent programming language, dual-kernel formal proof verifier, and browser-based textbook Studio.
 

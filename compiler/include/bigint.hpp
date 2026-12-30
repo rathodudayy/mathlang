@@ -13,7 +13,7 @@ struct RuntimeTrap : std::runtime_error {
     explicit RuntimeTrap(const std::string& m) : std::runtime_error(m) {}
 };
 
-// Dynamic base-2^32 arbitrary-precision integer — matches mathrt.h exactly.
+// Dynamic base-2^32 arbitrary-precision integer - matches mathrt.h exactly.
 class BigInt {
 public:
     int sign = 1; // +1 or -1 (0 always has sign=+1, d.empty())

@@ -1,7 +1,7 @@
 spec std.gps.chamber;
 import "std/math/number_theory.mspec";
 
-// Geometric Prime Square (GPS) definitions — ZERO custom GPS axioms!
+// Geometric Prime Square (GPS) definitions - ZERO custom GPS axioms!
 def gnomon(s: Nat) : Nat := 2 * s + 1
     @latex("\\mathrm{gnomon}({0})")
     @kbd(tab="GPS", label="W(S)", template="\\mathrm{gnomon}({#0})");

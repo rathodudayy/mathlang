@@ -1,4 +1,4 @@
-# 01 — MathLang Core Logic & Structural Hashing (Layer 0)
+# 01 - MathLang Core Logic & Structural Hashing (Layer 0)
 
 **Status:** Phase 0 Frozen Spec (v1) · **Dependencies:** None (100% standalone, Lean-independent)
 
@@ -9,7 +9,7 @@
 MathLang separates **proof checking** from **proof authoring and computation** (the Metamath Zero / MM0 model):
 
 - **Layer 0 (`libmathv-c` & `libmathv-rs`)** is a tiny, frozen, pure-foundational proof checker (~500–800 LOC C11, independent Rust `no_std` twin). It performs **zero** file I/O, **zero** heap `malloc`, **zero** wall-clock calls, and **zero** text parsing.
-- **Layer 0 contains NO domain-specific rules.** There is no `POLY_ZERO`, `CHAMBER_CEILING`, `BALL_INEQ`, matrix solver, or BigInt shortcut inside `libmathv`. All mathematical domains — including arithmetic, modular theory, analysis, and `std/gps` — live strictly in `.mspec`/`.math` libraries built from Layer 0 primitives.
+- **Layer 0 contains NO domain-specific rules.** There is no `POLY_ZERO`, `CHAMBER_CEILING`, `BALL_INEQ`, matrix solver, or BigInt shortcut inside `libmathv`. All mathematical domains - including arithmetic, modular theory, analysis, and `std/gps` - live strictly in `.mspec`/`.math` libraries built from Layer 0 primitives.
 
 ---
 
@@ -34,7 +34,7 @@ A MathLang specification declares up to `128` sorts (`sort_idx` in `0..127`). Ea
 | `0x04` | `free` | `MATHV_SORT_FREE` | Dummy bound variables of this sort may **never** be introduced in a `def` body or `DECL_DUMMY` (prevents assuming an empty sort is inhabited). |
 | `0x08` | `pure` | `MATHV_SORT_PURE` | A term constructor whose return sort is `pure` may **not** declare bound-variable binders or have arguments with non-zero `dep_mask` (prevents syntactic binding leakage). |
 
-### Sort Inhabitation Rule (Purely Syntactic — MM0 Model)
+### Sort Inhabitation Rule (Purely Syntactic - MM0 Model)
 Consistent with Metamath Zero, **all non-`strict` sorts are assumed inhabited** unless marked `free`:
 - A `def` body or `DECL_DUMMY` may introduce a dummy bound variable of sort `s` **iff** `s` has neither `MATHV_SORT_STRICT` nor `MATHV_SORT_FREE`.
 - This rule is purely syntactic and fixed inside Layer 0 (no witness-search heuristic required). Sorts intended to allow empty models MUST be marked `free`.
@@ -80,7 +80,7 @@ Every expression node `e` on the verifier's `Expr` stack carries `(sort_idx, dep
 
 ## 5. Declarations: Terms, Conservative Definitions, Axioms, Theorems
 
-All declarations form a strict **acyclic DAG** — forward references and recursion are rejected (`MATHV_ERR_BAD_DECL_ORDER`).
+All declarations form a strict **acyclic DAG** - forward references and recursion are rejected (`MATHV_ERR_BAD_DECL_ORDER`).
 
 1. **Primitive Term (`term`, `kind = 0`)**:
    - Signature: `(binders[], ret_sort, ret_deps, nominal_tag)`.
@@ -90,7 +90,7 @@ All declarations form a strict **acyclic DAG** — forward references and recurs
    - `body_expr` is typed using `binders[]` followed by `dummy_sorts[]` (each dummy is a bound variable; total bound slots `<= 64`).
    - Every dummy sort must satisfy the **Sort Inhabitation Rule** (§3).
    - `body_expr.sort_idx == ret_sort`.
-   - `body_expr` may only reference earlier terms/defs (strictly acyclic — guarantees strong normalization and conservativity).
+   - `body_expr` may only reference earlier terms/defs (strictly acyclic - guarantees strong normalization and conservativity).
    - **No leakage of dummies:** `(body_expr.deps & dummy_mask) == 0`, and `(body_expr.deps & ~declared_ret_deps) == 0`.
    - Definitions introduce **zero new axioms**.
 3. **Axiom (`axiom`)**:
@@ -128,7 +128,7 @@ Every SHA-256 hash uses a fixed ASCII domain separator (`"MATHLANG\x01"` + 4-byt
 ### Nominal vs. Pure Structural Identity
 Uninterpreted foundations (`sort`, primitive `term`) cannot be distinguished purely by signature (e.g., `zero : nat` vs. `one : nat`, or `add` vs. `mul`). Therefore:
 - **Sorts & primitive terms** include their canonical namespace-scoped tag (`nominal_tag`).
-- **Conservative `def`s, `axiom`s, and `theorem`s** are **100% pure structural** — renaming the declaration or any local/bound variable produces the **exact same SHA-256 hash**.
+- **Conservative `def`s, `axiom`s, and `theorem`s** are **100% pure structural** - renaming the declaration or any local/bound variable produces the **exact same SHA-256 hash**.
 
 ### Exact Preimage Formulas
 
@@ -156,7 +156,7 @@ term_hash(T) [kind = 0, primitive] =
          || len(T.binders): u32le || enc_binder(T.binders[0..])
          || lp(T.nominal_tag))
 
-term_hash(D) [kind = 1, conservative def — NO name] =
+term_hash(D) [kind = 1, conservative def - NO name] =
     SHA-256(PREFIX || "DEFF"
          || sort_hash(D.ret_sort)[32]
          || D.ret_deps: u64le
@@ -164,13 +164,13 @@ term_hash(D) [kind = 1, conservative def — NO name] =
          || len(D.dummy_sorts): u32le || sort_hash(D.dummy_sorts[0..])
          || enc_expr(D.body))
 
-axiom_hash(A) [pure structural — NO name] =
+axiom_hash(A) [pure structural - NO name] =
     SHA-256(PREFIX || "AXIO"
          || len(A.binders): u32le || enc_binder(A.binders[0..])
          || len(A.hyps): u32le    || enc_expr(A.hyps[0..])
          || enc_expr(A.concl))
 
-theorem_hash(Th) [pure structural — NO name] =
+theorem_hash(Th) [pure structural - NO name] =
     SHA-256(PREFIX || "THRM"
          || len(Th.binders): u32le || enc_binder(Th.binders[0..])
          || len(Th.hyps): u32le    || enc_expr(Th.hyps[0..])
@@ -188,6 +188,6 @@ proof_hash(mpb_bytes) =
 ---
 
 ## 7. Deliberate Non-Goals for Layer 0
-- No alpha-equivalence magic rule inside `CONV_REFL` — alpha-renaming of bound variables in `forall x, P(x)` vs `forall y, P(y)` is proved as a 3-line theorem in `std/core`.
+- No alpha-equivalence magic rule inside `CONV_REFL` - alpha-renaming of bound variables in `forall x, P(x)` vs `forall y, P(y)` is proved as a 3-line theorem in `std/core`.
 - No built-in `Int`/`Rat`/`f64`, no `POLY_ZERO`, no `CHAMBER_CEILING`, no regex/string parsing.
 - No proof-local definitions (`def` belongs in `.mspec`, proof-local expression/lemma sharing uses `STORE_EXPR`/`STORE_PROOF`).

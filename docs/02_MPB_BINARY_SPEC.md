@@ -1,4 +1,4 @@
-# 02 — Canonical `.mpb` / `.mspb` Binary Formats & Verification ABI (v1)
+# 02 - Canonical `.mpb` / `.mspb` Binary Formats & Verification ABI (v1)
 
 **Status:** Phase 0 Frozen Spec (v1, M0-Patched) · **ABI Header:** [`kernel/include/mathv_abi.h`](../kernel/include/mathv_abi.h)
 
@@ -16,7 +16,7 @@
 8. **Mandatory Arena Hash-Consing (DAG-Explosion DoS Defense):**
    - `libmathv` stores every `Expr` node in an arena-allocated **hash-consed table** keyed by `(sort_idx, is_var, var_or_term, deps, arg_count, arg_ids[0..arg_count-1])`.
    - Structurally identical expressions share **one canonical `expr_id: uint32_t`**, making equality checks (`CONV_REFL`, `APPLY_AXIOM`, `APPLY_THM`, `END_PROOF`) **$O(1)$ integer comparisons**.
-   - **Substitution & unfolding MUST be iterative (explicit arena workstack) and memoized by `expr_id`** so a tiny `STORE_EXPR`/`LOAD_EXPR` DAG representing a $2^{50}$-node tree is processed in $O(U)$ unique nodes — never exponential time or C call-stack overflow.
+   - **Substitution & unfolding MUST be iterative (explicit arena workstack) and memoized by `expr_id`** so a tiny `STORE_EXPR`/`LOAD_EXPR` DAG representing a $2^{50}$-node tree is processed in $O(U)$ unique nodes - never exponential time or C call-stack overflow.
 9. **Linear Gas Accounting:** `step_gas_used` charges **1 gas per node allocated/interned/visited/substituted** (never a flat `1` gas for $O(N)$ work), deterministically enforcing `max_steps` before memory/CPU exhaustion.
 
 ---
@@ -82,21 +82,21 @@ ExprBin = 0x00, var_idx: uvar
 | `40` | `32` | `theorem_hash` | MUST equal alpha-normalized structural SHA-256 of `TARGET_THM` |
 | `72` | `4` | `total_len` | `u32le`, MUST equal exact `mpb_len` |
 
-### 3.2 Section 1 — Direct Dependency Hashes (`dep_hashes`)
+### 3.2 Section 1 - Direct Dependency Hashes (`dep_hashes`)
 ```text
 dep_count: uvar
 dep_hashes[0..dep_count-1]: [32]u8   (strictly ascending, no duplicates)
 ```
 Exact set of **direct** `IMPORT_THM` hashes invoked by `APPLY_THM`. Every listed hash must be used >= 1 time.
 
-### 3.3 Section 2 — Direct Axiom Hashes (`axiom_hashes`)
+### 3.3 Section 2 - Direct Axiom Hashes (`axiom_hashes`)
 ```text
 axiom_count: uvar
 axiom_hashes[0..axiom_count-1]: [32]u8   (strictly ascending, no duplicates)
 ```
 Exact set of **direct** `AXIOM` hashes invoked by `APPLY_AXIOM` only. Every listed hash must be used >= 1 time.
 
-### 3.4 Section 3 — Proof Bytecode Stream
+### 3.4 Section 3 - Proof Bytecode Stream
 ```text
 proof_len: uvar
 proof_bytes[proof_len]   (must end at exact byte offset header.total_len)

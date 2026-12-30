@@ -1,5 +1,5 @@
 /*
- * mathrt.h — MathLang Standalone C11 Runtime (Layer 1 — Untrusted)
+ * mathrt.h - MathLang Standalone C11 Runtime (Layer 1 - Untrusted)
  * Portable pure C11, zero external libs, zero __int128 dependency.
  *   - ml_int: dynamic base-2^32 arbitrary-precision integer (zero silent overflow)
  *   - ml_rat: exact reduced rational (num, den > 0, gcd == 1)

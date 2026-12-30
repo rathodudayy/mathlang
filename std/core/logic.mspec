@@ -26,7 +26,7 @@ term exists_nat({x}: Nat, p: Prop {x}) : Prop @latex("\\exists {0},\\; {1}")
 term eq(a: Nat, b: Nat) : Prop @latex("{0} = {1}")
     @kbd(tab="Logic", label="=", template="{#0} = {#1}");
 
-// Explicit capture-free substitution (MM0 style — zero Layer 0 hacks)
+// Explicit capture-free substitution (MM0 style - zero Layer 0 hacks)
 term sb_nat(t: Nat, {x}: Nat, e: Nat {x}) : Nat;
 term sb_prop(t: Nat, {x}: Nat, p: Prop {x}) : Prop;
 

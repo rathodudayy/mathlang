@@ -17,7 +17,7 @@ def sq(n: Nat) : Nat := n * n @latex("{0}^{2}");
 def wrap(n: Nat) : Nat := zero + sq(n) @latex("\\mathrm{wrap}({0})");
 
 // Imported Theorem B (its structural hash matches thm_b's VerifyReceipt.theorem_hash identically!)
-// Notice zero axioms are declared here — Theorem C has direct_axiom_hashes = []!
+// Notice zero axioms are declared here - Theorem C has direct_axiom_hashes = []!
 theorem zero_sq_add (s: Nat) |- zero + sq(s) = s * s;
 
 // Target Theorem C: unfolds wrap and applies B directly (0 direct axioms, 1 direct dep = [B])

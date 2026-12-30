@@ -32,7 +32,7 @@ fn main() {
 }
 ```
 
-`pure fn` forbids `f64`, file/console I/O, randomness, and calling impure `fn` functions — guaranteed deterministic at compile time.
+`pure fn` forbids `f64`, file/console I/O, randomness, and calling impure `fn` functions - guaranteed deterministic at compile time.
 
 ## 3. Prove Your First Textbook Theorem
 

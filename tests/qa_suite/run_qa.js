@@ -1,12 +1,12 @@
 'use strict';
 /**
  * Adversarial QA Suite (tests/qa_suite/run_qa.js):
- *  Part 1 — Multi-file soundness, nested capture, VerifyLimits exact boundary parity
+ *  Part 1 - Multi-file soundness, nested capture, VerifyLimits exact boundary parity
  *           (C11 == Rust == WASM), and tamper-evident .mathlang/store/ detection.
- *  Part 2 — Standalone runtime edge cases (VM == native C11): negative BigInt,
+ *  Part 2 - Standalone runtime edge cases (VM == native C11): negative BigInt,
  *           hex/bin BigInt, BigInt/BigRat div-by-zero, INT64_MIN traps, empty
  *           Array<Int> OOB trap, and recursion stress (fib + ackermann).
- *  Part 3 — Studio XSS sanitization (`@latex` / `@mathml`), malformed JSON,
+ *  Part 3 - Studio XSS sanitization (`@latex` / `@mathml`), malformed JSON,
  *           missing fields, oversized >2 MB POST (413), and `../` path traversal (403/400).
  */
 const fs = require('fs');

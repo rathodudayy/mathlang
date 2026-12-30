@@ -547,7 +547,7 @@ function main() {
 
   console.log(`Valid opcode unit tests   : ${fx.valid.length}/${fx.valid.length} ACCEPT (all 17 opcodes 0x01..0x11 covered)`);
   console.log(`Negative soundness tests  : ${fx.neg.length}/${fx.neg.length} REJECT with exact expected error_code`);
-  console.log(`1-bit malleability sweep  : ${flipCount} mutated proofs (${flipAccepted} accepted — target 0)`);
+  console.log(`1-bit malleability sweep  : ${flipCount} mutated proofs (${flipAccepted} accepted - target 0)`);
   console.log(`Total differential cases  : ${cases.length} (${accepted} ACCEPT, ${rejected} REJECT) in ${cMs} ms (C11 batch)`);
   console.log(`Disagreements (C11 vs JS) : ${mismatches}`);
   console.log(`mathv-c + mpb-disasm CLI  : PASS (JSON receipt + opcode disassembly verified)`);

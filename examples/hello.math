@@ -1,4 +1,4 @@
-// examples/hello.math — Minimal standalone MathLang program
+// examples/hello.math - Minimal standalone MathLang program
 pure fn gnomon(s: Int) -> Int {
     return 2 * s + 1;
 }
