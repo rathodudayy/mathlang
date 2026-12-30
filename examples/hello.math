@@ -1,0 +1,17 @@
+// examples/hello.math — Minimal standalone MathLang program
+pure fn gnomon(s: Int) -> Int {
+    return 2 * s + 1;
+}
+
+pure fn check_chamber(s: Int) -> Bool {
+    return s * s + gnomon(s) == (s + 1) * (s + 1);
+}
+
+fn main() {
+    let g: Int = gnomon(42);
+    let r: Rat = Rat(3, 6) + Rat(1, 3);
+    println("Hello, MathLang!");
+    println("gnomon(42) = " + str(g));
+    println("chamber(42) ok = " + str(check_chamber(42)));
+    println("3/6 + 1/3 = " + str(r));
+}

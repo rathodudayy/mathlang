@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>MathLang Studio v0.1.0 — Formal Proof &amp; Programming Workbench</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/wasm_adapter.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js" defer onerror="window.__mathliveFailed = true"></script>
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">&#x22A2;</span>
+        <div class="brand-text">
+          <h1>MathLang Studio <span class="ver-tag">v0.1.0</span></h1>
+          <span class="brand-sub">Standalone Formal Proof &amp; Compute Workbench</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <span id="adapter-badge" class="pill pill-neutral" title="Active Layer 0 verification backend">Connecting…</span>
+        <span class="hash-pill">
+          <span class="hash-label">spec</span>
+          <code id="top-spec-hash">—</code>
+          <span class="copy">
+            <button type="button" class="copy-button icon-btn" command="--copy" commandfor="top-spec-hash" aria-label="Copy spec hash">
+              <span class="copy-icon" aria-hidden="true">&#x2398;</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-verify" class="btn btn-verify">Verify Proof</button>
+        <button type="button" id="btn-verify-wasm" class="btn btn-wasm" disabled title="Verify compiled .mpb client-side via 53 KB libmathv.wasm">Verify in Browser (WASM)</button>
+        <button type="button" id="btn-run" class="btn btn-secondary">Run Program</button>
+        <button type="button" id="btn-export-paper" class="btn btn-secondary">Export Paper</button>
+        <button type="button" id="theme-toggle" class="btn btn-ghost" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span class="theme-icon-light" aria-hidden="true">&#x263E;</span>
+          <span class="theme-icon-dark" aria-hidden="true">&#x2600;</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- SIDEBAR: Dynamic Module Explorer (auto-discovered from std/ & examples/) -->
+      <aside class="pane pane-sidebar" aria-label="Module explorer">
+        <div class="pane-header">
+          <h2>Explorer</h2>
+          <span class="pane-meta" id="module-count">0 files</span>
+        </div>
+        <nav class="pane-scroll sidebar-nav" id="module-tree" aria-label="Standard library and examples">
+          <p class="muted" style="padding:0.6rem">Discovering modules…</p>
+        </nav>
+      </aside>
+
+      <!-- LEFT PANE: Textbook Preview + Visual Formula Builder & Auto-Generated Keyboard -->
+      <section class="pane pane-left" aria-label="Textbook preview and formula builder">
+        <div class="pane-header">
+          <h2>Textbook Preview</h2>
+          <span class="pane-meta" id="mathml-module-label">Native MathML Core</span>
+        </div>
+        <div class="pane-scroll textbook-surface" id="mathml-preview" aria-live="polite">
+          <p class="muted">Loading textbook specification…</p>
+        </div>
+
+        <div class="formula-builder">
+          <div class="builder-header">
+            <h3>Visual Formula Builder</h3>
+            <div class="builder-controls">
+              <span id="mathlive-mode" class="badge-mini">Checking MathLive…</span>
+              <button type="button" id="btn-toggle-kbd" class="btn btn-ghost btn-sm" aria-expanded="true" aria-controls="dynamic-kbd">Keyboard</button>
+            </div>
+          </div>
+
+          <div id="formula-input-host" class="formula-input-host">
+            <textarea id="formula-fallback" class="formula-input" rows="2" spellcheck="false" aria-label="Formula input" placeholder="Click keys below or type: s^2 + gnomon(s) = (s + 1)^2">s^2 + gnomon(s) = (s + 1)^2</textarea>
+          </div>
+
+          <div class="builder-bridge">
+            <div class="bridge-row">
+              <span class="bridge-label">MathLang AST</span>
+              <button type="button" id="btn-insert-formula" class="btn btn-ghost btn-sm">Insert into Editor</button>
+            </div>
+            <div id="mathlang-output" class="bridge-output bridge-ok" role="status" aria-live="polite">—</div>
+            <details class="mj-details">
+              <summary>Structured MathJSON</summary>
+              <pre id="mathjson-preview" class="code-mini">[]</pre>
+            </details>
+          </div>
+
+          <div id="dynamic-kbd" class="dynamic-kbd" aria-label="Auto-generated math keyboard">
+            <div id="kbd-tabs" class="tablist" focusgroup="tablist nomemory" aria-label="Symbol keyboard categories"></div>
+            <div id="kbd-panels" class="kbd-panels"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER PANE: .mspec / .math Source Tabs -->
+      <section class="pane pane-center" aria-label="Source code editor">
+        <div class="pane-header editor-header">
+          <div id="editor-tabs" class="tablist" focusgroup="tablist nomemory" aria-label="Open source files">
+            <button type="button" id="ed-tab-spec" aria-selected="true" focusgroupstart data-slot="spec">chamber.mspec</button>
+            <button type="button" id="ed-tab-proof" aria-selected="false" data-slot="proof">chamber.math</button>
+            <button type="button" id="ed-tab-demo" aria-selected="false" data-slot="demo">gps_chamber_demo.math</button>
+          </div>
+          <div class="editor-actions">
+            <span id="dirty-indicator" class="pill pill-dirty" hidden>Draft</span>
+            <button type="button" id="btn-reset-file" class="btn btn-ghost btn-sm" title="Reload saved file from disk">Reset</button>
+          </div>
+        </div>
+
+        <div class="editor-panels">
+          <div role="tabpanel" aria-labelledby="ed-tab-spec" class="editor-tabpanel" data-slot="spec">
+            <div class="editor-inner">
+              <textarea id="editor-spec" class="code-editor" spellcheck="false" aria-label="Specification source (.mspec)"></textarea>
+            </div>
+          </div>
+          <div role="tabpanel" aria-labelledby="ed-tab-proof" class="editor-tabpanel" data-slot="proof" hidden="until-found">
+            <div class="editor-inner">
+              <textarea id="editor-proof" class="code-editor" spellcheck="false" aria-label="Proof source (.math)"></textarea>
+            </div>
+          </div>
+          <div role="tabpanel" aria-labelledby="ed-tab-demo" class="editor-tabpanel" data-slot="demo" hidden="until-found">
+            <div class="editor-inner">
+              <textarea id="editor-demo" class="code-editor" spellcheck="false" aria-label="Executable program source (.math)"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <footer class="editor-footer">
+          <span id="editor-path-label">—</span>
+          <span>Shortcut: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to verify</span>
+        </footer>
+      </section>
+
+      <!-- RIGHT PANE: VerifyReceipt, WASM parity, Console, Disasm & Export -->
+      <section class="pane pane-right" aria-label="Verification receipt and console">
+        <div class="pane-header">
+          <div id="right-tabs" class="tablist" focusgroup="tablist nomemory" aria-label="Verification and output views">
+            <button type="button" id="rt-tab-receipt" aria-selected="true" focusgroupstart>Receipt</button>
+            <button type="button" id="rt-tab-console" aria-selected="false">Console</button>
+            <button type="button" id="rt-tab-disasm" aria-selected="false">Disasm</button>
+            <button type="button" id="rt-tab-export" aria-selected="false">Export</button>
+          </div>
+        </div>
+
+        <div class="right-panels">
+          <div role="tabpanel" aria-labelledby="rt-tab-receipt" class="right-tabpanel">
+            <div class="panel-inner pane-scroll">
+              <div id="theorem-pills" class="theorem-pills" aria-label="Verified theorems"></div>
+              <div id="wasm-result" class="wasm-banner" hidden aria-live="polite"></div>
+              <div id="receipt-container" aria-live="polite">
+                <div class="empty-state">
+                  <p>Click <strong>Verify Proof</strong> to compile to canonical <code>.mpb</code> and audit via frozen <code>libmathv-c</code> + <code>libmathv-rs</code>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="rt-tab-console" class="right-tabpanel" hidden="until-found">
+            <div class="panel-inner pane-scroll">
+              <div class="panel-toolbar">
+                <span id="run-meta" class="muted">Idle</span>
+                <span class="copy">
+                  <button type="button" class="copy-button btn btn-ghost btn-sm" command="--copy" commandfor="console-output" aria-label="Copy console output">Copy</button>
+                  <span class="tip" role="status"></span>
+                </span>
+              </div>
+              <pre id="console-output" class="output-pre">Click "Run Program" to execute the active .math script on mathvm.</pre>
+            </div>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="rt-tab-disasm" class="right-tabpanel" hidden="until-found">
+            <div class="panel-inner pane-scroll">
+              <div class="panel-toolbar">
+                <span id="disasm-meta" class="muted">17-opcode canonical MPB1 stream</span>
+                <button type="button" id="btn-disasm" class="btn btn-secondary btn-sm">Inspect .mpb</button>
+              </div>
+              <pre id="disasm-output" class="output-pre">Verify a saved proof, then click "Inspect .mpb" to view canonical bytecode.</pre>
+            </div>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="rt-tab-export" class="right-tabpanel" hidden="until-found">
+            <div class="panel-inner pane-scroll">
+              <div class="panel-toolbar export-toolbar">
+                <button type="button" id="btn-exp-latex" class="btn btn-secondary btn-sm">LaTeX (.tex)</button>
+                <button type="button" id="btn-exp-mathml" class="btn btn-secondary btn-sm">MathML (.html)</button>
+                <button type="button" id="btn-exp-download" class="btn btn-ghost btn-sm">Download</button>
+                <span class="copy">
+                  <button type="button" class="copy-button btn btn-ghost btn-sm" command="--copy" commandfor="export-output" aria-label="Copy exported paper">Copy</button>
+                  <span class="tip" role="status"></span>
+                </span>
+              </div>
+              <pre id="export-output" class="output-pre">Select LaTeX or MathML Core above to export the active specification.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

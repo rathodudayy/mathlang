@@ -1,0 +1,70 @@
+import "std/algebra/structures.mspec";
+
+// Monoid theorem: uniqueness of identity (uses ONLY right-identity + equality)
+proof std.algebra.structures.monoid_id_unique (u: G) [hu: u * e = e] |- u = e := by {
+    calc {
+        u = u * e by { rw <- mul_one; };
+          = e     by { rw hu; };
+    };
+};
+
+// Group left cancellation
+proof std.algebra.structures.group_left_cancel (a: G) (b: G) (c: G) [h: a * b = a * c] |- b = c := by {
+    calc {
+        b = e * b             by { rw <- one_mul; };
+          = (inv(a) * a) * b  by { rw <- inv_mul; };
+          = inv(a) * (a * b)  by { rw mul_assoc; };
+          = inv(a) * (a * c)  by { rw h; };
+          = (inv(a) * a) * c  by { rw <- mul_assoc; };
+          = e * c             by { rw inv_mul; };
+          = c                 by { rw one_mul; };
+    };
+};
+
+// Group right cancellation
+proof std.algebra.structures.group_right_cancel (a: G) (b: G) (c: G) [h: b * a = c * a] |- b = c := by {
+    calc {
+        b = b * e             by { rw <- mul_one; };
+          = b * (a * inv(a))  by { rw <- mul_inv; };
+          = (b * a) * inv(a)  by { rw <- mul_assoc; };
+          = (c * a) * inv(a)  by { rw h; };
+          = c * (a * inv(a))  by { rw mul_assoc; };
+          = c * e             by { rw mul_inv; };
+          = c                 by { rw mul_one; };
+    };
+};
+
+// Uniqueness of right inverse
+proof std.algebra.structures.group_inv_unique (a: G) (b: G) [h: a * b = e] |- b = inv(a) := by {
+    have h1: a * b = a * inv(a) := by {
+        calc {
+            a * b = e          by { rw h; };
+                  = a * inv(a) by { rw <- mul_inv; };
+        };
+    };
+    apply group_left_cancel(a, b, inv(a)) using h1;
+};
+
+// Double inverse law: inv(inv(a)) = a
+proof std.algebra.structures.group_inv_inv (a: G) |- inv(inv(a)) = a := by {
+    have h1: inv(a) * a = e := by { apply inv_mul(a); };
+    have h2: a = inv(inv(a)) := by { apply group_inv_unique(inv(a), a) using h1; };
+    symm;
+    exact h2;
+};
+
+// Socks-and-shoes law: inv(a * b) = inv(b) * inv(a)
+proof std.algebra.structures.group_inv_mul (a: G) (b: G) |- inv(a * b) = inv(b) * inv(a) := by {
+    have h1: (a * b) * (inv(b) * inv(a)) = e := by {
+        calc {
+            (a * b) * (inv(b) * inv(a)) = a * (b * (inv(b) * inv(a))) by { rw mul_assoc; };
+                                        = a * ((b * inv(b)) * inv(a)) by { rw <- mul_assoc; };
+                                        = a * (e * inv(a))            by { rw mul_inv; };
+                                        = a * inv(a)                  by { rw one_mul; };
+                                        = e                           by { rw mul_inv; };
+        };
+    };
+    have h2: inv(b) * inv(a) = inv(a * b) := by { apply group_inv_unique(a * b, inv(b) * inv(a)) using h1; };
+    symm;
+    exact h2;
+};

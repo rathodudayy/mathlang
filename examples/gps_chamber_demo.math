@@ -1,0 +1,47 @@
+// examples/gps_chamber_demo.math — Combined Executable GPS Probe + Formal Proof
+import "std/gps/chamber.mspec";
+import "std/math/number_theory.math";
+import "std/gps/chamber.math";
+
+// Local theorem check reusing std/gps/chamber definitions directly
+proof std.gps.chamber.pronic_div_left (s: Nat) |- s | pronic(s) := by {
+    unfold pronic;
+    apply div_mul_right(s, s + 1);
+};
+
+fn main() {
+    let max_s: i64 = 200;
+    let counts: Array<Int> = gps_scan_chambers(max_s);
+    let mut opp_ok: Bool = true;
+    let mut total_lo: Int = Int(0);
+    let mut total_hi: Int = Int(0);
+
+    let mut s_i: i64 = 1;
+    while s_i <= max_s {
+        let lo_c: Int = counts[(s_i - 1) * 2];
+        let hi_c: Int = counts[(s_i - 1) * 2 + 1];
+        total_lo += lo_c;
+        total_hi += hi_c;
+        if s_i >= 2 {
+            if lo_c < Int(1) || hi_c < Int(1) {
+                opp_ok = false;
+            }
+        }
+        if s_i == 1 || s_i == 2 || s_i == 10 || s_i == 100 || s_i == 200 {
+            let s: Int = Int(s_i);
+            let a: Int = s * s;
+            let w: Int = gps_pronic_wall(s);
+            let b: Int = (s + Int(1)) * (s + Int(1));
+            let gw: Int = gps_gnomon_width(s);
+            println("C_" + str(s) + " = [" + str(a) + ", " + str(b) + "]  W=" + str(gw)
+                + "  W0=" + str(w) + "  lo_primes=" + str(lo_c) + "  hi_primes=" + str(hi_c));
+        }
+        s_i += 1;
+    }
+
+    let big_n: Int = Int(1000000000000000000) * Int(1000000000000000000);
+    println("Oppermann holds on S=2..200: " + str(opp_ok));
+    println("Total lower/upper half primes (S=1..200): " + str(total_lo) + " / " + str(total_hi));
+    println("isqrt(10^36) = " + str(isqrt(big_n)));
+    println("gcd(pronic(200), 201) = " + str(nt_gcd(gps_pronic_wall(Int(200)), Int(201))));
+}

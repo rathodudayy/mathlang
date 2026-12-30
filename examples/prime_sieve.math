@@ -1,0 +1,50 @@
+// examples/prime_sieve.math — Fast Sieve + Large Exact Int (>64-bit) & Rat check
+pure fn sieve_count(limit: i64) -> i64 {
+    let mut is_prime: Array<Bool> = repeat_bool(limit + 1, true);
+    is_prime[0] = false;
+    is_prime[1] = false;
+    let mut p: i64 = 2;
+    while p * p <= limit {
+        if is_prime[p] {
+            let mut m: i64 = p * p;
+            while m <= limit {
+                is_prime[m] = false;
+                m += p;
+            }
+        }
+        p += 1;
+    }
+    let mut count: i64 = 0;
+    for i in 2..(limit + 1) {
+        if is_prime[i] {
+            count += 1;
+        }
+    }
+    return count;
+}
+
+pure fn fact(n: i64) -> Int {
+    let mut acc: Int = Int(1);
+    for i in 2..(n + 1) {
+        acc = acc * Int(i);
+    }
+    return acc;
+}
+
+pure fn big_pow2(exp: Int) -> Int {
+    return Int(2) ^ exp;
+}
+
+fn main() {
+    let limit: i64 = 200000;
+    let count: i64 = sieve_count(limit);
+    let p128: Int = big_pow2(Int(128)) + Int(1);
+    let f50: Int = fact(50);
+    let g: Int = gcd(p128, f50);
+    let h: Rat = Rat(1, 2) + Rat(1, 3) + Rat(1, 6);
+    println("primes <= " + str(limit) + ": " + str(count));
+    println("2^128 + 1 = " + str(p128));
+    println("50! = " + str(f50));
+    println("gcd(2^128+1, 50!) = " + str(g));
+    println("1/2 + 1/3 + 1/6 = " + str(h));
+}

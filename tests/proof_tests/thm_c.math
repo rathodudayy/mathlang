@@ -1,0 +1,4 @@
+proof proof_tests.thm_c.wrapped_sq (s: Nat) |- wrap(s) = s * s := by {
+    unfold wrap;
+    apply zero_sq_add;
+};

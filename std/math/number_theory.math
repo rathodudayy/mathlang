@@ -1,0 +1,205 @@
+import "std/math/number_theory.mspec";
+
+// =========================================================================
+// Formal Machine-Checked Proofs (zero new axioms — std/core only!)
+// =========================================================================
+proof std.math.number_theory.div_refl (a: Nat) |- a | a := by {
+    unfold divides with k;
+    have h1: sb_nat(1, k, a) = a := by { apply sb_const(k, 1, a); };
+    have h2: sb_nat(1, k, a * k) = a := by {
+        calc {
+            sb_nat(1, k, a * k) = sb_nat(1, k, a) * sb_nat(1, k, k) by { rw sb_mul; };
+                                = a * sb_nat(1, k, k)               by { rw sb_const; };
+                                = a * 1                             by { rw sb_var; };
+                                = a                                 by { rw mul_one; };
+        };
+    };
+    have h3: sb_nat(1, k, a) = sb_nat(1, k, a * k) := by {
+        trans a;
+        exact h1;
+        symm;
+        exact h2;
+    };
+    have h4: sb_prop(1, k, a = a * k) := by { apply sb_eq_intro(k, 1, a, a * k) using h3; };
+    apply ex_intro(k, a = a * k, 1) using h4;
+};
+
+proof std.math.number_theory.div_mul_right (a: Nat) (b: Nat) |- a | (a * b) := by {
+    unfold divides with k;
+    have h1: sb_nat(b, k, a * b) = a * b := by { apply sb_const(k, b, a * b); };
+    have h2: sb_nat(b, k, a * k) = a * b := by {
+        calc {
+            sb_nat(b, k, a * k) = sb_nat(b, k, a) * sb_nat(b, k, k) by { rw sb_mul; };
+                                = a * sb_nat(b, k, k)               by { rw sb_const; };
+                                = a * b                             by { rw sb_var; };
+        };
+    };
+    have h3: sb_nat(b, k, a * b) = sb_nat(b, k, a * k) := by {
+        trans a * b;
+        exact h1;
+        symm;
+        exact h2;
+    };
+    have h4: sb_prop(b, k, a * b = a * k) := by { apply sb_eq_intro(k, b, a * b, a * k) using h3; };
+    apply ex_intro(k, a * b = a * k, b) using h4;
+};
+
+proof std.math.number_theory.div_mul_left (a: Nat) (b: Nat) |- b | (a * b) := by {
+    unfold divides with k;
+    have h1: sb_nat(a, k, a * b) = a * b := by { apply sb_const(k, a, a * b); };
+    have h2: sb_nat(a, k, b * k) = a * b := by {
+        calc {
+            sb_nat(a, k, b * k) = sb_nat(a, k, b) * sb_nat(a, k, k) by { rw sb_mul; };
+                                = b * sb_nat(a, k, k)               by { rw sb_const; };
+                                = b * a                             by { rw sb_var; };
+                                = a * b                             by { rw mul_comm; };
+        };
+    };
+    have h3: sb_nat(a, k, a * b) = sb_nat(a, k, b * k) := by {
+        trans a * b;
+        exact h1;
+        symm;
+        exact h2;
+    };
+    have h4: sb_prop(a, k, a * b = b * k) := by { apply sb_eq_intro(k, a, a * b, b * k) using h3; };
+    apply ex_intro(k, a * b = b * k, a) using h4;
+};
+
+proof std.math.number_theory.div_trans (a: Nat) (b: Nat) (c: Nat) (k1: Nat) (k2: Nat)
+    [h1: b = a * k1] [h2: c = b * k2] |- a | c := by {
+    unfold divides with k;
+    have h1s: sb_nat(k1 * k2, k, c) = c := by { apply sb_const(k, k1 * k2, c); };
+    have h2s: sb_nat(k1 * k2, k, a * k) = c := by {
+        calc {
+            sb_nat(k1 * k2, k, a * k) = sb_nat(k1 * k2, k, a) * sb_nat(k1 * k2, k, k) by { rw sb_mul; };
+                                      = a * sb_nat(k1 * k2, k, k)                     by { rw sb_const; };
+                                      = a * (k1 * k2)                                 by { rw sb_var; };
+                                      = (a * k1) * k2                                 by { rw <- mul_assoc; };
+                                      = b * k2                                        by { rw <- h1; };
+                                      = c                                             by { rw <- h2; };
+        };
+    };
+    have h3: sb_nat(k1 * k2, k, c) = sb_nat(k1 * k2, k, a * k) := by {
+        trans c;
+        exact h1s;
+        symm;
+        exact h2s;
+    };
+    have h4: sb_prop(k1 * k2, k, c = a * k) := by { apply sb_eq_intro(k, k1 * k2, c, a * k) using h3; };
+    apply ex_intro(k, c = a * k, k1 * k2) using h4;
+};
+
+proof std.math.number_theory.div_add (a: Nat) (b: Nat) (c: Nat) (k1: Nat) (k2: Nat)
+    [h1: b = a * k1] [h2: c = a * k2] |- a | (b + c) := by {
+    unfold divides with k;
+    have h1s: sb_nat(k1 + k2, k, b + c) = b + c := by { apply sb_const(k, k1 + k2, b + c); };
+    have h2s: sb_nat(k1 + k2, k, a * k) = b + c := by {
+        calc {
+            sb_nat(k1 + k2, k, a * k) = sb_nat(k1 + k2, k, a) * sb_nat(k1 + k2, k, k) by { rw sb_mul; };
+                                      = a * sb_nat(k1 + k2, k, k)                     by { rw sb_const; };
+                                      = a * (k1 + k2)                                 by { rw sb_var; };
+                                      = a * k1 + a * k2                               by { rw mul_add_left; };
+                                      = b + a * k2                                    by { rw <- h1; };
+                                      = b + c                                         by { rw <- h2; };
+        };
+    };
+    have h3: sb_nat(k1 + k2, k, b + c) = sb_nat(k1 + k2, k, a * k) := by {
+        trans b + c;
+        exact h1s;
+        symm;
+        exact h2s;
+    };
+    have h4: sb_prop(k1 + k2, k, b + c = a * k) := by { apply sb_eq_intro(k, k1 + k2, b + c, a * k) using h3; };
+    apply ex_intro(k, b + c = a * k, k1 + k2) using h4;
+};
+
+proof std.math.number_theory.pronic_eq_sq_add (s: Nat) |- pronic(s) = s^2 + s := by {
+    unfold pronic;
+    calc {
+        s * (s + 1) = s * s + s * 1 by { rw mul_add_left; };
+                    = s * s + s     by { rw mul_one; };
+                    = s^2 + s       by { rw <- pow_two; };
+    };
+};
+
+proof std.math.number_theory.tri_step (n: Nat) |- tri_double(n) + 2 * (n + 1) = (n + 1) * (n + 2) := by {
+    unfold tri_double;
+    calc {
+        n * (n + 1) + 2 * (n + 1) = (n + 2) * (n + 1) by { rw <- mul_add_right; };
+                                  = (n + 1) * (n + 2) by { rw mul_comm; };
+    };
+};
+
+// =========================================================================
+// Standalone Deterministic `pure fn` Utilities (VM & native C11)
+// =========================================================================
+pure fn isqrt(n: Int) -> Int {
+    if n <= Int(1) {
+        return n;
+    }
+    let mut x: Int = n;
+    let mut y: Int = (x + Int(1)) / Int(2);
+    while y < x {
+        x = y;
+        y = (x + n / x) / Int(2);
+    }
+    return x;
+}
+
+pure fn nt_gcd(a: Int, b: Int) -> Int {
+    let mut x: Int = a;
+    if x < Int(0) { x = -x; }
+    let mut y: Int = b;
+    if y < Int(0) { y = -y; }
+    while y != Int(0) {
+        let t: Int = x % y;
+        x = y;
+        y = t;
+    }
+    return x;
+}
+
+pure fn is_prime(n: Int) -> Bool {
+    if n < Int(2) { return false; }
+    if n == Int(2) { return true; }
+    if n % Int(2) == Int(0) { return false; }
+    let mut d: Int = Int(3);
+    while d * d <= n {
+        if n % d == Int(0) { return false; }
+        d += Int(2);
+    }
+    return true;
+}
+
+pure fn mod_pow(base: Int, exp: Int, modulus: Int) -> Int {
+    let mut result: Int = Int(1) % modulus;
+    let mut b: Int = base % modulus;
+    let mut e: Int = exp;
+    while e > Int(0) {
+        if e % Int(2) == Int(1) {
+            result = (result * b) % modulus;
+        }
+        b = (b * b) % modulus;
+        e = e / Int(2);
+    }
+    return result;
+}
+
+pure fn is_square(n: Int) -> Bool {
+    if n < Int(0) { return false; }
+    let r: Int = isqrt(n);
+    return r * r == n;
+}
+
+pure fn euler_totient(n: Int) -> Int {
+    if n <= Int(0) { return Int(0); }
+    let mut cnt: Int = Int(0);
+    let mut k: Int = Int(1);
+    while k <= n {
+        if nt_gcd(k, n) == Int(1) {
+            cnt += Int(1);
+        }
+        k += Int(1);
+    }
+    return cnt;
+}

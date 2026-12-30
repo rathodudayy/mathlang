@@ -1,0 +1,63 @@
+import "std/algebra/identities.mspec";
+
+// Every identity below is proved in 1 line by the Layer 1 `ring` proof factory
+// and independently verified by frozen libmathv-c AND libmathv-rs!
+proof std.algebra.identities.add_comm_id         (a: R) (b: R) |- a + b = b + a := by { ring; };
+proof std.algebra.identities.mul_comm_id         (a: R) (b: R) |- a * b = b * a := by { ring; };
+proof std.algebra.identities.add_cancel_pair     (a: R) (b: R) |- (a + b) - b = a := by { ring; };
+proof std.algebra.identities.add_sub_cancel      (a: R) (b: R) |- (a - b) + b = a := by { ring; };
+proof std.algebra.identities.sub_self_zero       (a: R) |- a - a = 0 := by { ring; };
+proof std.algebra.identities.neg_add_dist        (a: R) (b: R) |- -(a + b) = (-a) + (-b) := by { ring; };
+proof std.algebra.identities.neg_sub_flip        (a: R) (b: R) |- -(a - b) = b - a := by { ring; };
+proof std.algebra.identities.sub_sub_cancel      (a: R) (b: R) |- a - (a - b) = b := by { ring; };
+proof std.algebra.identities.sub_add_sub         (a: R) (b: R) (c: R) |- (a - b) + (b - c) = a - c := by { ring; };
+proof std.algebra.identities.double_eq           (a: R) |- a + a = 2 * a := by { ring; };
+proof std.algebra.identities.triple_eq           (a: R) |- a + a + a = 3 * a := by { ring; };
+proof std.algebra.identities.diff_sq_1           (a: R) (b: R) |- (a + b) * (a - b) = a^2 - b^2 := by { ring; };
+proof std.algebra.identities.binom_sq_add        (a: R) (b: R) |- (a + b)^2 = a^2 + 2 * a * b + b^2 := by { ring; };
+proof std.algebra.identities.binom_sq_sub        (a: R) (b: R) |- (a - b)^2 = a^2 - 2 * a * b + b^2 := by { ring; };
+proof std.algebra.identities.parallelogram_law   (a: R) (b: R) |- (a + b)^2 + (a - b)^2 = 2 * (a^2 + b^2) := by { ring; };
+proof std.algebra.identities.polarization_id     (a: R) (b: R) |- (a + b)^2 - (a - b)^2 = 4 * a * b := by { ring; };
+proof std.algebra.identities.binom_sq_shift_1    (a: R) |- (a + 1)^2 = a^2 + 2 * a + 1 := by { ring; };
+proof std.algebra.identities.binom_sq_shift_2    (a: R) |- (a + 2)^2 = a^2 + 4 * a + 4 := by { ring; };
+proof std.algebra.identities.binom_sq_shift_3    (a: R) |- (a + 3)^2 = a^2 + 6 * a + 9 := by { ring; };
+proof std.algebra.identities.binom_sq_sub_1      (a: R) |- (a - 1)^2 = a^2 - 2 * a + 1 := by { ring; };
+proof std.algebra.identities.diff_consec_sq      (a: R) |- (a + 1)^2 - a^2 = 2 * a + 1 := by { ring; };
+proof std.algebra.identities.diff_consec_sq_2    (a: R) |- (a + 2)^2 - a^2 = 4 * a + 4 := by { ring; };
+proof std.algebra.identities.sq_trinomial        (a: R) (b: R) (c: R) |- (a + b + c)^2 = a^2 + b^2 + c^2 + 2 * a * b + 2 * b * c + 2 * a * c := by { ring; };
+proof std.algebra.identities.trinomial_sub       (a: R) (b: R) (c: R) |- (a + b - c)^2 = a^2 + b^2 + c^2 + 2 * a * b - 2 * a * c - 2 * b * c := by { ring; };
+proof std.algebra.identities.diff_sq_shift       (a: R) |- (a + 1) * (a - 1) = a^2 - 1 := by { ring; };
+proof std.algebra.identities.binom_cube_add      (a: R) (b: R) |- (a + b)^3 = a^3 + 3 * a^2 * b + 3 * a * b^2 + b^3 := by { ring; };
+proof std.algebra.identities.binom_cube_sub      (a: R) (b: R) |- (a - b)^3 = a^3 - 3 * a^2 * b + 3 * a * b^2 - b^3 := by { ring; };
+proof std.algebra.identities.diff_of_cubes       (a: R) (b: R) |- (a - b) * (a^2 + a * b + b^2) = a^3 - b^3 := by { ring; };
+proof std.algebra.identities.sum_of_cubes        (a: R) (b: R) |- (a + b) * (a^2 - a * b + b^2) = a^3 + b^3 := by { ring; };
+proof std.algebra.identities.diff_consec_cubes   (a: R) |- (a + 1)^3 - a^3 = 3 * a^2 + 3 * a + 1 := by { ring; };
+proof std.algebra.identities.sum_cube_diff_cube  (a: R) (b: R) |- (a + b)^3 - (a - b)^3 = 6 * a^2 * b + 2 * b^3 := by { ring; };
+proof std.algebra.identities.add_cube_diff_cube  (a: R) (b: R) |- (a + b)^3 + (a - b)^3 = 2 * a^3 + 6 * a * b^2 := by { ring; };
+proof std.algebra.identities.cube_shift_1        (a: R) |- (a + 1)^3 = a^3 + 3 * a^2 + 3 * a + 1 := by { ring; };
+proof std.algebra.identities.diff_of_fourth      (a: R) (b: R) |- (a - b) * (a + b) * (a^2 + b^2) = a^4 - b^4 := by { ring; };
+proof std.algebra.identities.diff_of_fourth_2    (a: R) (b: R) |- (a - b) * (a^3 + a^2 * b + a * b^2 + b^3) = a^4 - b^4 := by { ring; };
+proof std.algebra.identities.binom_fourth_add    (a: R) (b: R) |- (a + b)^4 = a^4 + 4 * a^3 * b + 6 * a^2 * b^2 + 4 * a * b^3 + b^4 := by { ring; };
+proof std.algebra.identities.binom_fourth_sub    (a: R) (b: R) |- (a - b)^4 = a^4 - 4 * a^3 * b + 6 * a^2 * b^2 - 4 * a * b^3 + b^4 := by { ring; };
+proof std.algebra.identities.sophie_germain      (a: R) (b: R) |- a^4 + 4 * b^4 = (a^2 + 2 * b^2 + 2 * a * b) * (a^2 + 2 * b^2 - 2 * a * b) := by { ring; };
+proof std.algebra.identities.diff_of_fifth       (a: R) (b: R) |- (a - b) * (a^4 + a^3 * b + a^2 * b^2 + a * b^3 + b^4) = a^5 - b^5 := by { ring; };
+proof std.algebra.identities.sum_of_fifth        (a: R) (b: R) |- (a + b) * (a^4 - a^3 * b + a^2 * b^2 - a * b^3 + b^4) = a^5 + b^5 := by { ring; };
+proof std.algebra.identities.brahmagupta_pos     (a: R) (b: R) (c: R) (d: R) |- (a^2 + b^2) * (c^2 + d^2) = (a * c - b * d)^2 + (a * d + b * c)^2 := by { ring; };
+proof std.algebra.identities.brahmagupta_alt     (a: R) (b: R) (c: R) (d: R) |- (a^2 + b^2) * (c^2 + d^2) = (a * c + b * d)^2 + (a * d - b * c)^2 := by { ring; };
+proof std.algebra.identities.euclid_pythagorean  (m: R) (n: R) |- (m^2 + n^2)^2 = (m^2 - n^2)^2 + (2 * m * n)^2 := by { ring; };
+proof std.algebra.identities.lagrange_3sq_id     (a: R) (b: R) (c: R) (x: R) (y: R) (z: R)
+    |- (a^2 + b^2 + c^2) * (x^2 + y^2 + z^2) - (a * x + b * y + c * z)^2
+       = (a * y - b * x)^2 + (b * z - c * y)^2 + (c * x - a * z)^2 := by { ring; };
+proof std.algebra.identities.gauss_cubic_factor  (a: R) (b: R) (c: R)
+    |- a^3 + b^3 + c^3 - 3 * a * b * c = (a + b + c) * (a^2 + b^2 + c^2 - a * b - b * c - a * c) := by { ring; };
+proof std.algebra.identities.vandermonde_3       (a: R) (b: R) (c: R)
+    |- (b - a) * (c - a) * (c - b) = a^2 * c - a^2 * b + a * b^2 - a * c^2 - b^2 * c + b * c^2 := by { ring; };
+proof std.algebra.identities.euler_four_diff_sq  (a: R) (b: R) (c: R) (d: R)
+    |- (a^2 - b^2) * (c^2 - d^2) = (a * c + b * d)^2 - (a * d + b * c)^2 := by { ring; };
+proof std.algebra.identities.gps_ring_chamber_1  (s: R) |- s^2 + (2 * s + 1) = (s + 1)^2 := by { ring; };
+proof std.algebra.identities.gps_ring_chamber_2  (s: R) |- s^2 + (2 * s + 1) + (2 * (s + 1) + 1) = (s + 2)^2 := by { ring; };
+proof std.algebra.identities.gps_ring_chamber_3  (s: R) |- s^2 + (2 * s + 1) + (2 * (s + 1) + 1) + (2 * (s + 2) + 1) = (s + 3)^2 := by { ring; };
+proof std.algebra.identities.gps_pronic_diff     (s: R) |- (s + 1) * (s + 2) - s * (s + 1) = 2 * (s + 1) := by { ring; };
+proof std.algebra.identities.gps_chamber_mid_sq  (s: R) |- (s^2 + s)^2 + 2 * (s^2 + s) * (s + 1) + (s + 1)^2 = (s + 1)^4 := by { ring; };
+proof std.algebra.identities.gps_gnomon_sq       (s: R) |- (2 * s + 1)^2 = 4 * (s * (s + 1)) + 1 := by { ring; };
+proof std.algebra.identities.prod_four_consec_p1 (a: R) |- a * (a + 1) * (a + 2) * (a + 3) + 1 = (a^2 + 3 * a + 1)^2 := by { ring; };

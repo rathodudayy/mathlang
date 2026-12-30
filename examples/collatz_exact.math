@@ -1,0 +1,51 @@
+// examples/collatz_exact.math
+// Exact arbitrary-precision Int Collatz trajectories on numbers far beyond 64-bit
+// (2^100 - 1 and 2^128 + 1), demonstrating zero silent overflow on mathvm and native C11.
+
+pure fn pow2(exp: i64) -> Int {
+    let mut r: Int = Int(1);
+    let mut i: i64 = 0;
+    while i < exp {
+        r = r * Int(2);
+        i += 1;
+    }
+    return r;
+}
+
+pure fn collatz_steps(start: Int) -> i64 {
+    let mut n: Int = start;
+    let mut steps: i64 = 0;
+    while n > Int(1) {
+        if n % Int(2) == Int(0) {
+            n = n / Int(2);
+        } else {
+            n = Int(3) * n + Int(1);
+        }
+        steps += 1;
+    }
+    return steps;
+}
+
+pure fn collatz_peak(start: Int) -> Int {
+    let mut n: Int = start;
+    let mut best: Int = n;
+    while n > Int(1) {
+        if n % Int(2) == Int(0) {
+            n = n / Int(2);
+        } else {
+            n = Int(3) * n + Int(1);
+        }
+        if n > best { best = n; }
+    }
+    return best;
+}
+
+fn main() {
+    let n1: Int = Int(27);
+    let n2: Int = pow2(100) - Int(1);
+    let n3: Int = pow2(128) + Int(1);
+
+    println("collatz(27): steps=" + str(collatz_steps(n1)) + " peak=" + str(collatz_peak(n1)));
+    println("collatz(2^100 - 1): steps=" + str(collatz_steps(n2)) + " peak=" + str(collatz_peak(n2)));
+    println("collatz(2^128 + 1): steps=" + str(collatz_steps(n3)));
+}

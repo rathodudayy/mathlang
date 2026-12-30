@@ -1,0 +1,6 @@
+proof proof_tests.thm_b.zero_sq_add (s: Nat) |- zero + sq(s) = s * s := by {
+    calc {
+        zero + sq(s) = sq(s) by { rw ax_test; };
+                     = s * s by { apply sq_def; };
+    };
+};

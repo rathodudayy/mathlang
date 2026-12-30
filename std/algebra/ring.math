@@ -1,0 +1,264 @@
+import "std/algebra/ring.mspec";
+
+proof std.algebra.ring.r_pow_one (a: R) |- a ^ 1 = a := by {
+    calc {
+        a ^ 1 = a ^ 0 * a by { rw r_pow_succ; };
+              = 1 * a     by { rw r_pow_zero; };
+              = a         by { rw r_one_mul; };
+    };
+};
+
+proof std.algebra.ring.r_pow_two (a: R) |- a ^ 2 = a * a := by {
+    calc {
+        a ^ 2 = a ^ 1 * a by { rw r_pow_succ; };
+              = a * a     by { rw r_pow_one; };
+    };
+};
+
+proof std.algebra.ring.r_pow_three (a: R) |- a ^ 3 = (a * a) * a := by {
+    calc {
+        a ^ 3 = a ^ 2 * a   by { rw r_pow_succ; };
+              = (a * a) * a by { rw r_pow_two; };
+    };
+};
+
+proof std.algebra.ring.r_two_mul (a: R) |- 2 * a = a + a := by {
+    calc {
+        2 * a = (1 + 1) * a by { rw r_succ_eq(1); };
+              = 1 * a + 1 * a by { rw r_mul_add_r; };
+              = a + 1 * a   by { rw r_one_mul; };
+              = a + a       by { rw r_one_mul; };
+    };
+};
+
+proof std.algebra.ring.r_add_neg_l (a: R) |- (-a) + a = 0 := by {
+    calc {
+        (-a) + a = a + (-a) by { rw r_add_comm; };
+                 = 0        by { rw r_add_neg_r; };
+    };
+};
+
+// Difference of squares: (a + b) * (a - b) = a^2 - b^2
+proof std.algebra.ring.diff_of_squares (a: R) (b: R) |- (a + b) * (a - b) = a^2 - b^2 := by {
+    calc {
+        (a + b) * (a - b) = (a + b) * (a + (-b))                  by { rw r_sub_def; };
+                          = (a + b) * a + (a + b) * (-b)          by { rw r_mul_add_l; };
+                          = (a * a + b * a) + (a + b) * (-b)      by { rw r_mul_add_r; };
+                          = (a * a + b * a) + (a * (-b) + b * (-b)) by { rw r_mul_add_r; };
+                          = (a * a + a * b) + (a * (-b) + b * (-b)) by { rw r_mul_comm(b, a); };
+                          = (a * a + a * b) + (-(a * b) + b * (-b)) by { rw r_mul_neg_r(a, b); };
+                          = (a * a + a * b) + (-(a * b) + (-(b * b))) by { rw r_mul_neg_r(b, b); };
+                          = a * a + (a * b + (-(a * b) + (-(b * b)))) by { rw r_add_assoc; };
+                          = a * a + ((a * b + (-(a * b))) + (-(b * b))) by { rw <- r_add_assoc; };
+                          = a * a + (0 + (-(b * b)))              by { rw r_add_neg_r; };
+                          = a * a + (-(b * b))                    by { rw r_zero_add; };
+                          = a^2 + (-(b * b))                      by { rw <- r_pow_two; };
+                          = a^2 + (-(b^2))                        by { rw <- r_pow_two; };
+                          = a^2 - b^2                             by { rw <- r_sub_def; };
+    };
+};
+
+// Binomial square (sum): (a + b)^2 = a^2 + 2 * a * b + b^2
+proof std.algebra.ring.binomial_sq_add (a: R) (b: R) |- (a + b)^2 = a^2 + 2 * a * b + b^2 := by {
+    calc {
+        (a + b)^2 = (a + b) * (a + b)                     by { rw r_pow_two; };
+                  = (a + b) * a + (a + b) * b             by { rw r_mul_add_l; };
+                  = (a * a + b * a) + (a + b) * b         by { rw r_mul_add_r; };
+                  = (a * a + b * a) + (a * b + b * b)     by { rw r_mul_add_r; };
+                  = (a * a + a * b) + (a * b + b * b)     by { rw r_mul_comm(b, a); };
+                  = a * a + (a * b + (a * b + b * b))     by { rw r_add_assoc; };
+                  = a * a + ((a * b + a * b) + b * b)     by { rw <- r_add_assoc; };
+                  = (a * a + (a * b + a * b)) + b * b     by { rw <- r_add_assoc; };
+                  = (a * a + 2 * (a * b)) + b * b         by { rw <- r_two_mul(a * b); };
+                  = (a * a + (2 * a) * b) + b * b         by { rw <- r_mul_assoc(2, a, b); };
+                  = (a^2 + 2 * a * b) + b * b             by { rw <- r_pow_two(a); };
+                  = a^2 + 2 * a * b + b^2                 by { rw <- r_pow_two(b); };
+    };
+};
+
+// Binomial square (difference): (a - b)^2 = a^2 - 2 * a * b + b^2
+proof std.algebra.ring.binomial_sq_sub (a: R) (b: R) |- (a - b)^2 = a^2 - 2 * a * b + b^2 := by {
+    calc {
+        (a - b)^2 = (a + (-b))^2                               by { rw r_sub_def; };
+                  = a^2 + 2 * a * (-b) + (-b)^2                by { rw binomial_sq_add(a, -b); };
+                  = a^2 + (-(2 * a * b)) + (-b)^2              by { rw r_mul_neg_r(2 * a, b); };
+                  = a^2 + (-(2 * a * b)) + ((-b) * (-b))       by { rw r_pow_two(-b); };
+                  = a^2 + (-(2 * a * b)) + b * b               by { rw r_neg_mul_neg(b, b); };
+                  = a^2 + (-(2 * a * b)) + b^2                 by { rw <- r_pow_two(b); };
+                  = a^2 - 2 * a * b + b^2                      by { rw <- r_sub_def(a^2, 2 * a * b); };
+    };
+};
+
+// Sum of cubes: (a + b) * (a^2 - a * b + b^2) = a^3 + b^3
+proof std.algebra.ring.sum_of_cubes (a: R) (b: R) |- (a + b) * (a^2 - a * b + b^2) = a^3 + b^3 := by {
+    calc {
+        (a + b) * (a^2 - a * b + b^2)
+          = a * (a^2 - a * b + b^2) + b * (a^2 - a * b + b^2)                       by { rw r_mul_add_r; };
+          = (a * (a^2 - a * b) + a * b^2) + b * (a^2 - a * b + b^2)                 by { rw r_mul_add_l; };
+          = (a * (a^2 - a * b) + a * b^2) + (b * (a^2 - a * b) + b * b^2)           by { rw r_mul_add_l; };
+          = (a * (a^2 + (-(a * b))) + a * b^2) + (b * (a^2 - a * b) + b * b^2)      by { rw r_sub_def(a^2, a * b); };
+          = (a * (a^2 + (-(a * b))) + a * b^2) + (b * (a^2 + (-(a * b))) + b * b^2) by { rw r_sub_def(a^2, a * b); };
+          = ((a * a^2 + a * (-(a * b))) + a * b^2) + (b * (a^2 + (-(a * b))) + b * b^2) by { rw r_mul_add_l; };
+          = ((a * a^2 + a * (-(a * b))) + a * b^2) + ((b * a^2 + b * (-(a * b))) + b * b^2) by { rw r_mul_add_l; };
+          = ((a * a^2 + (-(a * (a * b)))) + a * b^2) + ((b * a^2 + b * (-(a * b))) + b * b^2) by { rw r_mul_neg_r; };
+          = ((a * a^2 + (-(a * (a * b)))) + a * b^2) + ((b * a^2 + (-(b * (a * b)))) + b * b^2) by { rw r_mul_neg_r; };
+          = ((a * a^2 + (-((a * a) * b))) + a * b^2) + ((b * a^2 + (-(b * (a * b)))) + b * b^2) by { rw <- r_mul_assoc(a, a, b); };
+          = ((a * a^2 + (-(a^2 * b))) + a * b^2) + ((b * a^2 + (-(b * (a * b)))) + b * b^2) by { rw <- r_pow_two(a); };
+          = ((a * a^2 + (-(a^2 * b))) + a * b^2) + ((a^2 * b + (-(b * (a * b)))) + b * b^2) by { rw r_mul_comm(b, a^2); };
+          = ((a * a^2 + (-(a^2 * b))) + a * b^2) + ((a^2 * b + (-((b * a) * b))) + b * b^2) by { rw <- r_mul_assoc(b, a, b); };
+          = ((a * a^2 + (-(a^2 * b))) + a * b^2) + ((a^2 * b + (-((a * b) * b))) + b * b^2) by { rw r_mul_comm(b, a); };
+          = ((a * a^2 + (-(a^2 * b))) + a * b^2) + ((a^2 * b + (-(a * (b * b)))) + b * b^2) by { rw r_mul_assoc(a, b, b); };
+          = ((a * a^2 + (-(a^2 * b))) + a * b^2) + ((a^2 * b + (-(a * b^2))) + b * b^2) by { rw <- r_pow_two(b); };
+          = (((a * a^2 + (-(a^2 * b))) + a * b^2) + (a^2 * b + (-(a * b^2)))) + b * b^2 by { rw <- r_add_assoc((a * a^2 + (-(a^2 * b))) + a * b^2, a^2 * b + (-(a * b^2)), b * b^2); };
+          = ((a * a^2 + (-(a^2 * b))) + (a * b^2 + (a^2 * b + (-(a * b^2))))) + b * b^2 by { rw r_add_assoc(a * a^2 + (-(a^2 * b)), a * b^2, a^2 * b + (-(a * b^2))); };
+          = (a * a^2 + ((-(a^2 * b)) + (a * b^2 + (a^2 * b + (-(a * b^2)))))) + b * b^2 by { rw r_add_assoc(a * a^2, -(a^2 * b), a * b^2 + (a^2 * b + (-(a * b^2)))); };
+          = (a * a^2 + ((-(a^2 * b)) + ((a^2 * b + (-(a * b^2))) + a * b^2))) + b * b^2 by { rw r_add_comm(a * b^2, a^2 * b + (-(a * b^2))); };
+          = (a * a^2 + ((-(a^2 * b)) + (a^2 * b + ((-(a * b^2)) + a * b^2)))) + b * b^2 by { rw r_add_assoc(a^2 * b, -(a * b^2), a * b^2); };
+          = (a * a^2 + ((-(a^2 * b)) + (a^2 * b + 0))) + b * b^2 by { rw r_add_neg_l(a * b^2); };
+          = (a * a^2 + ((-(a^2 * b)) + a^2 * b)) + b * b^2 by { rw r_add_zero(a^2 * b); };
+          = (a * a^2 + 0) + b * b^2 by { rw r_add_neg_l(a^2 * b); };
+          = a * a^2 + b * b^2 by { rw r_add_zero(a * a^2); };
+          = a^2 * a + b * b^2 by { rw r_mul_comm(a, a^2); };
+          = a^2 * a + b^2 * b by { rw r_mul_comm(b, b^2); };
+          = a^3 + b^2 * b by { rw <- r_pow_succ(a, 2); };
+          = a^3 + b^3 by { rw <- r_pow_succ(b, 2); };
+    };
+};
+
+// Helper: cancel matching middle +X / -X terms cleanly for Brahmagupta-Fibonacci
+// Direct 1-theorem proof of Brahmagupta-Fibonacci identity:
+// (a^2 + b^2) * (c^2 + d^2) = (a*c - b*d)^2 + (a*d + b*c)^2
+proof std.algebra.ring.brahmagupta_fibonacci (a: R) (b: R) (c: R) (d: R)
+    |- (a^2 + b^2) * (c^2 + d^2) = (a * c - b * d)^2 + (a * d + b * c)^2 := by {
+    have h_rhs: (a * c - b * d)^2 + (a * d + b * c)^2
+        = ((a * c)^2 + (b * d)^2) + ((a * d)^2 + (b * c)^2) := by {
+        calc {
+            (a * c - b * d)^2 + (a * d + b * c)^2
+              = ((a * c)^2 - 2 * (a * c) * (b * d) + (b * d)^2) + (a * d + b * c)^2 by { rw binomial_sq_sub(a * c, b * d); };
+              = ((a * c)^2 - 2 * (a * c) * (b * d) + (b * d)^2) + ((a * d)^2 + 2 * (a * d) * (b * c) + (b * c)^2) by { rw binomial_sq_add(a * d, b * c); };
+              = ((a * c)^2 + (-(2 * (a * c) * (b * d))) + (b * d)^2) + ((a * d)^2 + 2 * (a * d) * (b * c) + (b * c)^2) by { rw r_sub_def((a * c)^2, 2 * (a * c) * (b * d)); };
+              = ((a * c)^2 + (-(2 * (a * c) * (b * d))) + (b * d)^2) + ((a * d)^2 + 2 * ((a * d) * (b * c)) + (b * c)^2) by { rw r_mul_assoc(2, a * d, b * c); };
+              = ((a * c)^2 + (-(2 * ((a * c) * (b * d)))) + (b * d)^2) + ((a * d)^2 + 2 * ((a * d) * (b * c)) + (b * c)^2) by { rw r_mul_assoc(2, a * c, b * d); };
+              = ((a * c)^2 + (-(2 * (a * (c * (b * d))))) + (b * d)^2) + ((a * d)^2 + 2 * ((a * d) * (b * c)) + (b * c)^2) by { rw r_mul_assoc(a, c, b * d); };
+              = ((a * c)^2 + (-(2 * (a * ((c * b) * d)))) + (b * d)^2) + ((a * d)^2 + 2 * ((a * d) * (b * c)) + (b * c)^2) by { rw <- r_mul_assoc(c, b, d); };
+              = ((a * c)^2 + (-(2 * (a * ((b * c) * d)))) + (b * d)^2) + ((a * d)^2 + 2 * ((a * d) * (b * c)) + (b * c)^2) by { rw r_mul_comm(c, b); };
+              = ((a * c)^2 + (-(2 * (a * (d * (b * c))))) + (b * d)^2) + ((a * d)^2 + 2 * ((a * d) * (b * c)) + (b * c)^2) by { rw r_mul_comm(b * c, d); };
+              = ((a * c)^2 + (-(2 * ((a * d) * (b * c)))) + (b * d)^2) + ((a * d)^2 + 2 * ((a * d) * (b * c)) + (b * c)^2) by { rw <- r_mul_assoc(a, d, b * c); };
+              = (((a * c)^2 + (-(2 * ((a * d) * (b * c))))) + (b * d)^2) + ((a * d)^2 + (2 * ((a * d) * (b * c)) + (b * c)^2)) by { rw r_add_assoc((a * d)^2, 2 * ((a * d) * (b * c)), (b * c)^2); };
+              = ((a * c)^2 + ((-(2 * ((a * d) * (b * c)))) + (b * d)^2)) + ((a * d)^2 + (2 * ((a * d) * (b * c)) + (b * c)^2)) by { rw r_add_assoc((a * c)^2, -(2 * ((a * d) * (b * c))), (b * d)^2); };
+              = ((a * c)^2 + ((b * d)^2 + (-(2 * ((a * d) * (b * c)))))) + ((a * d)^2 + (2 * ((a * d) * (b * c)) + (b * c)^2)) by { rw r_add_comm(-(2 * ((a * d) * (b * c))), (b * d)^2); };
+              = ((a * c)^2 + ((b * d)^2 + (-(2 * ((a * d) * (b * c)))))) + ((a * d)^2 + ((b * c)^2 + 2 * ((a * d) * (b * c)))) by { rw r_add_comm(2 * ((a * d) * (b * c)), (b * c)^2); };
+              = ((a * c)^2 + ((b * d)^2 + (-(2 * ((a * d) * (b * c)))))) + (((a * d)^2 + (b * c)^2) + 2 * ((a * d) * (b * c))) by { rw <- r_add_assoc((a * d)^2, (b * c)^2, 2 * ((a * d) * (b * c))); };
+              = (((a * c)^2 + (b * d)^2) + (-(2 * ((a * d) * (b * c))))) + ((a * d)^2 + (b * c)^2 + 2 * ((a * d) * (b * c))) by { rw <- r_add_assoc((a * c)^2, (b * d)^2, -(2 * ((a * d) * (b * c)))); };
+              = (((a * c)^2 + (b * d)^2) + (-(2 * ((a * d) * (b * c))))) + (2 * ((a * d) * (b * c)) + ((a * d)^2 + (b * c)^2)) by { rw r_add_comm((a * d)^2 + (b * c)^2, 2 * ((a * d) * (b * c))); };
+              = ((a * c)^2 + (b * d)^2) + ((-(2 * ((a * d) * (b * c)))) + (2 * ((a * d) * (b * c)) + ((a * d)^2 + (b * c)^2))) by { rw r_add_assoc; };
+              = ((a * c)^2 + (b * d)^2) + (((-(2 * ((a * d) * (b * c)))) + 2 * ((a * d) * (b * c))) + ((a * d)^2 + (b * c)^2)) by { rw <- r_add_assoc; };
+              = ((a * c)^2 + (b * d)^2) + (0 + ((a * d)^2 + (b * c)^2)) by { rw r_add_neg_l; };
+              = ((a * c)^2 + (b * d)^2) + ((a * d)^2 + (b * c)^2) by { rw r_zero_add; };
+        };
+    };
+    have h_sq: (a * c)^2 = a^2 * c^2 := by {
+        calc {
+            (a * c)^2 = (a * c) * (a * c) by { rw r_pow_two; };
+                      = a * (c * (a * c)) by { rw r_mul_assoc; };
+                      = a * ((c * a) * c) by { rw <- r_mul_assoc(c, a, c); };
+                      = a * ((a * c) * c) by { rw r_mul_comm(c, a); };
+                      = a * (a * (c * c)) by { rw r_mul_assoc(a, c, c); };
+                      = (a * a) * (c * c) by { rw <- r_mul_assoc; };
+                      = a^2 * (c * c)     by { rw <- r_pow_two(a); };
+                      = a^2 * c^2         by { rw <- r_pow_two(c); };
+        };
+    };
+    have h_bd: (b * d)^2 = b^2 * d^2 := by {
+        calc {
+            (b * d)^2 = (b * d) * (b * d) by { rw r_pow_two; };
+                      = b * (d * (b * d)) by { rw r_mul_assoc; };
+                      = b * ((d * b) * d) by { rw <- r_mul_assoc(d, b, d); };
+                      = b * ((b * d) * d) by { rw r_mul_comm(d, b); };
+                      = b * (b * (d * d)) by { rw r_mul_assoc(b, d, d); };
+                      = (b * b) * (d * d) by { rw <- r_mul_assoc; };
+                      = b^2 * (d * d)     by { rw <- r_pow_two(b); };
+                      = b^2 * d^2         by { rw <- r_pow_two(d); };
+        };
+    };
+    have h_ad: (a * d)^2 = a^2 * d^2 := by {
+        calc {
+            (a * d)^2 = (a * d) * (a * d) by { rw r_pow_two; };
+                      = a * (d * (a * d)) by { rw r_mul_assoc; };
+                      = a * ((d * a) * d) by { rw <- r_mul_assoc(d, a, d); };
+                      = a * ((a * d) * d) by { rw r_mul_comm(d, a); };
+                      = a * (a * (d * d)) by { rw r_mul_assoc(a, d, d); };
+                      = (a * a) * (d * d) by { rw <- r_mul_assoc; };
+                      = a^2 * (d * d)     by { rw <- r_pow_two(a); };
+                      = a^2 * d^2         by { rw <- r_pow_two(d); };
+        };
+    };
+    have h_bc: (b * c)^2 = b^2 * c^2 := by {
+        calc {
+            (b * c)^2 = (b * c) * (b * c) by { rw r_pow_two; };
+                      = b * (c * (b * c)) by { rw r_mul_assoc; };
+                      = b * ((c * b) * c) by { rw <- r_mul_assoc(c, b, c); };
+                      = b * ((b * c) * c) by { rw r_mul_comm(c, b); };
+                      = b * (b * (c * c)) by { rw r_mul_assoc(b, c, c); };
+                      = (b * b) * (c * c) by { rw <- r_mul_assoc; };
+                      = b^2 * (c * c)     by { rw <- r_pow_two(b); };
+                      = b^2 * c^2         by { rw <- r_pow_two(c); };
+        };
+    };
+    calc {
+        (a^2 + b^2) * (c^2 + d^2)
+          = a^2 * (c^2 + d^2) + b^2 * (c^2 + d^2)             by { rw r_mul_add_r; };
+          = (a^2 * c^2 + a^2 * d^2) + b^2 * (c^2 + d^2)       by { rw r_mul_add_l; };
+          = (a^2 * c^2 + a^2 * d^2) + (b^2 * c^2 + b^2 * d^2) by { rw r_mul_add_l; };
+          = a^2 * c^2 + (a^2 * d^2 + (b^2 * c^2 + b^2 * d^2)) by { rw r_add_assoc; };
+          = a^2 * c^2 + ((b^2 * c^2 + b^2 * d^2) + a^2 * d^2) by { rw r_add_comm(a^2 * d^2, b^2 * c^2 + b^2 * d^2); };
+          = a^2 * c^2 + ((b^2 * d^2 + b^2 * c^2) + a^2 * d^2) by { rw r_add_comm(b^2 * c^2, b^2 * d^2); };
+          = a^2 * c^2 + (b^2 * d^2 + (b^2 * c^2 + a^2 * d^2)) by { rw r_add_assoc(b^2 * d^2, b^2 * c^2, a^2 * d^2); };
+          = (a^2 * c^2 + b^2 * d^2) + (b^2 * c^2 + a^2 * d^2) by { rw <- r_add_assoc; };
+          = (a^2 * c^2 + b^2 * d^2) + (a^2 * d^2 + b^2 * c^2) by { rw r_add_comm(b^2 * c^2, a^2 * d^2); };
+          = ((a * c)^2 + b^2 * d^2) + (a^2 * d^2 + b^2 * c^2) by { rw <- h_sq; };
+          = ((a * c)^2 + (b * d)^2) + (a^2 * d^2 + b^2 * c^2) by { rw <- h_bd; };
+          = ((a * c)^2 + (b * d)^2) + ((a * d)^2 + b^2 * c^2) by { rw <- h_ad; };
+          = ((a * c)^2 + (b * d)^2) + ((a * d)^2 + (b * c)^2) by { rw <- h_bc; };
+          = (a * c - b * d)^2 + (a * d + b * c)^2             by { rw <- h_rhs; };
+    };
+};
+
+// Euclid's Pythagorean triple identity: (m^2 + n^2)^2 = (m^2 - n^2)^2 + (2 * m * n)^2
+proof std.algebra.ring.euclid_pythagorean (m: R) (n: R)
+    |- (m^2 + n^2)^2 = (m^2 - n^2)^2 + (2 * m * n)^2 := by {
+    have h_mid: (2 * m * n)^2 = 2 * m^2 * n^2 + 2 * m^2 * n^2 := by {
+        calc {
+            (2 * m * n)^2 = (2 * m * n) * (2 * m * n)     by { rw r_pow_two; };
+                          = ((2 * m) * n) * (2 * m * n)   by { refl; };
+                          = (2 * m) * (n * ((2 * m) * n)) by { rw r_mul_assoc; };
+                          = (2 * m) * (((2 * m) * n) * n) by { rw r_mul_comm(n, (2 * m) * n); };
+                          = (2 * m) * ((2 * m) * (n * n)) by { rw r_mul_assoc(2 * m, n, n); };
+                          = ((2 * m) * (2 * m)) * (n * n) by { rw <- r_mul_assoc(2 * m, 2 * m, n * n); };
+                          = ((2 * m) * (2 * m)) * n^2     by { rw <- r_pow_two(n); };
+                          = (2 * (m * (2 * m))) * n^2     by { rw r_mul_assoc(2, m, 2 * m); };
+                          = (2 * ((2 * m) * m)) * n^2     by { rw r_mul_comm(m, 2 * m); };
+                          = (2 * (2 * (m * m))) * n^2     by { rw r_mul_assoc(2, m, m); };
+                          = (2 * (2 * m^2)) * n^2         by { rw <- r_pow_two(m); };
+                          = ((2 * m^2) + (2 * m^2)) * n^2 by { rw r_two_mul(2 * m^2); };
+                          = 2 * m^2 * n^2 + 2 * m^2 * n^2 by { rw r_mul_add_r; };
+        };
+    };
+    calc {
+        (m^2 + n^2)^2
+          = (m^2)^2 + 2 * m^2 * n^2 + (n^2)^2                                     by { rw binomial_sq_add(m^2, n^2); };
+          = (m^2)^2 + (2 * m^2 * n^2 + (n^2)^2)                                   by { rw r_add_assoc((m^2)^2, 2 * m^2 * n^2, (n^2)^2); };
+          = (m^2)^2 + ((n^2)^2 + 2 * m^2 * n^2)                                   by { rw r_add_comm(2 * m^2 * n^2, (n^2)^2); };
+          = ((m^2)^2 + (n^2)^2) + 2 * m^2 * n^2                                   by { rw <- r_add_assoc((m^2)^2, (n^2)^2, 2 * m^2 * n^2); };
+          = ((m^2)^2 + (n^2)^2) + (0 + 2 * m^2 * n^2)                             by { rw <- r_zero_add(2 * m^2 * n^2); };
+          = ((m^2)^2 + (n^2)^2) + (((-(2 * m^2 * n^2)) + 2 * m^2 * n^2) + 2 * m^2 * n^2) by { rw <- r_add_neg_l(2 * m^2 * n^2); };
+          = ((m^2)^2 + (n^2)^2) + ((-(2 * m^2 * n^2)) + (2 * m^2 * n^2 + 2 * m^2 * n^2)) by { rw r_add_assoc; };
+          = (((m^2)^2 + (n^2)^2) + (-(2 * m^2 * n^2))) + (2 * m^2 * n^2 + 2 * m^2 * n^2) by { rw <- r_add_assoc; };
+          = ((m^2)^2 + ((n^2)^2 + (-(2 * m^2 * n^2)))) + (2 * m^2 * n^2 + 2 * m^2 * n^2) by { rw r_add_assoc((m^2)^2, (n^2)^2, -(2 * m^2 * n^2)); };
+          = ((m^2)^2 + ((-(2 * m^2 * n^2)) + (n^2)^2)) + (2 * m^2 * n^2 + 2 * m^2 * n^2) by { rw r_add_comm((n^2)^2, -(2 * m^2 * n^2)); };
+          = (((m^2)^2 + (-(2 * m^2 * n^2))) + (n^2)^2) + (2 * m^2 * n^2 + 2 * m^2 * n^2) by { rw <- r_add_assoc; };
+          = ((m^2)^2 - 2 * m^2 * n^2 + (n^2)^2) + (2 * m^2 * n^2 + 2 * m^2 * n^2) by { rw <- r_sub_def((m^2)^2, 2 * m^2 * n^2); };
+          = (m^2 - n^2)^2 + (2 * m^2 * n^2 + 2 * m^2 * n^2)                       by { rw <- binomial_sq_sub(m^2, n^2); };
+          = (m^2 - n^2)^2 + (2 * m * n)^2                                         by { rw <- h_mid; };
+    };
+};

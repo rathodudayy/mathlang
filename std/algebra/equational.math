@@ -1,0 +1,53 @@
+import "std/algebra/equational.mspec";
+
+// Zero law_assoc / law_comm axioms used in the first 4 implication theorems!
+proof std.algebra.equational.eq_const_implies_assoc (a: M) (b: M) (c: M) (k: M)
+    [h1: a * b = k] [h2: k * c = k] [h3: b * c = k] [h4: a * k = k]
+    |- (a * b) * c = a * (b * c) := by {
+    calc {
+        (a * b) * c = k * c       by { rw h1; };
+                    = k           by { rw h2; };
+                    = a * k       by { rw <- h4; };
+                    = a * (b * c) by { rw <- h3; };
+    };
+};
+
+proof std.algebra.equational.eq_comm_lid_implies_rid (a: M)
+    [hcomm: a * id_elem = id_elem * a] [hlid: id_elem * a = a]
+    |- a * id_elem = a := by {
+    calc {
+        a * id_elem = id_elem * a by { rw hcomm; };
+                    = a           by { rw hlid; };
+    };
+};
+
+proof std.algebra.equational.eq_left_proj_implies_assoc (a: M) (b: M) (c: M)
+    [h1: a * b = a] [h2: a * c = a] [h3: a * (b * c) = a]
+    |- (a * b) * c = a * (b * c) := by {
+    calc {
+        (a * b) * c = a * c       by { rw h1; };
+                    = a           by { rw h2; };
+                    = a * (b * c) by { rw <- h3; };
+    };
+};
+
+proof std.algebra.equational.eq_left_proj_rectangular (a: M) (b: M)
+    [h1: a * b = a] [h2: a * a = a]
+    |- (a * b) * a = a := by {
+    calc {
+        (a * b) * a = a * a by { rw h1; };
+                    = a     by { rw h2; };
+    };
+};
+
+// Explicitly pulls in law_assoc + law_comm (visible in VerifyReceipt!)
+proof std.algebra.equational.eq_medial_from_comm_assoc (a: M) (b: M) (c: M) (d: M)
+    |- (a * b) * (c * d) = (a * c) * (b * d) := by {
+    calc {
+        (a * b) * (c * d) = a * (b * (c * d)) by { rw law_assoc; };
+                          = a * ((b * c) * d) by { rw <- law_assoc; };
+                          = a * ((c * b) * d) by { rw law_comm(b, c); };
+                          = a * (c * (b * d)) by { rw law_assoc; };
+                          = (a * c) * (b * d) by { rw <- law_assoc; };
+    };
+};

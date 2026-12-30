@@ -1,0 +1,31 @@
+import "std/core/nat.mspec";
+
+proof std.core.nat.add_one_eq_succ (a: Nat) |- a + 1 = succ(a) := by {
+    calc {
+        a + 1 = succ(a + 0) by { rw add_succ; };
+              = succ(a)     by { rw add_zero; };
+    };
+};
+
+proof std.core.nat.pow_one (a: Nat) |- a ^ 1 = a := by {
+    calc {
+        a ^ 1 = a ^ 0 * a by { rw pow_succ; };
+              = 1 * a     by { rw pow_zero; };
+              = a         by { rw one_mul; };
+    };
+};
+
+proof std.core.nat.pow_two (a: Nat) |- a ^ 2 = a * a := by {
+    calc {
+        a ^ 2 = a ^ 1 * a by { rw pow_succ; };
+              = a * a     by { rw pow_one; };
+    };
+};
+
+proof std.core.nat.two_mul (a: Nat) |- 2 * a = a + a := by {
+    calc {
+        2 * a = a * 2     by { rw mul_comm; };
+              = a * 1 + a by { rw mul_succ; };
+              = a + a     by { rw mul_one; };
+    };
+};

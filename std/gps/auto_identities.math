@@ -1,0 +1,27 @@
+import "std/gps/auto_identities.mspec";
+
+proof std.gps.auto_identities.auto_gnomon_id (s: Nat) |- s^2 + gnomon(s) = (s + 1)^2 := by {
+    unfold gnomon;
+    nat_ring;
+};
+proof std.gps.auto_identities.auto_gnomon_step (s: Nat) |- gnomon(s + 1) = gnomon(s) + 2 := by {
+    unfold gnomon;
+    nat_ring;
+};
+proof std.gps.auto_identities.auto_pronic_step (s: Nat) |- pronic(s + 1) = pronic(s) + 2 * (s + 1) := by {
+    unfold pronic;
+    nat_ring;
+};
+proof std.gps.auto_identities.auto_triple_chamber (s: Nat) |- s^2 + gnomon(s) + gnomon(s + 1) + gnomon(s + 2) = (s + 3)^2 := by {
+    unfold gnomon;
+    nat_ring;
+};
+proof std.gps.auto_identities.auto_gnomon_sq (s: Nat) |- gnomon(s)^2 = 4 * pronic(s) + 1 := by {
+    unfold gnomon;
+    unfold pronic;
+    nat_ring;
+};
+proof std.gps.auto_identities.auto_tri_sum (n: Nat) |- tri_double(n) + 2 * (n + 1) = tri_double(n + 1) := by {
+    unfold tri_double;
+    nat_ring;
+};

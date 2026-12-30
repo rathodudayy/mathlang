@@ -1,0 +1,145 @@
+// examples/equational_explorer.math
+// Exhaustively enumerates all finite magmas of order n = 2 (16 tables) and checks
+// equational laws (associativity, commutativity, idempotence, left-projection, constant law)
+// alongside the symbolic implication theorems in `std/algebra/equational.mspec`.
+
+pure fn magma_eval(table: i64, n: i64, x: i64, y: i64) -> i64 {
+    let shift: i64 = x * n + y;
+    let mut t: i64 = table;
+    let mut k: i64 = 0;
+    while k < shift {
+        t = t / n;
+        k += 1;
+    }
+    return t % n;
+}
+
+pure fn is_assoc(table: i64, n: i64) -> Bool {
+    let mut a: i64 = 0;
+    while a < n {
+        let mut b: i64 = 0;
+        while b < n {
+            let mut c: i64 = 0;
+            while c < n {
+                let lhs: i64 = magma_eval(table, n, magma_eval(table, n, a, b), c);
+                let rhs: i64 = magma_eval(table, n, a, magma_eval(table, n, b, c));
+                if lhs != rhs { return false; }
+                c += 1;
+            }
+            b += 1;
+        }
+        a += 1;
+    }
+    return true;
+}
+
+pure fn is_comm(table: i64, n: i64) -> Bool {
+    let mut a: i64 = 0;
+    while a < n {
+        let mut b: i64 = 0;
+        while b < n {
+            if magma_eval(table, n, a, b) != magma_eval(table, n, b, a) { return false; }
+            b += 1;
+        }
+        a += 1;
+    }
+    return true;
+}
+
+pure fn is_medial(table: i64, n: i64) -> Bool {
+    let mut a: i64 = 0;
+    while a < n {
+        let mut b: i64 = 0;
+        while b < n {
+            let mut c: i64 = 0;
+            while c < n {
+                let mut d: i64 = 0;
+                while d < n {
+                    let lhs: i64 = magma_eval(table, n, magma_eval(table, n, a, b), magma_eval(table, n, c, d));
+                    let rhs: i64 = magma_eval(table, n, magma_eval(table, n, a, c), magma_eval(table, n, b, d));
+                    if lhs != rhs { return false; }
+                    d += 1;
+                }
+                c += 1;
+            }
+            b += 1;
+        }
+        a += 1;
+    }
+    return true;
+}
+
+pure fn is_left_proj(table: i64, n: i64) -> Bool {
+    let mut a: i64 = 0;
+    while a < n {
+        let mut b: i64 = 0;
+        while b < n {
+            if magma_eval(table, n, a, b) != a { return false; }
+            b += 1;
+        }
+        a += 1;
+    }
+    return true;
+}
+
+pure fn is_const(table: i64, n: i64) -> Bool {
+    let c: i64 = magma_eval(table, n, 0, 0);
+    let mut a: i64 = 0;
+    while a < n {
+        let mut b: i64 = 0;
+        while b < n {
+            if magma_eval(table, n, a, b) != c { return false; }
+            b += 1;
+        }
+        a += 1;
+    }
+    return true;
+}
+
+fn main() {
+    let n: i64 = 2;
+    let total: i64 = 16; // 2^(2*2) = 16 order-2 magmas
+    let mut assoc_cnt: i64 = 0;
+    let mut comm_cnt: i64 = 0;
+    let mut medial_cnt: i64 = 0;
+    let mut const_not_assoc: i64 = 0;
+    let mut lproj_not_assoc: i64 = 0;
+    let mut ca_not_medial: i64 = 0;
+
+    let mut t: i64 = 0;
+    while t < total {
+        let a: Bool = is_assoc(t, n);
+        let c: Bool = is_comm(t, n);
+        let m: Bool = is_medial(t, n);
+        let lp: Bool = is_left_proj(t, n);
+        let k: Bool = is_const(t, n);
+        if a { assoc_cnt += 1; }
+        if c { comm_cnt += 1; }
+        if m { medial_cnt += 1; }
+        if k && !a { const_not_assoc += 1; }
+        if lp && !a { lproj_not_assoc += 1; }
+        if c && a && !m { ca_not_medial += 1; }
+        t += 1;
+    }
+    println("Order-2 magmas scanned: " + str(total));
+    println("  Associative: " + str(assoc_cnt) + ", Commutative: " + str(comm_cnt) + ", Medial: " + str(medial_cnt));
+    println("  Countermodels (const => assoc): " + str(const_not_assoc));
+    println("  Countermodels (left_proj => assoc): " + str(lproj_not_assoc));
+    println("  Countermodels (comm+assoc => medial): " + str(ca_not_medial));
+    // Explicit order-3 cyclic addition table check: (a + b) mod 3 is associative & medial!
+    let mut ord3_ok: Bool = true;
+    let mut x: i64 = 0;
+    while x < 3 {
+        let mut y: i64 = 0;
+        while y < 3 {
+            let mut z: i64 = 0;
+            while z < 3 {
+                if (((x + y) % 3) + z) % 3 != (x + ((y + z) % 3)) % 3 { ord3_ok = false; }
+                z += 1;
+            }
+            y += 1;
+        }
+        x += 1;
+    }
+    println("Order-3 Z/3Z additive magma associative: " + str(ord3_ok));
+}

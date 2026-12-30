@@ -1,0 +1,25 @@
+[package]
+name = "mathv-rs"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Independent Rust Layer 0 verification kernel for MathLang (no_std core, native + WASM)."
+
+[features]
+default = ["std"]
+std = []
+
+[lib]
+name = "mathv_rs"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "mathv-rs"
+path = "src/main.rs"
+required-features = ["std"]
+
+[profile.release]
+opt-level = 3
+lto = true
+panic = "abort"

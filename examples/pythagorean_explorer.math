@@ -1,0 +1,43 @@
+// examples/pythagorean_explorer.math
+// Generates primitive Pythagorean triples via Euclid's formula using exact Int,
+// paired with the machine-verified identity `std.algebra.ring.euclid_pythagorean`.
+import "std/math/number_theory.math";
+
+pure fn is_primitive_triple(m: Int, n: Int) -> Bool {
+    if nt_gcd(m, n) != Int(1) { return false; }
+    return (m - n) % Int(2) == Int(1);
+}
+
+fn main() {
+    let mut found: i64 = 0;
+    let mut m_i: i64 = 2;
+    while m_i <= 10 {
+        let mut n_i: i64 = 1;
+        while n_i < m_i {
+            let m: Int = Int(m_i);
+            let n: Int = Int(n_i);
+            if is_primitive_triple(m, n) {
+                let a: Int = m * m - n * n;
+                let b: Int = Int(2) * m * n;
+                let c: Int = m * m + n * n;
+                let ok: Bool = (a * a + b * b) == (c * c);
+                if found < 8 {
+                    println("(" + str(m) + ", " + str(n) + ") -> (" + str(a) + ", " + str(b) + ", " + str(c) + ")  check=" + str(ok));
+                }
+                found += 1;
+            }
+            n_i += 1;
+        }
+        m_i += 1;
+    }
+    // Verify a giant triple well beyond 64-bit integers
+    let bm: Int = Int(1000000000000);
+    let bn: Int = Int(999999999999);
+    let ba: Int = bm * bm - bn * bn;
+    let bb: Int = Int(2) * bm * bn;
+    let bc: Int = bm * bm + bn * bn;
+    println("Primitive triples (m<=10): " + str(found));
+    println("Big triple check (m=10^12, n=10^12-1): " + str((ba * ba + bb * bb) == (bc * bc)));
+    println("mod_pow(2, 100, 1000000007) = " + str(mod_pow(Int(2), Int(100), Int(1000000007))));
+    println("is_square(144) = " + str(is_square(Int(144))) + ", euler_totient(12) = " + str(euler_totient(Int(12))));
+}

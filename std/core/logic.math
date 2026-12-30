@@ -1,0 +1,14 @@
+import "std/core/logic.mspec";
+
+proof std.core.logic.imp_self (p: Prop) |- p ==> p := by {
+    have h1: p ==> ((p ==> p) ==> p) := by { apply ax_k(p, p ==> p); };
+    have h2: (p ==> ((p ==> p) ==> p)) ==> ((p ==> (p ==> p)) ==> (p ==> p)) := by { apply ax_s(p, p ==> p, p); };
+    have h3: (p ==> (p ==> p)) ==> (p ==> p) := by { apply ax_mp(p ==> ((p ==> p) ==> p), (p ==> (p ==> p)) ==> (p ==> p)) using h1, h2; };
+    have h4: p ==> (p ==> p) := by { apply ax_k(p, p); };
+    apply ax_mp(p ==> (p ==> p), p ==> p) using h4, h3;
+};
+
+proof std.core.logic.eq_symm_thm (a: Nat) (b: Nat) [h: a = b] |- b = a := by {
+    symm;
+    exact h;
+};

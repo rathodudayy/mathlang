@@ -1,0 +1,39 @@
+# Build outputs
+compiler/build/
+kernel/mathv-c/build/
+kernel/mpb-disasm/build/
+kernel/mathv-rs/target/
+tests/kernel_fuzz/build/
+tests/legacy_exploits/*.exe
+tests/lang_tests/tmp/
+tests/proof_tests/tmp/
+tests/gps_tests/tmp/
+dist/
+
+# Compiled native artifacts
+*.exe
+*.dll
+*.dll.a
+*.a
+*.lib
+*.o
+*.obj
+*.pdb
+
+# Local content-addressed proof stores, generated imports & scratch
+.mathlang/
+examples/imported_mm/out/
+*.mpb
+*.mspb
+*.mxb
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Note: `studio/wasm/libmathv.wasm` (53 KB zero-import Rust no_std kernel)
+# is intentionally kept tracked so MathLang Studio runs in-browser verification
+# out of the box on a fresh clone. Rebuild anytime with:
+#   cargo build --release --no-default-features --target wasm32-unknown-unknown --lib --manifest-path kernel/mathv-rs/Cargo.toml

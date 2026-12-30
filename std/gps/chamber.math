@@ -1,0 +1,109 @@
+import "std/gps/chamber.mspec";
+
+// =========================================================================
+// Machine-Verified GPS Chamber Proofs (ZERO custom GPS axioms!)
+// =========================================================================
+proof std.gps.chamber.gnomon_identity (s: Nat) |- s^2 + gnomon(s) = (s + 1)^2 := by {
+    unfold gnomon;
+    calc {
+        s^2 + (2 * s + 1)     = s * s + (2 * s + 1)       by { rw pow_two; };
+                              = s * s + ((s + s) + 1)     by { rw two_mul; };
+                              = (s * s + (s + s)) + 1     by { rw <- add_assoc; };
+                              = ((s * s + s) + s) + 1     by { rw <- add_assoc; };
+                              = (s * s + s) + (s + 1)     by { rw add_assoc; };
+                              = (s * s + s * 1) + (s + 1) by { rw <- mul_one; };
+                              = s * (s + 1) + (s + 1)     by { rw <- mul_add_left; };
+                              = s * (s + 1) + 1 * (s + 1) by { rw <- one_mul; };
+                              = (s + 1) * (s + 1)         by { rw <- mul_add_right; };
+                              = (s + 1)^2                 by { rw <- pow_two; };
+    };
+};
+
+proof std.gps.chamber.pronic_chamber_split (s: Nat) |- pronic(s) + (s + 1) = (s + 1)^2 := by {
+    unfold pronic;
+    calc {
+        s * (s + 1) + (s + 1) = s * (s + 1) + 1 * (s + 1) by { rw <- one_mul; };
+                              = (s + 1) * (s + 1)         by { rw <- mul_add_right; };
+                              = (s + 1)^2                 by { rw <- pow_two; };
+    };
+};
+
+proof std.gps.chamber.pronic_div_left (s: Nat) |- s | pronic(s) := by {
+    unfold pronic;
+    apply div_mul_right(s, s + 1);
+};
+
+proof std.gps.chamber.pronic_div_right (s: Nat) |- (s + 1) | pronic(s) := by {
+    unfold pronic;
+    apply div_mul_left(s, s + 1);
+};
+
+proof std.gps.chamber.gnomon_step (s: Nat) |- gnomon(s + 1) = gnomon(s) + 2 := by {
+    unfold gnomon;
+    calc {
+        2 * (s + 1) + 1 = (2 * s + 2 * 1) + 1 by { rw mul_add_left; };
+                        = (2 * s + 2) + 1     by { rw mul_one; };
+                        = 2 * s + (2 + 1)     by { rw add_assoc; };
+                        = 2 * s + (1 + 2)     by { rw add_comm(2, 1); };
+                        = (2 * s + 1) + 2     by { rw <- add_assoc; };
+    };
+};
+
+proof std.gps.chamber.pronic_step (s: Nat) |- pronic(s + 1) = pronic(s) + 2 * (s + 1) := by {
+    unfold pronic;
+    calc {
+        (s + 1) * ((s + 1) + 1) = (s + 1) * (s + (1 + 1)) by { rw add_assoc; };
+                                = (s + 1) * (s + 2)       by { rw add_one_eq_succ(1); };
+                                = (s + 2) * (s + 1)       by { rw mul_comm; };
+                                = s * (s + 1) + 2 * (s + 1) by { rw mul_add_right; };
+    };
+};
+
+proof std.gps.chamber.double_chamber_span (s: Nat) |- s^2 + gnomon(s) + gnomon(s + 1) = (s + 2)^2 := by {
+    calc {
+        s^2 + gnomon(s) + gnomon(s + 1)
+          = (s + 1)^2 + gnomon(s + 1) by { rw gnomon_identity(s); };
+          = ((s + 1) + 1)^2           by { rw gnomon_identity(s + 1); };
+          = (s + (1 + 1))^2           by { rw add_assoc; };
+          = (s + 2)^2                 by { rw add_one_eq_succ(1); };
+    };
+};
+
+// =========================================================================
+// Executable `pure fn` GPS Quadratic Chamber Probes (Exact Int + Array<Int>)
+// =========================================================================
+pure fn gps_gnomon_width(s: Int) -> Int {
+    return Int(2) * s + Int(1);
+}
+
+pure fn gps_pronic_wall(s: Int) -> Int {
+    return s * (s + Int(1));
+}
+
+pure fn gps_count_primes_open(lo: Int, hi: Int) -> Int {
+    let mut cnt: Int = Int(0);
+    let mut n: Int = lo + Int(1);
+    while n < hi {
+        if is_prime(n) {
+            cnt += Int(1);
+        }
+        n += Int(1);
+    }
+    return cnt;
+}
+
+pure fn gps_scan_chambers(max_s: i64) -> Array<Int> {
+    // Stores exact [lower_count, upper_count] interleaved for S = 1..max_s
+    let mut out: Array<Int> = repeat_int(0, Int(0));
+    let mut s_i: i64 = 1;
+    while s_i <= max_s {
+        let s: Int = Int(s_i);
+        let lo: Int = s * s;
+        let mid: Int = gps_pronic_wall(s);
+        let hi: Int = (s + Int(1)) * (s + Int(1));
+        push(out, gps_count_primes_open(lo, mid));
+        push(out, gps_count_primes_open(mid, hi));
+        s_i += 1;
+    }
+    return out;
+}

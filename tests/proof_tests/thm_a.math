@@ -1,0 +1,4 @@
+proof proof_tests.thm_a.sq_def (s: Nat) |- sq(s) = s * s := by {
+    unfold sq;
+    refl;
+};
