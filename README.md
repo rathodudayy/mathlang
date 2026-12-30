@@ -7,7 +7,9 @@ Write everyday exact-arithmetic programs (`pure fn` / `fn`), author textbook sym
 - **`libmathv-c`** - pure C11, zero `malloc`, zero file I/O, caller-supplied arena hash-consing.
 - **`libmathv-rs`** - independent Rust `no_std`-core twin compiled to both native `mathv-rs.exe` and a **~52 KB zero-import WebAssembly module** (`studio/wasm/libmathv.wasm`) for client-side browser verification.
 
-> **Scope & Non-Goals:** Layer 0 is intentionally a minimal, MM0-inspired symbolic verification kernel (**17 primitive opcodes**, `0x01`–`0x11`, zero domain-specific rules). It is **not** a dependent-type / HoTT proof assistant like Lean 4 or Coq; it optimizes for tiny auditable trust boundaries, canonical binary hashing, deterministic gas metering, and fast dual-kernel verification.
+> **Scope & Non-Goals:** Layer 0 is intentionally a minimal, MM0-inspired symbolic verification kernel (**17 primitive opcodes**, `0x01`-`0x11`, zero domain-specific rules). It is **not** a dependent-type / HoTT proof assistant like Lean 4 or Coq; it optimizes for tiny auditable trust boundaries, canonical binary hashing, deterministic gas metering, and fast dual-kernel verification.
+>
+> **Want to see the math rendered like a textbook?** Open [docs/TEXTBOOK_PREVIEW.md](docs/TEXTBOOK_PREVIEW.md) (GitHub-rendered LaTeX equations and step-by-step proofs) or launch **MathLang Studio** locally with `.\math.exe studio`.
 
 ---
 

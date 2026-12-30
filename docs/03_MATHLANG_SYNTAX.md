@@ -108,6 +108,7 @@ spec std.gps.chamber_demo;
 
 sort Prop : provable strict;
 sort Nat;
+sort Interval;
 
 term zero : Nat @latex("0");
 term succ(n: Nat) : Nat @latex("S({0})");
@@ -116,7 +117,7 @@ term mul(a: Nat, b: Nat) : Nat @latex("{0} \\cdot {1}");
 term pow(a: Nat, b: Nat) : Nat @latex("{0}^{{{1}}}")
     @kbd(tab="Math", label="x^y", template="#@^{#?}");
 term eq(a: Nat, b: Nat) : Prop @latex("{0} = {1}");
-term pair(a: Nat, b: Nat) : Nat @latex("[{0}, {1}]");
+term pair(a: Nat, b: Nat) : Interval @latex("[{0}, {1}]");
 term dvd_rel(a: Nat, b: Nat) : Prop;
 term exists_nat({x}: Nat, p: Prop) : Prop @latex("\\exists {0},\\; {1}")
     @kbd(tab="Logic", label="∃", template="\\exists {#0}, {#1}");
@@ -140,7 +141,7 @@ def gnomon(s: Nat) : Nat := 2 * s + 1
     @latex("\\mathrm{gnomon}({0})")
     @kbd(tab="GPS", label="gnomon", template="\\mathrm{gnomon}({#0})");
 
-def chamber(s: Nat) : Nat := [s^2, (s + 1)^2]
+def chamber(s: Nat) : Interval := [s^2, (s + 1)^2]
     @latex("\\left[{0}^{2},\\, ({0}+1)^{2}\\right]")
     @kbd(tab="GPS", label="C_s", template="\\left[{#0}^{2}, ({#0}+1)^{2}\\right]");
 
@@ -151,6 +152,6 @@ def divides(a: Nat, b: Nat) : Prop := exists k: Nat, b = a * k
 // Pure definitional theorem (closes by unfold + refl)
 theorem sq_def : forall s: Nat, sq(s) = s * s;
 
-// Arithmetic theorem (requires arithmetic lemmas in Phase 4 elaborator)
+// Arithmetic theorem (proved via calc or nat_ring in std/gps/chamber.math)
 theorem gnomon_diff : forall s: Nat, s^2 + gnomon(s) = (s + 1)^2;
 ```
