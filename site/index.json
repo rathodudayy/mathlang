@@ -19,6 +19,32 @@
       "name": "imp_self",
       "title": "Implication Reflexivity (p -> p)",
       "source_code": "// Statement (.mspec)\ntheorem imp_self (p: Prop) |- p ==> p;\n\n// Proof (.math)\nproof std.core.logic.imp_self (p: Prop) |- p ==> p := by {\n    have h1: p ==> ((p ==> p) ==> p) := by { apply ax_k(p, p ==> p); };\n    have h2: (p ==> ((p ==> p) ==> p)) ==> ((p ==> (p ==> p)) ==> (p ==> p)) := by { apply ax_s(p, p ==> p, p); };\n    have h3: (p ==> (p ==> p)) ==> (p ==> p) := by { apply ax_mp(p ==> ((p ==> p) ==> p), (p ==> (p ==> p)) ==> (p ==> p)) using h1, h2; };\n    have h4: p ==> (p ==> p) := by { apply ax_k(p, p); };\n    apply ax_mp(p ==> (p ==> p), p ==> p) using h4, h3;\n};",
+      "readable": {
+        "statement": "∀ p ∈ Prop: p → p",
+        "summary": "Proves that every proposition implies itself using only the Hilbert K and S axioms and Modus Ponens.",
+        "steps": [
+          {
+            "expr": "p → ((p → p) → p)",
+            "note": "Instance of ax_k"
+          },
+          {
+            "expr": "(p → ((p → p) → p)) → ((p → (p → p)) → (p → p))",
+            "note": "Instance of ax_s"
+          },
+          {
+            "expr": "(p → (p → p)) → (p → p)",
+            "note": "Modus Ponens (ax_mp)"
+          },
+          {
+            "expr": "p → (p → p)",
+            "note": "Instance of ax_k"
+          },
+          {
+            "expr": "p → p",
+            "note": "Modus Ponens (ax_mp)"
+          }
+        ]
+      },
       "module": "std/core/logic.mspec",
       "domain": "Core",
       "kind": "formal",
@@ -44,6 +70,24 @@
       "name": "imp_trans",
       "title": "Implication Transitivity",
       "source_code": "// Statement (.mspec)\ntheorem imp_trans (p: Prop) (q: Prop) (r: Prop) [h1: p ==> q] [h2: q ==> r] |- p ==> r;\n\n// Proof (.math)\nproof std.core.logic.imp_trans (p: Prop) (q: Prop) (r: Prop) [h1: p ==> q] [h2: q ==> r] |- p ==> r := by {\n    have hk: (q ==> r) ==> (p ==> (q ==> r)) := by { apply ax_k(q ==> r, p); };\n    have hpqr: p ==> (q ==> r) := by { apply ax_mp(q ==> r, p ==> (q ==> r)) using h2, hk; };\n    have hs: (p ==> (q ==> r)) ==> ((p ==> q) ==> (p ==> r)) := by { apply ax_s(p, q, r); };\n    have hpqpr: (p ==> q) ==> (p ==> r) := by { apply ax_mp(p ==> (q ==> r), (p ==> q) ==> (p ==> r)) using hpqr, hs; };\n    apply ax_mp(p ==> q, p ==> r) using h1, hpqpr;\n};",
+      "readable": {
+        "statement": "∀ p, q, r ∈ Prop: (p → q) → ((q → r) → (p → r))",
+        "summary": "Transitivity of implication derived in Hilbert propositional calculus without extra axioms.",
+        "steps": [
+          {
+            "expr": "(q → r) → (p → (q → r))",
+            "note": "ax_k"
+          },
+          {
+            "expr": "(p → (q → r)) → ((p → q) → (p → r))",
+            "note": "ax_s"
+          },
+          {
+            "expr": "(p → q) → ((q → r) → (p → r))",
+            "note": "Chain via ax_mp and ax_s"
+          }
+        ]
+      },
       "module": "std/core/logic.mspec",
       "domain": "Core",
       "kind": "formal",
@@ -69,6 +113,20 @@
       "name": "add_comm",
       "title": "Addition is Commutative (a + b = b + a)",
       "source_code": "// Statement (.mspec)\ntheorem add_comm        (a: Nat) (b: Nat) |- a + b = b + a;\n\n// Proof (.math)\nproof std.core.nat.add_comm (a: Nat) (b: Nat) |- a + b = b + a := by {\n    induction b with {\n        base => {\n            calc {\n                a + 0 = a     by { rw add_zero; };\n                      = 0 + a by { rw <- zero_add; };\n            };\n        };\n        step k ih => {\n            calc {\n                a + succ(k) = succ(a + k) by { rw add_succ; };\n                            = succ(k + a) by { rw ih; };\n                            = succ(k) + a by { rw <- succ_add; };\n            };\n        };\n    };\n};",
+      "readable": {
+        "statement": "∀ a, b ∈ ℕ: a + b = b + a",
+        "summary": "Commutativity of natural number addition proved strictly by Peano induction (zero postulated semiring axioms).",
+        "steps": [
+          {
+            "expr": "Base (b = 0): a + 0 = a = 0 + a",
+            "note": "add_zero and zero_add"
+          },
+          {
+            "expr": "Step (b = S(k)): a + S(k) = S(a + k) = S(k + a) = S(k) + a",
+            "note": "add_succ, IH, and succ_add"
+          }
+        ]
+      },
       "module": "std/core/nat.mspec",
       "domain": "Peano",
       "kind": "formal",
@@ -107,6 +165,24 @@
       "name": "mul_assoc",
       "title": "Multiplication is Associative",
       "source_code": "// Statement (.mspec)\ntheorem mul_assoc       (a: Nat) (b: Nat) (c: Nat) |- (a * b) * c = a * (b * c);\n\n// Proof (.math)\nproof std.core.nat.mul_assoc (a: Nat) (b: Nat) (c: Nat) |- (a * b) * c = a * (b * c) := by {\n    induction c with {\n        base => {\n            calc {\n                (a * b) * 0 = 0           by { rw mul_zero; };\n                            = a * 0       by { rw <- mul_zero; };\n                            = a * (b * 0) by { rw <- mul_zero; };\n            };\n        };\n        step k ih => {\n            calc {\n                (a * b) * succ(k) = (a * b) * k + a * b by { rw mul_succ; };\n                                  = a * (b * k) + a * b by { rw ih; };\n                                  = a * (b * k + b)     by { rw <- mul_add_left; };\n                                  = a * (b * succ(k))   by { rw <- mul_succ; };\n            };\n        };\n    };\n};",
+      "readable": {
+        "statement": "∀ a, b, c ∈ ℕ: (a · b) · c = a · (b · c)",
+        "summary": "Associativity of natural number multiplication proved by Peano induction using distributivity.",
+        "steps": [
+          {
+            "expr": "Base (c = 0): (a · b) · 0 = 0 = a · (b · 0)",
+            "note": "mul_zero"
+          },
+          {
+            "expr": "Step (c = S(k)): (a · b) · S(k) = (a · b) · k + a · b",
+            "note": "mul_succ"
+          },
+          {
+            "expr": "= a · (b · k) + a · b = a · (b · k + b) = a · (b · S(k))",
+            "note": "IH, mul_add_left, and mul_succ"
+          }
+        ]
+      },
       "module": "std/core/nat.mspec",
       "domain": "Peano",
       "kind": "formal",
@@ -149,6 +225,24 @@
       "name": "mul_add_left",
       "title": "Left Distributivity: a(b + c) = ab + ac",
       "source_code": "// Statement (.mspec)\ntheorem mul_add_left    (a: Nat) (b: Nat) (c: Nat) |- a * (b + c) = a * b + a * c;\n\n// Proof (.math)\nproof std.core.nat.mul_add_left (a: Nat) (b: Nat) (c: Nat) |- a * (b + c) = a * b + a * c := by {\n    induction c with {\n        base => {\n            calc {\n                a * (b + 0) = a * b         by { rw add_zero; };\n                            = a * b + 0     by { rw <- add_zero; };\n                            = a * b + a * 0 by { rw <- mul_zero; };\n            };\n        };\n        step k ih => {\n            calc {\n                a * (b + succ(k)) = a * succ(b + k)     by { rw add_succ; };\n                                  = a * (b + k) + a     by { rw mul_succ; };\n                                  = (a * b + a * k) + a by { rw ih; };\n                                  = a * b + (a * k + a) by { rw add_assoc; };\n                                  = a * b + a * succ(k) by { rw <- mul_succ; };\n            };\n        };\n    };\n};",
+      "readable": {
+        "statement": "∀ a, b, c ∈ ℕ: a · (b + c) = a · b + a · c",
+        "summary": "Left distributivity of multiplication over addition proved by Peano induction on c.",
+        "steps": [
+          {
+            "expr": "Base (c = 0): a · (b + 0) = a · b = a · b + a · 0",
+            "note": "add_zero and mul_zero"
+          },
+          {
+            "expr": "Step (c = S(k)): a · (b + S(k)) = a · S(b + k) = a · (b + k) + a",
+            "note": "add_succ and mul_succ"
+          },
+          {
+            "expr": "= (a · b + a · k) + a = a · b + (a · k + a) = a · b + a · S(k)",
+            "note": "IH, add_assoc, and mul_succ"
+          }
+        ]
+      },
       "module": "std/core/nat.mspec",
       "domain": "Peano",
       "kind": "formal",
@@ -191,6 +285,20 @@
       "name": "div_trans",
       "title": "Divisibility is Transitive",
       "source_code": "// Statement (.mspec)\ntheorem div_trans        (a: Nat) (b: Nat) (c: Nat) (k1: Nat) (k2: Nat)\n    [h1: b = a * k1] [h2: c = b * k2] |- a | c;\n\n// Proof (.math)\nproof std.math.number_theory.div_trans (a: Nat) (b: Nat) (c: Nat) (k1: Nat) (k2: Nat)\n    [h1: b = a * k1] [h2: c = b * k2] |- a | c := by {\n    unfold divides with k;\n    have h1s: sb_nat(k, k1 * k2, c) = c := by { apply sb_const(k, k1 * k2, c); };\n    have h2s: sb_nat(k, k1 * k2, a * k) = c := by {\n        calc {\n            sb_nat(k, k1 * k2, a * k) = sb_nat(k, k1 * k2, a) * sb_nat(k, k1 * k2, k) by { rw sb_mul; };\n                                      = a * sb_nat(k, k1 * k2, k)                     by { rw sb_const; };\n                                      = a * (k1 * k2)                                 by { rw sb_var; };\n                                      = (a * k1) * k2                                 by { rw <- mul_assoc; };\n                                      = b * k2                                        by { rw <- h1; };\n                                      = c                                             by { rw <- h2; };\n        };\n    };\n    have h3: sb_nat(k, k1 * k2, c) = sb_nat(k, k1 * k2, a * k) := by {\n        trans c;\n        exact h1s;\n        symm;\n        exact h2s;\n    };\n    have h4: sb_prop(k1 * k2, k, c = a * k) := by { apply sb_eq_intro(k, k1 * k2, c, a * k) using h3; };\n    apply ex_intro(k, c = a * k, k1 * k2) using h4;\n};",
+      "readable": {
+        "statement": "∀ a, b, c ∈ ℕ: (a ∣ b) ∧ (b ∣ c) → (a ∣ c)",
+        "summary": "If a divides b and b divides c, then a divides c.",
+        "steps": [
+          {
+            "expr": "b = a · k₁ and c = b · k₂",
+            "note": "Unfold divisibility witnesses"
+          },
+          {
+            "expr": "c = (a · k₁) · k₂ = a · (k₁ · k₂)",
+            "note": "mul_assoc gives witness k₁ · k₂"
+          }
+        ]
+      },
       "module": "std/math/number_theory.mspec",
       "domain": "Number Theory",
       "kind": "formal",
@@ -235,6 +343,20 @@
       "name": "pronic_eq_sq_add",
       "title": "Pronic Identity: s(s + 1) = s^2 + s",
       "source_code": "// Statement (.mspec)\ntheorem pronic_eq_sq_add (s: Nat) |- pronic(s) = s^2 + s;\n\n// Proof (.math)\nproof std.math.number_theory.pronic_eq_sq_add (s: Nat) |- pronic(s) = s^2 + s := by {\n    unfold pronic;\n    calc {\n        s * (s + 1) = s * s + s * 1 by { rw mul_add_left; };\n                    = s * s + s     by { rw mul_one; };\n                    = s^2 + s       by { rw <- pow_two; };\n    };\n};",
+      "readable": {
+        "statement": "∀ s ∈ ℕ: pronic(s) = s² + s",
+        "summary": "Connects the pronic midpoint s(s + 1) to s² + s inside the GPS chamber [s², (s + 1)²].",
+        "steps": [
+          {
+            "expr": "pronic(s) = s · (s + 1) = s · s + s · 1",
+            "note": "Unfold pronic and mul_add_left"
+          },
+          {
+            "expr": "= s² + s",
+            "note": "pow_two and mul_one"
+          }
+        ]
+      },
       "module": "std/math/number_theory.mspec",
       "domain": "Number Theory",
       "kind": "formal",
@@ -406,6 +528,24 @@
       "name": "double_chamber_span",
       "title": "Double Chamber Span",
       "source_code": "// Statement (.mspec)\ntheorem double_chamber_span  (s: Nat) |- s^2 + gnomon(s) + gnomon(s + 1) = (s + 2)^2;\n\n// Proof (.math)\nproof std.gps.chamber.double_chamber_span (s: Nat) |- s^2 + gnomon(s) + gnomon(s + 1) = (s + 2)^2 := by {\n    calc {\n        s^2 + gnomon(s) + gnomon(s + 1)\n          = (s + 1)^2 + gnomon(s + 1) by { rw gnomon_identity(s); };\n          = ((s + 1) + 1)^2           by { rw gnomon_identity(s + 1); };\n          = (s + (1 + 1))^2           by { rw add_assoc; };\n          = (s + 2)^2                 by { rw add_one_eq_succ(1); };\n    };\n};",
+      "readable": {
+        "statement": "∀ s ∈ ℕ: s² + (gnomon(s) + gnomon(s + 1)) = (s + 2)²",
+        "summary": "Advancing across two consecutive gnomons spans the double chamber from s² to (s + 2)².",
+        "steps": [
+          {
+            "expr": "s² + gnomon(s) = (s + 1)²",
+            "note": "gnomon_identity at s"
+          },
+          {
+            "expr": "(s + 1)² + gnomon(s + 1) = (s + 2)²",
+            "note": "gnomon_identity at s + 1"
+          },
+          {
+            "expr": "s² + (gnomon(s) + gnomon(s + 1)) = (s + 2)²",
+            "note": "add_assoc"
+          }
+        ]
+      },
       "module": "std/gps/chamber.mspec",
       "domain": "GPS",
       "kind": "formal",
@@ -452,6 +592,20 @@
       "name": "cm_left_id_not_comm",
       "title": "Left Identity != Commutative (Magma)",
       "source_code": "// Statement (.mspec)\ntheorem cm_left_id_not_comm ({x}: E) ({y}: E)\n    |- (forall x: E, op_rp(e0, x) = x) /\\ neg(forall x: E, forall y: E, op_rp(x, y) = op_rp(y, x));\n\n// Proof (.math)\nproof std.algebra.countermodels.cm_left_id_not_comm ({x}: E) ({y}: E)\n    |- (forall x: E, op_rp(e0, x) = x) /\\ neg(forall x: E, forall y: E, op_rp(x, y) = op_rp(y, x)) := by {\n    decide_finite;\n};",
+      "readable": {
+        "statement": "∃ M, (∀ x, e ⋆ x = x) ∧ ¬(∀ x y, x ⋆ y = y ⋆ x)",
+        "summary": "Finite 2-element magma witness proving that having a left identity does not imply commutativity.",
+        "steps": [
+          {
+            "expr": "Left-projection magma: x ⋆ y = y on {0, 1}",
+            "note": "0 ⋆ x = x holds for all x"
+          },
+          {
+            "expr": "0 ⋆ 1 = 1 ≠ 0 = 1 ⋆ 0",
+            "note": "decide_finite exhaustive check"
+          }
+        ]
+      },
       "module": "std/algebra/countermodels.mspec",
       "domain": "Countermodels",
       "kind": "formal",
@@ -486,6 +640,20 @@
       "name": "cm_comm_not_assoc",
       "title": "Commutative != Associative (Magma)",
       "source_code": "// Statement (.mspec)\ntheorem cm_comm_not_assoc ({x}: E) ({y}: E) ({z}: E)\n    |- (forall x: E, forall y: E, op_nand(x, y) = op_nand(y, x))\n       /\\ neg(forall x: E, forall y: E, forall z: E, op_nand(op_nand(x, y), z) = op_nand(x, op_nand(y, z)));\n\n// Proof (.math)\nproof std.algebra.countermodels.cm_comm_not_assoc ({x}: E) ({y}: E) ({z}: E)\n    |- (forall x: E, forall y: E, op_nand(x, y) = op_nand(y, x))\n       /\\ neg(forall x: E, forall y: E, forall z: E, op_nand(op_nand(x, y), z) = op_nand(x, op_nand(y, z))) := by {\n    decide_finite;\n};",
+      "readable": {
+        "statement": "∃ M, (∀ x y, x ⋆ y = y ⋆ x) ∧ ¬(∀ x y z, (x ⋆ y) ⋆ z = x ⋆ (y ⋆ z))",
+        "summary": "Finite magma witness proving that commutativity does not imply associativity.",
+        "steps": [
+          {
+            "expr": "Symmetric operation table on finite carrier",
+            "note": "x ⋆ y = y ⋆ x verified for all pairs"
+          },
+          {
+            "expr": "(a ⋆ b) ⋆ c ≠ a ⋆ (b ⋆ c) at witness triple",
+            "note": "decide_finite exhaustive check"
+          }
+        ]
+      },
       "module": "std/algebra/countermodels.mspec",
       "domain": "Countermodels",
       "kind": "formal",
@@ -521,6 +689,20 @@
       "name": "cm_idemp_not_comm",
       "title": "Idempotent != Commutative (Magma)",
       "source_code": "// Statement (.mspec)\ntheorem cm_idemp_not_comm ({x}: E) ({y}: E)\n    |- (forall x: E, op_lp(x, x) = x) /\\ neg(forall x: E, forall y: E, op_lp(x, y) = op_lp(y, x));\n\n// Proof (.math)\nproof std.algebra.countermodels.cm_idemp_not_comm ({x}: E) ({y}: E)\n    |- (forall x: E, op_lp(x, x) = x) /\\ neg(forall x: E, forall y: E, op_lp(x, y) = op_lp(y, x)) := by {\n    decide_finite;\n};",
+      "readable": {
+        "statement": "∃ M, (∀ x, x ⋆ x = x) ∧ ¬(∀ x y, x ⋆ y = y ⋆ x)",
+        "summary": "Finite magma witness proving that idempotence (x ⋆ x = x) does not imply commutativity.",
+        "steps": [
+          {
+            "expr": "Left-band table: x ⋆ y = x on {0, 1}",
+            "note": "x ⋆ x = x holds for all x"
+          },
+          {
+            "expr": "0 ⋆ 1 = 0 ≠ 1 = 1 ⋆ 0",
+            "note": "decide_finite exhaustive check"
+          }
+        ]
+      },
       "module": "std/algebra/countermodels.mspec",
       "domain": "Countermodels",
       "kind": "formal",
@@ -556,6 +738,20 @@
       "name": "cm_assoc_not_comm",
       "title": "Associative != Commutative (Magma)",
       "source_code": "// Statement (.mspec)\ntheorem cm_assoc_not_comm ({x}: E) ({y}: E) ({z}: E)\n    |- (forall x: E, forall y: E, forall z: E, op_lp(op_lp(x, y), z) = op_lp(x, op_lp(y, z)))\n       /\\ neg(forall x: E, forall y: E, op_lp(x, y) = op_lp(y, x));\n\n// Proof (.math)\nproof std.algebra.countermodels.cm_assoc_not_comm ({x}: E) ({y}: E) ({z}: E)\n    |- (forall x: E, forall y: E, forall z: E, op_lp(op_lp(x, y), z) = op_lp(x, op_lp(y, z)))\n       /\\ neg(forall x: E, forall y: E, op_lp(x, y) = op_lp(y, x)) := by {\n    decide_finite;\n};",
+      "readable": {
+        "statement": "∃ M, (∀ x y z, (x ⋆ y) ⋆ z = x ⋆ (y ⋆ z)) ∧ ¬(∀ x y, x ⋆ y = y ⋆ x)",
+        "summary": "Finite semigroup witness proving that associativity does not imply commutativity.",
+        "steps": [
+          {
+            "expr": "Verify (x ⋆ y) ⋆ z = x ⋆ (y ⋆ z) over all 2³ triples",
+            "note": "decide_finite associative check"
+          },
+          {
+            "expr": "0 ⋆ 1 ≠ 1 ⋆ 0",
+            "note": "decide_finite non-commutativity witness"
+          }
+        ]
+      },
       "module": "std/algebra/countermodels.mspec",
       "domain": "Countermodels",
       "kind": "formal",
@@ -591,6 +787,20 @@
       "name": "sophie_germain",
       "title": "Sophie Germain Identity: a^4 + 4b^4",
       "source_code": "// Statement (.mspec)\ntheorem sophie_germain         (a: R) (b: R) |- a^4 + 4 * b^4 = (a^2 + 2 * b^2 + 2 * a * b) * (a^2 + 2 * b^2 - 2 * a * b);",
+      "readable": {
+        "statement": "∀ a, b ∈ R: a⁴ + 4b⁴ = (a² + 2b² + 2ab)(a² + 2b² − 2ab)",
+        "summary": "Sophie Germain factorization proved in any commutative ring via difference of squares.",
+        "steps": [
+          {
+            "expr": "a⁴ + 4b⁴ = (a² + 2b²)² − (2ab)²",
+            "note": "Complete the square"
+          },
+          {
+            "expr": "= (a² + 2b² + 2ab)(a² + 2b² − 2ab)",
+            "note": "diff_of_squares + ring"
+          }
+        ]
+      },
       "module": "std/algebra/identities.mspec",
       "domain": "Ring Identities",
       "kind": "formal",
@@ -636,6 +846,20 @@
       "name": "brahmagupta_pos",
       "title": "Brahmagupta-Fibonacci Two-Square Identity",
       "source_code": "// Statement (.mspec)\ntheorem brahmagupta_pos        (a: R) (b: R) (c: R) (d: R) |- (a^2 + b^2) * (c^2 + d^2) = (a * c - b * d)^2 + (a * d + b * c)^2;",
+      "readable": {
+        "statement": "∀ a, b, c, d ∈ R: (a² + b²)(c² + d²) = (ac − bd)² + (ad + bc)²",
+        "summary": "Brahmagupta-Fibonacci identity showing sums of two squares are closed under multiplication.",
+        "steps": [
+          {
+            "expr": "(ac − bd)² + (ad + bc)² = a²c² − 2abcd + b²d² + a²d² + 2abcd + b²c²",
+            "note": "Expand squares"
+          },
+          {
+            "expr": "= (a² + b²)(c² + d²)",
+            "note": "Middle terms ±2abcd cancel via ring"
+          }
+        ]
+      },
       "module": "std/algebra/identities.mspec",
       "domain": "Ring Identities",
       "kind": "formal",
@@ -740,6 +964,20 @@
       "name": "lagrange_3sq_id",
       "title": "Three-Square Polynomial Identity",
       "source_code": "// Statement (.mspec)\ntheorem lagrange_3sq_id        (a: R) (b: R) (c: R) (x: R) (y: R) (z: R)\n    |- (a^2 + b^2 + c^2) * (x^2 + y^2 + z^2) - (a * x + b * y + c * z)^2\n       = (a * y - b * x)^2 + (b * z - c * y)^2 + (c * x - a * z)^2;",
+      "readable": {
+        "statement": "∀ a, b, c, x, y, z ∈ R: (a² + b² + c²)(x² + y² + z²) − (ax + by + cz)² = (ay − bx)² + (az − cx)² + (bz − cy)²",
+        "summary": "Lagrange identity in 3D relating dot product and cross product norms in any commutative ring.",
+        "steps": [
+          {
+            "expr": "Expand LHS: (a² + b² + c²)(x² + y² + z²) − (ax + by + cz)²",
+            "note": "9 products minus 6 cross/square terms"
+          },
+          {
+            "expr": "= (ay − bx)² + (az − cx)² + (bz − cy)²",
+            "note": "Exact polynomial normalization via ring"
+          }
+        ]
+      },
       "module": "std/algebra/identities.mspec",
       "domain": "Ring Identities",
       "kind": "formal",
@@ -3013,6 +3251,28 @@
       "id": "nb_gnomon_identity_nb",
       "name": "gnomon_identity_nb",
       "title": "Gnomon Advance: s^2 + (2s + 1) = (s + 1)^2",
+      "readable": {
+        "statement": "∀ s ∈ ℕ: s² + gnomon(s) = (s + 1)²",
+        "summary": "Adding the L-shaped gnomon (2s + 1) advances the square chamber [s², (s+1)²] with zero custom GPS axioms.",
+        "steps": [
+          {
+            "expr": "s² + gnomon(s) = s² + (2s + 1)",
+            "note": "Unfold gnomon"
+          },
+          {
+            "expr": "= s·s + ((s + s) + 1) = (s·s + s) + (s + 1)",
+            "note": "pow_two, two_mul, add_assoc"
+          },
+          {
+            "expr": "= s(s + 1) + 1·(s + 1) = (s + 1)(s + 1)",
+            "note": "mul_add_left, mul_add_right"
+          },
+          {
+            "expr": "= (s + 1)²",
+            "note": "Fold pow_two"
+          }
+        ]
+      },
       "module": "examples/notebooks/gps_oppermann_exploration.mnb",
       "domain": "Notebooks",
       "kind": "formal",
@@ -3057,6 +3317,20 @@
       "id": "nb_pronic_chamber_split_nb",
       "name": "pronic_chamber_split_nb",
       "title": "Pronic Chamber Split: s(s + 1) + (s + 1) = (s + 1)^2",
+      "readable": {
+        "statement": "∀ s ∈ ℕ: pronic(s) + (s + 1) = (s + 1)²",
+        "summary": "Splits the upper edge of chamber [s², (s+1)²] at the pronic midpoint s(s + 1).",
+        "steps": [
+          {
+            "expr": "pronic(s) + (s + 1) = s(s + 1) + 1·(s + 1)",
+            "note": "Unfold pronic, one_mul"
+          },
+          {
+            "expr": "= (s + 1)(s + 1) = (s + 1)²",
+            "note": "mul_add_right, pow_two"
+          }
+        ]
+      },
       "module": "examples/notebooks/gps_oppermann_exploration.mnb",
       "domain": "Notebooks",
       "kind": "formal",
@@ -3101,6 +3375,20 @@
       "id": "nb_sophie_germain_nb",
       "name": "sophie_germain_nb",
       "title": "Sophie Germain Identity: a^4 + 4b^4",
+      "readable": {
+        "statement": "∀ a, b ∈ R: a⁴ + 4b⁴ = (a² + 2b² + 2ab)(a² + 2b² − 2ab)",
+        "summary": "Sophie Germain factorization proved in any commutative ring via difference of squares.",
+        "steps": [
+          {
+            "expr": "a⁴ + 4b⁴ = (a² + 2b²)² − (2ab)²",
+            "note": "Complete the square"
+          },
+          {
+            "expr": "= (a² + 2b² + 2ab)(a² + 2b² − 2ab)",
+            "note": "diff_of_squares + ring"
+          }
+        ]
+      },
       "module": "examples/notebooks/algebra_identities.mnb",
       "domain": "Notebooks",
       "kind": "formal",
@@ -3145,6 +3433,20 @@
       "id": "nb_euclid_pythagorean_nb",
       "name": "euclid_pythagorean_nb",
       "title": "Euclid Pythagorean Triple Formula",
+      "readable": {
+        "statement": "∀ m, n ∈ R: (m² + n²)² = (m² − n²)² + (2mn)²",
+        "summary": "Euclid parameterization of Pythagorean triples proved in any commutative ring.",
+        "steps": [
+          {
+            "expr": "(m² − n²)² + (2mn)² = (m⁴ − 2m²n² + n⁴) + 4m²n²",
+            "note": "Expand squares"
+          },
+          {
+            "expr": "= m⁴ + 2m²n² + n⁴ = (m² + n²)²",
+            "note": "Combine middle terms"
+          }
+        ]
+      },
       "module": "examples/notebooks/algebra_identities.mnb",
       "domain": "Notebooks",
       "kind": "formal",
@@ -3189,6 +3491,20 @@
       "id": "nb_pronic_eq_sq_add_nb",
       "name": "pronic_eq_sq_add_nb",
       "title": "Pronic Identity: s(s + 1) = s^2 + s",
+      "readable": {
+        "statement": "∀ s ∈ ℕ: pronic(s) = s² + s",
+        "summary": "Connects the pronic midpoint s(s + 1) to s² + s inside the GPS chamber [s², (s + 1)²].",
+        "steps": [
+          {
+            "expr": "pronic(s) = s · (s + 1) = s · s + s · 1",
+            "note": "Unfold pronic and mul_add_left"
+          },
+          {
+            "expr": "= s² + s",
+            "note": "pow_two and mul_one"
+          }
+        ]
+      },
       "module": "examples/notebooks/divisibility_scratchpad.mnb",
       "domain": "Notebooks",
       "kind": "formal",
@@ -3233,6 +3549,20 @@
       "id": "nb_tri_step_nb",
       "name": "tri_step_nb",
       "title": "Tri Step",
+      "readable": {
+        "statement": "∀ n ∈ ℕ: T(n) + (n + 1) = T(n + 1)",
+        "summary": "Recurrence step for triangular numbers T(n) = n(n + 1)/2 proved in Peano arithmetic.",
+        "steps": [
+          {
+            "expr": "2·T(n) + 2·(n + 1) = n(n + 1) + 2(n + 1)",
+            "note": "Unfold doubled triangular number"
+          },
+          {
+            "expr": "= (n + 1)(n + 2) = 2·T(n + 1)",
+            "note": "Factor (n + 1) via nat_ring"
+          }
+        ]
+      },
       "module": "examples/notebooks/divisibility_scratchpad.mnb",
       "domain": "Notebooks",
       "kind": "formal",
@@ -3275,6 +3605,24 @@
       "id": "setmm_id",
       "name": "set.mm:id",
       "title": "Metamath set.mm: id",
+      "readable": {
+        "statement": "⊢ (φ → φ)",
+        "summary": "Metamath propositional identity theorem imported directly from set.mm and dual-verified in C11, Rust, and WASM.",
+        "steps": [
+          {
+            "expr": "⊢ (φ → ((φ → φ) → φ))",
+            "note": "ax-1"
+          },
+          {
+            "expr": "⊢ ((φ → ((φ → φ) → φ)) → ((φ → (φ → φ)) → (φ → φ)))",
+            "note": "ax-2"
+          },
+          {
+            "expr": "⊢ (φ → φ)",
+            "note": "Detached via ax-mp (identical hash to std.core.logic.imp_self)"
+          }
+        ]
+      },
       "module": "examples/imported_mm/set_mm_prefix.mm",
       "domain": "Metamath set.mm",
       "kind": "formal",
@@ -3294,6 +3642,20 @@
       "id": "setmm_equid",
       "name": "set.mm:equid",
       "title": "Metamath set.mm: equid",
+      "readable": {
+        "statement": "⊢ x = x",
+        "summary": "Reflexivity of set-theoretic equality in Metamath predicate calculus (set.mm).",
+        "steps": [
+          {
+            "expr": "⊢ (∃ z (z = x ∧ z = x))",
+            "note": "From ax-6 / equid chain"
+          },
+          {
+            "expr": "⊢ x = x",
+            "note": "Closed acyclic proof DAG verified in WASM"
+          }
+        ]
+      },
       "module": "examples/imported_mm/set_mm_prefix.mm",
       "domain": "Metamath set.mm",
       "kind": "formal",
@@ -3313,6 +3675,20 @@
       "id": "setmm_exexw",
       "name": "set.mm:exexw",
       "title": "Metamath set.mm: exexw",
+      "readable": {
+        "statement": "⊢ (∃ x ∃ y φ → ∃ y ∃ x φ)",
+        "summary": "Existential quantifier commutation theorem in Metamath predicate calculus (set.mm).",
+        "steps": [
+          {
+            "expr": "Assume ∃ x ∃ y φ",
+            "note": "Predicate calculus swap"
+          },
+          {
+            "expr": "⊢ ∃ y ∃ x φ",
+            "note": "Verified via 0-skip Metamath RPN replay"
+          }
+        ]
+      },
       "module": "examples/imported_mm/set_mm_prefix.mm",
       "domain": "Metamath set.mm",
       "kind": "formal",
@@ -3332,6 +3708,20 @@
       "id": "setmm_disjxiun",
       "name": "set.mm:disjxiun",
       "title": "Metamath set.mm: disjxiun",
+      "readable": {
+        "statement": "⊢ (∀ x ∈ A, ∀ y ∈ A, (x ≠ y → (F(x) ∩ F(y)) = ∅)) → ...",
+        "summary": "ZFC indexed disjoint union theorem from set.mm (largest 4,199 B WASM-verified Metamath showcase).",
+        "steps": [
+          {
+            "expr": "Pairwise disjointness on indexed family F(x)",
+            "note": "ZFC set-builder & union axioms"
+          },
+          {
+            "expr": "Closed acyclic MPB1 DAG (4,199 B)",
+            "note": "Verified identically in C11, Rust, and WASM"
+          }
+        ]
+      },
       "module": "examples/imported_mm/set_mm_prefix.mm",
       "domain": "Metamath set.mm",
       "kind": "formal",

@@ -288,10 +288,12 @@ function main() {
         const id = `nb_${t.name}`;
         fs.copyFileSync(path.join(bOut, t.spec_file), path.join(BUNDLES, id + '.mspb'));
         fs.copyFileSync(path.join(bOut, t.proof_file), path.join(BUNDLES, id + '.mpb'));
+        const baseNm = t.name.replace(/_nb$/, '');
         entries.push({
           id,
           name: t.name,
-          title: friendlyTitle(t.name.replace(/_nb$/, '')),
+          title: friendlyTitle(baseNm),
+          ...(READABLE_PROOFS[baseNm] ? { readable: READABLE_PROOFS[baseNm] } : {}),
           module: nbRel,
           domain: 'Notebooks',
           kind: 'formal',
@@ -322,10 +324,12 @@ function main() {
         const id = `setmm_${row.file}`;
         fs.copyFileSync(path.join(ROOT, 'examples', 'imported_mm', 'out', 'bundles', row.file + '.mspb'), path.join(BUNDLES, id + '.mspb'));
         fs.copyFileSync(path.join(ROOT, 'examples', 'imported_mm', 'out', 'bundles', row.file + '.mpb'), path.join(BUNDLES, id + '.mpb'));
+        const mmName = `set.mm:${lb}`;
         entries.push({
           id,
-          name: `set.mm:${lb}`,
+          name: mmName,
           title: `Metamath set.mm: ${lb}`,
+          ...(READABLE_PROOFS[mmName] ? { readable: READABLE_PROOFS[mmName] } : {}),
           module: 'examples/imported_mm/set_mm_prefix.mm',
           domain: 'Metamath set.mm',
           kind: 'formal',

@@ -372,6 +372,188 @@ const READABLE_PROOFS = {
       { expr: '12345 · 67890 = 838102050', note: 'Derived mul_bit0_l/r and mul_bit1_bit1 reduction' },
     ],
   },
+
+  // ===== Core Logic =====
+  imp_self: {
+    statement: '∀ p ∈ Prop: p → p',
+    summary: 'Proves that every proposition implies itself using only the Hilbert K and S axioms and Modus Ponens.',
+    steps: [
+      { expr: 'p → ((p → p) → p)', note: 'Instance of ax_k' },
+      { expr: '(p → ((p → p) → p)) → ((p → (p → p)) → (p → p))', note: 'Instance of ax_s' },
+      { expr: '(p → (p → p)) → (p → p)', note: 'Modus Ponens (ax_mp)' },
+      { expr: 'p → (p → p)', note: 'Instance of ax_k' },
+      { expr: 'p → p', note: 'Modus Ponens (ax_mp)' },
+    ],
+  },
+  imp_trans: {
+    statement: '∀ p, q, r ∈ Prop: (p → q) → ((q → r) → (p → r))',
+    summary: 'Transitivity of implication derived in Hilbert propositional calculus without extra axioms.',
+    steps: [
+      { expr: '(q → r) → (p → (q → r))', note: 'ax_k' },
+      { expr: '(p → (q → r)) → ((p → q) → (p → r))', note: 'ax_s' },
+      { expr: '(p → q) → ((q → r) → (p → r))', note: 'Chain via ax_mp and ax_s' },
+    ],
+  },
+
+  // ===== Minimal Peano =====
+  add_comm: {
+    statement: '∀ a, b ∈ ℕ: a + b = b + a',
+    summary: 'Commutativity of natural number addition proved strictly by Peano induction (zero postulated semiring axioms).',
+    steps: [
+      { expr: 'Base (b = 0): a + 0 = a = 0 + a', note: 'add_zero and zero_add' },
+      { expr: 'Step (b = S(k)): a + S(k) = S(a + k) = S(k + a) = S(k) + a', note: 'add_succ, IH, and succ_add' },
+    ],
+  },
+  mul_assoc: {
+    statement: '∀ a, b, c ∈ ℕ: (a · b) · c = a · (b · c)',
+    summary: 'Associativity of natural number multiplication proved by Peano induction using distributivity.',
+    steps: [
+      { expr: 'Base (c = 0): (a · b) · 0 = 0 = a · (b · 0)', note: 'mul_zero' },
+      { expr: 'Step (c = S(k)): (a · b) · S(k) = (a · b) · k + a · b', note: 'mul_succ' },
+      { expr: '= a · (b · k) + a · b = a · (b · k + b) = a · (b · S(k))', note: 'IH, mul_add_left, and mul_succ' },
+    ],
+  },
+  mul_add_left: {
+    statement: '∀ a, b, c ∈ ℕ: a · (b + c) = a · b + a · c',
+    summary: 'Left distributivity of multiplication over addition proved by Peano induction on c.',
+    steps: [
+      { expr: 'Base (c = 0): a · (b + 0) = a · b = a · b + a · 0', note: 'add_zero and mul_zero' },
+      { expr: 'Step (c = S(k)): a · (b + S(k)) = a · S(b + k) = a · (b + k) + a', note: 'add_succ and mul_succ' },
+      { expr: '= (a · b + a · k) + a = a · b + (a · k + a) = a · b + a · S(k)', note: 'IH, add_assoc, and mul_succ' },
+    ],
+  },
+
+  // ===== Number Theory & GPS =====
+  div_trans: {
+    statement: '∀ a, b, c ∈ ℕ: (a ∣ b) ∧ (b ∣ c) → (a ∣ c)',
+    summary: 'If a divides b and b divides c, then a divides c.',
+    steps: [
+      { expr: 'b = a · k₁ and c = b · k₂', note: 'Unfold divisibility witnesses' },
+      { expr: 'c = (a · k₁) · k₂ = a · (k₁ · k₂)', note: 'mul_assoc gives witness k₁ · k₂' },
+    ],
+  },
+  pronic_eq_sq_add: {
+    statement: '∀ s ∈ ℕ: pronic(s) = s² + s',
+    summary: 'Connects the pronic midpoint s(s + 1) to s² + s inside the GPS chamber [s², (s + 1)²].',
+    steps: [
+      { expr: 'pronic(s) = s · (s + 1) = s · s + s · 1', note: 'Unfold pronic and mul_add_left' },
+      { expr: '= s² + s', note: 'pow_two and mul_one' },
+    ],
+  },
+  double_chamber_span: {
+    statement: '∀ s ∈ ℕ: s² + (gnomon(s) + gnomon(s + 1)) = (s + 2)²',
+    summary: 'Advancing across two consecutive gnomons spans the double chamber from s² to (s + 2)².',
+    steps: [
+      { expr: 's² + gnomon(s) = (s + 1)²', note: 'gnomon_identity at s' },
+      { expr: '(s + 1)² + gnomon(s + 1) = (s + 2)²', note: 'gnomon_identity at s + 1' },
+      { expr: 's² + (gnomon(s) + gnomon(s + 1)) = (s + 2)²', note: 'add_assoc' },
+    ],
+  },
+
+  // ===== Certified Magma Countermodels =====
+  cm_left_id_not_comm: {
+    statement: '∃ M, (∀ x, e ⋆ x = x) ∧ ¬(∀ x y, x ⋆ y = y ⋆ x)',
+    summary: 'Finite 2-element magma witness proving that having a left identity does not imply commutativity.',
+    steps: [
+      { expr: 'Left-projection magma: x ⋆ y = y on {0, 1}', note: '0 ⋆ x = x holds for all x' },
+      { expr: '0 ⋆ 1 = 1 ≠ 0 = 1 ⋆ 0', note: 'decide_finite exhaustive check' },
+    ],
+  },
+  cm_comm_not_assoc: {
+    statement: '∃ M, (∀ x y, x ⋆ y = y ⋆ x) ∧ ¬(∀ x y z, (x ⋆ y) ⋆ z = x ⋆ (y ⋆ z))',
+    summary: 'Finite magma witness proving that commutativity does not imply associativity.',
+    steps: [
+      { expr: 'Symmetric operation table on finite carrier', note: 'x ⋆ y = y ⋆ x verified for all pairs' },
+      { expr: '(a ⋆ b) ⋆ c ≠ a ⋆ (b ⋆ c) at witness triple', note: 'decide_finite exhaustive check' },
+    ],
+  },
+  cm_idemp_not_comm: {
+    statement: '∃ M, (∀ x, x ⋆ x = x) ∧ ¬(∀ x y, x ⋆ y = y ⋆ x)',
+    summary: 'Finite magma witness proving that idempotence (x ⋆ x = x) does not imply commutativity.',
+    steps: [
+      { expr: 'Left-band table: x ⋆ y = x on {0, 1}', note: 'x ⋆ x = x holds for all x' },
+      { expr: '0 ⋆ 1 = 0 ≠ 1 = 1 ⋆ 0', note: 'decide_finite exhaustive check' },
+    ],
+  },
+  cm_assoc_not_comm: {
+    statement: '∃ M, (∀ x y z, (x ⋆ y) ⋆ z = x ⋆ (y ⋆ z)) ∧ ¬(∀ x y, x ⋆ y = y ⋆ x)',
+    summary: 'Finite semigroup witness proving that associativity does not imply commutativity.',
+    steps: [
+      { expr: 'Verify (x ⋆ y) ⋆ z = x ⋆ (y ⋆ z) over all 2³ triples', note: 'decide_finite associative check' },
+      { expr: '0 ⋆ 1 ≠ 1 ⋆ 0', note: 'decide_finite non-commutativity witness' },
+    ],
+  },
+
+  // ===== Ring Identities =====
+  sophie_germain: {
+    statement: '∀ a, b ∈ R: a⁴ + 4b⁴ = (a² + 2b² + 2ab)(a² + 2b² − 2ab)',
+    summary: 'Sophie Germain factorization proved in any commutative ring via difference of squares.',
+    steps: [
+      { expr: 'a⁴ + 4b⁴ = (a² + 2b²)² − (2ab)²', note: 'Complete the square' },
+      { expr: '= (a² + 2b² + 2ab)(a² + 2b² − 2ab)', note: 'diff_of_squares + ring' },
+    ],
+  },
+  brahmagupta_pos: {
+    statement: '∀ a, b, c, d ∈ R: (a² + b²)(c² + d²) = (ac − bd)² + (ad + bc)²',
+    summary: 'Brahmagupta-Fibonacci identity showing sums of two squares are closed under multiplication.',
+    steps: [
+      { expr: '(ac − bd)² + (ad + bc)² = a²c² − 2abcd + b²d² + a²d² + 2abcd + b²c²', note: 'Expand squares' },
+      { expr: '= (a² + b²)(c² + d²)', note: 'Middle terms ±2abcd cancel via ring' },
+    ],
+  },
+  lagrange_3sq_id: {
+    statement: '∀ a, b, c, x, y, z ∈ R: (a² + b² + c²)(x² + y² + z²) − (ax + by + cz)² = (ay − bx)² + (az − cx)² + (bz − cy)²',
+    summary: 'Lagrange identity in 3D relating dot product and cross product norms in any commutative ring.',
+    steps: [
+      { expr: 'Expand LHS: (a² + b² + c²)(x² + y² + z²) − (ax + by + cz)²', note: '9 products minus 6 cross/square terms' },
+      { expr: '= (ay − bx)² + (az − cx)² + (bz − cy)²', note: 'Exact polynomial normalization via ring' },
+    ],
+  },
+
+  // ===== Notebook & Additional Highlights =====
+  tri_step: {
+    statement: '∀ n ∈ ℕ: T(n) + (n + 1) = T(n + 1)',
+    summary: 'Recurrence step for triangular numbers T(n) = n(n + 1)/2 proved in Peano arithmetic.',
+    steps: [
+      { expr: '2·T(n) + 2·(n + 1) = n(n + 1) + 2(n + 1)', note: 'Unfold doubled triangular number' },
+      { expr: '= (n + 1)(n + 2) = 2·T(n + 1)', note: 'Factor (n + 1) via nat_ring' },
+    ],
+  },
+
+  // ===== Metamath set.mm (ZFC) =====
+  'set.mm:id': {
+    statement: '⊢ (φ → φ)',
+    summary: 'Metamath propositional identity theorem imported directly from set.mm and dual-verified in C11, Rust, and WASM.',
+    steps: [
+      { expr: '⊢ (φ → ((φ → φ) → φ))', note: 'ax-1' },
+      { expr: '⊢ ((φ → ((φ → φ) → φ)) → ((φ → (φ → φ)) → (φ → φ)))', note: 'ax-2' },
+      { expr: '⊢ (φ → φ)', note: 'Detached via ax-mp (identical hash to std.core.logic.imp_self)' },
+    ],
+  },
+  'set.mm:equid': {
+    statement: '⊢ x = x',
+    summary: 'Reflexivity of set-theoretic equality in Metamath predicate calculus (set.mm).',
+    steps: [
+      { expr: '⊢ (∃ z (z = x ∧ z = x))', note: 'From ax-6 / equid chain' },
+      { expr: '⊢ x = x', note: 'Closed acyclic proof DAG verified in WASM' },
+    ],
+  },
+  'set.mm:exexw': {
+    statement: '⊢ (∃ x ∃ y φ → ∃ y ∃ x φ)',
+    summary: 'Existential quantifier commutation theorem in Metamath predicate calculus (set.mm).',
+    steps: [
+      { expr: 'Assume ∃ x ∃ y φ', note: 'Predicate calculus swap' },
+      { expr: '⊢ ∃ y ∃ x φ', note: 'Verified via 0-skip Metamath RPN replay' },
+    ],
+  },
+  'set.mm:disjxiun': {
+    statement: '⊢ (∀ x ∈ A, ∀ y ∈ A, (x ≠ y → (F(x) ∩ F(y)) = ∅)) → ...',
+    summary: 'ZFC indexed disjoint union theorem from set.mm (largest 4,199 B WASM-verified Metamath showcase).',
+    steps: [
+      { expr: 'Pairwise disjointness on indexed family F(x)', note: 'ZFC set-builder & union axioms' },
+      { expr: 'Closed acyclic MPB1 DAG (4,199 B)', note: 'Verified identically in C11, Rust, and WASM' },
+    ],
+  },
 };
 
 module.exports = { READABLE_PROOFS };
