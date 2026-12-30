@@ -223,6 +223,7 @@
     for (const e of rows) {
       const card = mk('article', 'card');
       card.appendChild(mk('div', 'card-title', e.name));
+      if (e.description) card.appendChild(mk('div', 'card-meta', e.description));
       card.appendChild(mk('div', 'card-meta', e.domain + ' | ' + e.module));
       card.appendChild(mk('div', 'card-meta mono', e.byte_size.toLocaleString() + ' B | gas ' + e.step_gas_used.toLocaleString() + (e.compression_pct > 0 ? ' | -' + e.compression_pct + '%' : '')));
       const foot = mk('div', 'card-foot');

@@ -4,6 +4,7 @@
 #include <functional>
 #include <map>
 #include <set>
+#include <unordered_map>
 
 namespace mathlang {
 
@@ -59,13 +60,6 @@ struct ENode {
 
 static ENode mk_var(uint32_t i) { return {true, i, {}}; }
 static ENode mk_app(uint32_t t, std::vector<ENode> a) { return {false, t, std::move(a)}; }
-
-static size_t expr_byte_cost(const ENode& n) {
-    if (n.is_var) return 1 + uvar_size(n.id);
-    size_t c = 1 + uvar_size(n.id);
-    for (const auto& a : n.args) c += expr_byte_cost(a);
-    return c;
-}
 
 static ENode subst_enode(const ENode& n, const std::vector<ENode>& sub) {
     if (n.is_var) return sub.at(n.id);
@@ -141,49 +135,92 @@ public:
         emit_raw(OP_END_PROOF);
 
         // Compute raw (uncompressed) stream size for comparison
-        std::vector<uint8_t> raw_ops;
-        for (const auto& it : ir_) {
-            if (it.is_expr) emit_expr_plain(it.expr, raw_ops);
-            else raw_ops.insert(raw_ops.end(), it.raw.begin(), it.raw.end());
+        // Hash-consed interning for O(unique_nodes) 2-pass DAG sharing (bit-for-bit identical MPB1 output)
+        struct InternNode {
+            bool is_var = false;
+            uint32_t id = 0;
+            std::vector<uint32_t> args;
+            bool operator==(const InternNode& o) const { return is_var == o.is_var && id == o.id && args == o.args; }
+        };
+        struct InternHash {
+            size_t operator()(const InternNode& n) const {
+                size_t h = (size_t(n.is_var) << 31) ^ (size_t(n.id) * 0x9e3779b97f4a7c15ULL);
+                for (uint32_t a : n.args) h ^= size_t(a) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
+                return h;
+            }
+        };
+        std::vector<InternNode> nodes;
+        std::vector<size_t> node_cost;
+        std::unordered_map<InternNode, uint32_t, InternHash> intern_map;
+        std::function<uint32_t(const ENode&)> intern = [&](const ENode& n) -> uint32_t {
+            InternNode key; key.is_var = n.is_var; key.id = n.id;
+            if (!n.is_var) {
+                key.args.reserve(n.args.size());
+                for (const auto& a : n.args) key.args.push_back(intern(a));
+            }
+            auto it = intern_map.find(key);
+            if (it != intern_map.end()) return it->second;
+            uint32_t nid = uint32_t(nodes.size());
+            size_t c = 1 + uvar_size(key.id);
+            for (uint32_t a : key.args) c += node_cost[a];
+            nodes.push_back(key);
+            node_cost.push_back(c);
+            intern_map.emplace(std::move(key), nid);
+            return nid;
+        };
+
+        size_t raw_ops_size = 0;
+        std::vector<uint32_t> ir_roots(ir_.size(), UINT32_MAX);
+        for (size_t i = 0; i < ir_.size(); i++) {
+            if (ir_[i].is_expr) {
+                uint32_t nid = intern(ir_[i].expr);
+                ir_roots[i] = nid;
+                raw_ops_size += node_cost[nid];
+            } else {
+                raw_ops_size += ir_[i].raw.size();
+            }
         }
 
-        // 2-pass DAG subexpression sharing (STORE_EXPR / LOAD_EXPR, strictly 0 unused heap slots!)
-        std::map<ENode, uint32_t> occ;
-        for (const auto& it : ir_) {
-            if (it.is_expr) count_expr_occ(it.expr, occ);
+        // Propagate exact occurrence counts top-down in O(unique_nodes)
+        std::vector<uint64_t> occ(nodes.size(), 0);
+        for (uint32_t rid : ir_roots) if (rid != UINT32_MAX) occ[rid]++;
+        for (size_t i = nodes.size(); i-- > 0; ) {
+            if (occ[i] == 0) continue;
+            for (uint32_t ch : nodes[i].args) occ[ch] += occ[i];
         }
-        std::set<ENode> should_cache;
-        for (const auto& [nd, cnt] : occ) {
-            if (nd.is_var || nd.args.empty()) continue;
-            size_t cost = expr_byte_cost(nd);
+        std::vector<uint8_t> should_cache(nodes.size(), 0);
+        for (size_t i = 0; i < nodes.size(); i++) {
+            if (nodes[i].is_var || nodes[i].args.empty()) continue;
+            uint64_t cnt = occ[i];
+            size_t cost = node_cost[i];
             // Only cache when net byte savings are strictly positive: (cnt - 1) * cost > 2 * cnt + 1
-            if (cnt >= 2 && cost >= 4 && (size_t(cnt) - 1) * cost > 2 * size_t(cnt) + 1) should_cache.insert(nd);
+            if (cnt >= 2 && cost >= 4 && (cnt - 1) * uint64_t(cost) > 2 * cnt + 1) should_cache[i] = 1;
         }
         std::vector<uint8_t> ops;
-        std::map<ENode, uint32_t> slot_of;
+        std::vector<uint32_t> slot_of(nodes.size(), UINT32_MAX);
         uint32_t next_slot = 0, store_cnt = 0, load_cnt = 0;
-        std::function<void(const ENode&)> emit_dag = [&](const ENode& n) {
-            auto sit = slot_of.find(n);
-            if (sit != slot_of.end()) {
-                ops.push_back(OP_LOAD_EXPR); put_uvar(ops, sit->second); load_cnt++; return;
+        std::function<void(uint32_t)> emit_dag = [&](uint32_t nid) {
+            if (slot_of[nid] != UINT32_MAX) {
+                ops.push_back(OP_LOAD_EXPR); put_uvar(ops, slot_of[nid]); load_cnt++; return;
             }
+            const auto& n = nodes[nid];
             if (!n.is_var) {
-                for (const auto& a : n.args) emit_dag(a);
+                for (uint32_t a : n.args) emit_dag(a);
                 ops.push_back(OP_PUSH_TERM); put_uvar(ops, n.id);
             } else {
                 ops.push_back(OP_PUSH_VAR); put_uvar(ops, n.id);
             }
-            if (should_cache.count(n)) {
+            if (should_cache[nid]) {
                 uint32_t sl = next_slot++;
-                slot_of[n] = sl;
+                slot_of[nid] = sl;
                 // STORE + immediate LOAD guarantees slot is marked used even if parent caching collapses later uses!
                 ops.push_back(OP_STORE_EXPR); store_cnt++;
                 ops.push_back(OP_LOAD_EXPR); put_uvar(ops, sl); load_cnt++;
             }
         };
-        for (const auto& it : ir_) {
-            if (it.is_expr) emit_dag(it.expr);
-            else ops.insert(ops.end(), it.raw.begin(), it.raw.end());
+        for (size_t i = 0; i < ir_.size(); i++) {
+            if (ir_[i].is_expr) emit_dag(ir_roots[i]);
+            else ops.insert(ops.end(), ir_[i].raw.begin(), ir_[i].raw.end());
         }
 
         // Pack canonical MPB1
@@ -213,7 +250,7 @@ public:
         ElaboratedProof ep;
         ep.thm_name = target_name_;
         ep.msp1_bytes = cs_.msp1_bytes;
-        ep.raw_proof_bytes_no_dag = 76 + body.size() - ops.size() + raw_ops.size();
+        ep.raw_proof_bytes_no_dag = 76 + body.size() - ops.size() + raw_ops_size;
         ep.mpb1_bytes = std::move(mpb);
         ep.spec_hash_hex = cs_.spec_hash_hex;
         ep.theorem_hash_hex = Sha256::to_hex(thm_hash);
@@ -264,16 +301,6 @@ private:
     void emit_raw_uvar(uint8_t op, uint64_t a) { ProofIR p; p.raw = {op}; put_uvar(p.raw, a); ir_.push_back(std::move(p)); }
     void emit_raw_buf(const std::vector<uint8_t>& b) { ProofIR p; p.raw = b; ir_.push_back(std::move(p)); }
     void emit_expr(const ENode& n) { ProofIR p; p.is_expr = true; p.expr = n; ir_.push_back(std::move(p)); }
-
-    static void emit_expr_plain(const ENode& n, std::vector<uint8_t>& out) {
-        if (n.is_var) { out.push_back(OP_PUSH_VAR); put_uvar(out, n.id); return; }
-        for (const auto& a : n.args) emit_expr_plain(a, out);
-        out.push_back(OP_PUSH_TERM); put_uvar(out, n.id);
-    }
-    static void count_expr_occ(const ENode& n, std::map<ENode, uint32_t>& occ) {
-        occ[n]++;
-        if (!n.is_var) for (const auto& a : n.args) count_expr_occ(a, occ);
-    }
 
     std::string show_enode(const ENode& n) const {
         if (n.is_var) {
@@ -1364,7 +1391,7 @@ private:
         uint32_t pow_id = UINT32_MAX, sub_id = UINT32_MAX, neg_id = UINT32_MAX;
         const StmtInfo *cg_add = nullptr, *cg_mul = nullptr, *cg_succ = nullptr;
         const StmtInfo *cg_pow = nullptr, *cg_sub = nullptr, *cg_neg = nullptr;
-        const StmtInfo *add_zero = nullptr, *zero_add = nullptr, *add_succ = nullptr, *succ_eq = nullptr;
+        const StmtInfo *add_zero = nullptr, *zero_add = nullptr, *add_succ = nullptr, *succ_eq = nullptr, *add_10 = nullptr;
         const StmtInfo *add_comm = nullptr, *add_assoc = nullptr;
         const StmtInfo *mul_zero = nullptr, *zero_mul = nullptr, *mul_succ = nullptr;
         const StmtInfo *mul_one = nullptr, *one_mul = nullptr;
@@ -1413,7 +1440,16 @@ private:
         auto bin = [&](uint32_t id, const ENode& a, const ENode& b) { return mk_app(id, {a, b}); };
         auto un  = [&](uint32_t id, const ENode& a) { return mk_app(id, {a}); };
 
+        uint32_t tgt_idx = cs_.stmt_idx.at(target_name_);
+        auto usable = [&](const StmtInfo& s) { return s.is_axiom || s.spec_idx < tgt_idx; };
+        auto mk_nat_c = [&](int64_t k) {
+            ENode cur = z;
+            for (int64_t i = 0; i < k; i++) cur = un(c.succ_id, cur);
+            return cur;
+        };
+        ENode ten = mk_nat_c(10);
         for (const auto* cg : eq_congs_) {
+            if (!usable(*cg)) continue;
             uint32_t hid = cg->concl.args[0].id;
             if (hid == c.add_id) c.cg_add = cg;
             else if (hid == c.mul_id) c.cg_mul = cg;
@@ -1423,12 +1459,17 @@ private:
             else if (hid == c.neg_id) c.cg_neg = cg;
         }
         for (const auto& [nm, st] : stmts_) {
-            if (!st.hyps.empty() || st.concl.is_var || st.concl.id != eq_term_idx_) continue;
+            if (!usable(st) || !st.hyps.empty() || st.concl.is_var || st.concl.id != eq_term_idx_) continue;
             const ENode& L = st.concl.args[0], &R = st.concl.args[1];
             if (st.binders.size() == 1) {
                 if (L == bin(c.add_id, v0, z) && R == v0) c.add_zero = &st;
                 if (L == bin(c.add_id, z, v0) && R == v0) c.zero_add = &st;
                 if (L == un(c.succ_id, v0) && R == bin(c.add_id, v0, one)) c.succ_eq = &st;
+                if (L == bin(c.add_id, v0, ten)) {
+                    ENode r_exp = v0;
+                    for (int k = 0; k < 10; k++) r_exp = un(c.succ_id, r_exp);
+                    if (R == r_exp) c.add_10 = &st;
+                }
                 if (L == bin(c.mul_id, v0, z) && R == z) c.mul_zero = &st;
                 if (L == bin(c.mul_id, z, v0) && R == z) c.zero_mul = &st;
                 if (L == bin(c.mul_id, v0, one) && R == v0) c.mul_one = &st;
@@ -1593,8 +1634,42 @@ private:
         // Constant arithmetic proofs: mk_nat(a) + mk_nat(b) = mk_nat(a+b), and mul!
         void pf_add_pos(int64_t a, int64_t b) {
             if (b == 0) { el.emit_apply_stmt(*c.add_zero, {mk_nat(a)}); return; }
+            if (c.add_10 && a == 0) { pf_zero_add(mk_nat(b)); return; }
+            if (c.add_10 && a < b && c.add_comm) {
+                ENode ea = mk_nat(a), eb = mk_nat(b);
+                el.emit_apply_stmt(*c.add_comm, {ea, eb});
+                pf_add_pos(b, a);
+                pf_trans(mk_add(ea, eb), mk_add(eb, ea), mk_nat(a + b));
+                return;
+            }
             if (b == 1) {
                 pf_succ_eq(mk_nat(a)); pf_symm(mk_app(c.succ_id, {mk_nat(a)}), mk_add(mk_nat(a), one));
+                return;
+            }
+            if (b == 10 && c.add_10) {
+                el.emit_apply_stmt(*c.add_10, {mk_nat(a)});
+                return;
+            }
+            if (b > 10 && c.add_10 && c.add_assoc) {
+                ENode ea = mk_nat(a), eb = mk_nat(b), ebp = mk_nat(b - 10), ten = mk_nat(10);
+                ENode eap = mk_nat(a + b - 10), res = mk_nat(a + b);
+                pf_refl(ea);
+                el.emit_apply_stmt(*c.add_10, {ebp}); pf_symm(mk_add(ebp, ten), eb);
+                pf_cong_add(ea, ea, eb, mk_add(ebp, ten));
+                el.emit_apply_stmt(*c.add_assoc, {ea, ebp, ten}); pf_symm(mk_add(mk_add(ea, ebp), ten), mk_add(ea, mk_add(ebp, ten)));
+                pf_trans(mk_add(ea, eb), mk_add(ea, mk_add(ebp, ten)), mk_add(mk_add(ea, ebp), ten));
+                pf_add_pos(a, b - 10); pf_refl(ten); pf_cong_add(mk_add(ea, ebp), eap, ten, ten);
+                pf_trans(mk_add(ea, eb), mk_add(mk_add(ea, ebp), ten), mk_add(eap, ten));
+                el.emit_apply_stmt(*c.add_10, {eap});
+                pf_trans(mk_add(ea, eb), mk_add(eap, ten), res);
+                return;
+            }
+            if (c.add_succ && c.cg_succ) {
+                ENode ea = mk_nat(a), eb1 = mk_nat(b - 1), eb = mk_app(c.succ_id, {eb1});
+                el.emit_apply_stmt(*c.add_succ, {ea, eb1});
+                pf_add_pos(a, b - 1);
+                pf_cong_succ(mk_add(ea, eb1), mk_nat(a + b - 1));
+                pf_trans(mk_add(ea, eb), mk_app(c.succ_id, {mk_add(ea, eb1)}), mk_nat(a + b));
                 return;
             }
             ENode ea = mk_nat(a), eb1 = mk_nat(b - 1), eb = mk_app(c.succ_id, {eb1});
@@ -1660,10 +1735,45 @@ private:
         }
 
         void pf_mul_pos(int64_t a, int64_t b) {
+            if (b == 0) { pf_mul_zero(mk_nat(a)); return; }
+            if (c.add_10 && a == 0) { pf_zero_mul(mk_nat(b)); return; }
+            if (b == 1) { el.emit_apply_stmt(*c.mul_one, {mk_nat(a)}); return; }
+            if (c.add_10 && a == 1) { pf_one_mul(mk_nat(b)); return; }
+            if (c.add_10 && a < b && c.mul_comm) {
+                ENode ea = mk_nat(a), eb = mk_nat(b);
+                el.emit_apply_stmt(*c.mul_comm, {ea, eb});
+                pf_mul_pos(b, a);
+                pf_trans(mk_mul(ea, eb), mk_mul(eb, ea), mk_nat(a * b));
+                return;
+            }
             ENode ea = mk_nat(a), eb = mk_nat(b);
-            if (b == 0) { pf_mul_zero(ea); return; }
-            if (b == 1) { el.emit_apply_stmt(*c.mul_one, {ea}); return; }
+            if (c.add_10 && b >= 2 && (b % 2 == 0) && c.mul_add_l) {
+                int64_t h = b / 2, ah = a * h;
+                ENode eh = mk_nat(h), eah = mk_nat(ah), er = mk_nat(a * b);
+                pf_refl(ea);
+                pf_add_pos(h, h); pf_symm(mk_add(eh, eh), eb);
+                pf_cong_mul(ea, ea, eb, mk_add(eh, eh));
+                el.emit_apply_stmt(*c.mul_add_l, {ea, eh, eh});
+                pf_trans(mk_mul(ea, eb), mk_mul(ea, mk_add(eh, eh)), mk_add(mk_mul(ea, eh), mk_mul(ea, eh)));
+                pf_mul_pos(a, h);
+                uint32_t s_ah = save_p();
+                load_p(s_ah); load_p(s_ah);
+                pf_cong_add(mk_mul(ea, eh), eah, mk_mul(ea, eh), eah);
+                pf_trans(mk_mul(ea, eb), mk_add(mk_mul(ea, eh), mk_mul(ea, eh)), mk_add(eah, eah));
+                pf_add_pos(ah, ah);
+                pf_trans(mk_mul(ea, eb), mk_add(eah, eah), er);
+                return;
+            }
             ENode eb1 = mk_nat(b - 1);
+            if (c.mul_succ) {
+                el.emit_apply_stmt(*c.mul_succ, {ea, eb1});
+                pf_mul_pos(a, b - 1); pf_refl(ea);
+                pf_cong_add(mk_mul(ea, eb1), mk_nat(a * (b - 1)), ea, ea);
+                pf_trans(mk_mul(ea, eb), mk_add(mk_mul(ea, eb1), ea), mk_add(mk_nat(a * (b - 1)), ea));
+                pf_add_pos(a * (b - 1), a);
+                pf_trans(mk_mul(ea, eb), mk_add(mk_nat(a * (b - 1)), ea), mk_nat(a * b));
+                return;
+            }
             // ea * succ(eb1) = ea * (eb1 + 1) = ea*eb1 + ea*1 = nat(a*(b-1)) + ea = nat(a*b)
             pf_refl(ea); pf_succ_eq(eb1); pf_cong_mul(ea, ea, eb, mk_add(eb1, one));
             el.emit_apply_stmt(*c.mul_add_l, {ea, eb1, one});
@@ -2000,7 +2110,7 @@ private:
             if (!n.is_var && n.id == c.zero_id && n.args.empty()) { out = 0; return true; }
             if (!n.is_var && n.id == c.succ_id && n.args.size() == 1) {
                 int64_t sub = 0;
-                if (as_nat_const(n.args[0], sub) && sub < 200) { out = sub + 1; return true; }
+                if (as_nat_const(n.args[0], sub) && sub < 2000) { out = sub + 1; return true; }
             }
             return false;
         }

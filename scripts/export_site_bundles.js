@@ -64,6 +64,34 @@ function main() {
       { math: 'std/gps/chamber.math', spec: 'std/gps/chamber.mspec', domain: 'GPS', pick: ['gnomon_identity', 'pronic_chamber_split', 'double_chamber_span'] },
       { math: 'std/algebra/countermodels.math', spec: 'std/algebra/countermodels.mspec', domain: 'Countermodels', pick: ['cm_left_id_not_comm', 'cm_comm_not_assoc', 'cm_idemp_not_comm', 'cm_assoc_not_comm'] },
       { math: 'std/algebra/identities.math', spec: 'std/algebra/identities.mspec', domain: 'Ring Identities', pick: ['sophie_germain', 'brahmagupta_pos', 'euclid_pythagorean', 'lagrange_3sq_id'] },
+      {
+        math: 'examples/jacobian_2026.math',
+        spec: 'examples/jacobian_2026.mspec',
+        domain: 'Jacobian 2026',
+        descriptions: {
+          det_row3_cofactor: 'Jacobian 2026 DAG step 1: generic row-3 cofactor expansion for any 3x3 matrix',
+          m31_ts: 'Jacobian 2026 DAG step 2: cofactor M31 factored in t = xy, u = 1+xy, s = x^2*z',
+          neg_j32_m32_ts: 'Jacobian 2026 DAG step 3: -J32*M32 factored in t, u, s',
+          j33_m33_ts: 'Jacobian 2026 DAG step 4: J33*M33 factored in t, u, s via entry lemmas',
+          collapse_ts: 'Jacobian 2026 DAG step 5: 2-variable (t, s) collapse = -2 (16.5 MB raw -> 288 KB)',
+          jacobian_det_eq_neg2: '2026 Jacobian Conjecture Counterexample (Alpoge-Fable, dim >= 3): det J(F) = -2',
+          eval_p1_f1: 'Jacobian 2026 collision point p1 = (0, 0, -h^2): F1(p1) = -h^2',
+          eval_p1_f2: 'Jacobian 2026 collision point p1 = (0, 0, -h^2): F2(p1) = 0',
+          eval_p1_f3: 'Jacobian 2026 collision point p1 = (0, 0, -h^2): F3(p1) = 0',
+          collision_p2_f1: '2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F1(1, -3h, 13h) = -h^2',
+          collision_p2_f2: '2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F2(1, -3h, 13h) = 0',
+          collision_p2_f3: '2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F3(1, -3h, 13h) = 0',
+          collision_p3_f1: '2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F1(-1, 3h, 13h) = -h^2',
+          collision_p3_f2: '2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F2(-1, 3h, 13h) = 0',
+          collision_p3_f3: '2026 Jacobian Conjecture 3-to-1 collision (2h = 1): F3(-1, 3h, 13h) = 0',
+        },
+        pick: [
+          'det_row3_cofactor', 'm31_ts', 'neg_j32_m32_ts', 'j33_m33_ts', 'collapse_ts', 'jacobian_det_eq_neg2',
+          'eval_p1_f1', 'eval_p1_f2', 'eval_p1_f3',
+          'collision_p2_f1', 'collision_p2_f2', 'collision_p2_f3',
+          'collision_p3_f1', 'collision_p3_f2', 'collision_p3_f3',
+        ],
+      },
     ];
 
     for (const mod of stdMods) {
@@ -92,6 +120,7 @@ function main() {
         entries.push({
           id,
           name: nm,
+          ...(mod.descriptions && mod.descriptions[nm] ? { description: mod.descriptions[nm] } : {}),
           module: mod.spec,
           domain: mod.domain,
           kind: 'formal',
