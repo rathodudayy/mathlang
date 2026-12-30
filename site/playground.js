@@ -881,6 +881,157 @@
     ].join('\n');
   }
 
+  /* ==================== TEXTBOOK MATH RENDERER & LATEX HELPERS ==================== */
+  function readBalancedGroup(s, idx) {
+    if (idx >= s.length || s[idx] !== '{') return null;
+    let depth = 0;
+    for (let i = idx; i < s.length; i++) {
+      if (s[i] === '{') depth++;
+      else if (s[i] === '}') {
+        depth--;
+        if (depth === 0) return { inner: s.slice(idx + 1, i), next: i + 1 };
+      }
+    }
+    return null;
+  }
+
+  function latexToMathLang(src) {
+    let s = String(src || '');
+    s = s.replace(/\$\$|\$/g, '');
+    s = s.replace(/\\left\s*/g, '').replace(/\\right\s*/g, '');
+    // Convert \frac{A}{B} (handles nested braces)
+    let guard = 0;
+    while (s.includes('\\frac') && guard++ < 40) {
+      const p = s.indexOf('\\frac');
+      let j = p + 5;
+      while (j < s.length && /\s/.test(s[j])) j++;
+      const num = readBalancedGroup(s, j);
+      if (!num) break;
+      let k = num.next;
+      while (k < s.length && /\s/.test(s[k])) k++;
+      const den = readBalancedGroup(s, k);
+      if (!den) break;
+      s = s.slice(0, p) + '(' + num.inner.trim() + ') / (' + den.inner.trim() + ')' + s.slice(den.next);
+    }
+    // Convert ^{exp} -> ^(exp) or ^exp for single token
+    s = s.replace(/\^\{([^{}]+)\}/g, (_, ex) => (/^[A-Za-z0-9]+$/.test(ex.trim()) ? '^' + ex.trim() : '^(' + ex.trim() + ')'));
+    s = s.replace(/\\forall\b/g, 'forall ')
+      .replace(/\\exists\b/g, 'exists ')
+      .replace(/\\vdash\b/g, ' |- ')
+      .replace(/\\(iff|leftrightarrow)\b/g, ' <-> ')
+      .replace(/\\(implies|rightarrow|to)\b/g, ' -> ')
+      .replace(/\\(cdot|times)\b/g, ' * ')
+      .replace(/\\(leq|le)\b/g, ' <= ')
+      .replace(/\\(geq|ge)\b/g, ' >= ')
+      .replace(/\\(neq|ne)\b/g, ' != ')
+      .replace(/\\equiv\b/g, ' = ')
+      .replace(/\\lnot\b|\\neg\b/g, 'neg ')
+      .replace(/\\land\b/g, ' /\\ ')
+      .replace(/\\lor\b/g, ' \\/ ')
+      .replace(/[ \t]{2,}/g, ' ');
+    return s;
+  }
+
+  function mathLangToLatex(src) {
+    const lines = String(src || '').split(/\r?\n/);
+    const out = [];
+    for (const raw of lines) {
+      let l = raw.trim();
+      if (!l || l.startsWith('notebook ') || l.startsWith('use ')) continue;
+      if (l.startsWith('//')) {
+        out.push('% ' + l.slice(2).trim());
+        continue;
+      }
+      l = l.replace(/^(define|compute|prove)\s+/, '');
+      l = l.replace(/\bforall\b/g, '\\forall ')
+        .replace(/\bexists\b/g, '\\exists ')
+        .replace(/\|-/g, '\\vdash ')
+        .replace(/<->/g, '\\leftrightarrow ')
+        .replace(/==>|->/g, '\\to ')
+        .replace(/<=/g, '\\le ')
+        .replace(/>=/g, '\\ge ')
+        .replace(/!=/g, '\\neq ')
+        .replace(/==/g, '=')
+        .replace(/\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g, '\\frac{$1}{$2}')
+        .replace(/\^(\([^()]+\)|[A-Za-z0-9]+)/g, (_, e) => '^{' + e.replace(/^\(|\)$/g, '') + '}')
+        .replace(/\*/g, ' \\cdot ')
+        .replace(/\b(is_prime|isqrt|gcd|prime_count|gnomon|pronic)\b/g, m => '\\mathrm{' + m.replace(/_/g, '\\_') + '}');
+      out.push(l);
+    }
+    if (out.length === 0) return '';
+    if (out.length === 1) return '\\[ ' + out[0] + ' \\]';
+    return '\\begin{align*}\n' + out.map(x => '  ' + x + ' \\\\').join('\n') + '\n\\end{align*}';
+  }
+
+  function renderMathInline(text, target) {
+    const symText = text
+      .replace(/\bforall\b/g, '\u2200')
+      .replace(/\bexists\b/g, '\u2203')
+      .replace(/\|-/g, '\u22A2')
+      .replace(/<->/g, '\u2194')
+      .replace(/==>|->/g, '\u2192')
+      .replace(/<=/g, '\u2264')
+      .replace(/>=/g, '\u2265')
+      .replace(/!=/g, '\u2260')
+      .replace(/==/g, '=')
+      .replace(/\s*\*\s*/g, ' \u00B7 ');
+
+    // Tokenize superscripts ^(...) or ^word and known functions
+    const re = /(\^\([^()]+\)|\^[A-Za-z0-9]+|\b(?:is_prime|isqrt|gcd|prime_count|gnomon|pronic|pow2)\b|[\u2200\u2203\u22A2\u2194\u2192\u2264\u2265\u2260])/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(symText)) !== null) {
+      if (m.index > last) target.appendChild(document.createTextNode(symText.slice(last, m.index)));
+      const tok = m[0];
+      if (tok.startsWith('^')) {
+        const sup = document.createElement('sup');
+        sup.className = 'math-sup';
+        const inner = tok.slice(1).replace(/^\(|\)$/g, '');
+        renderMathInline(inner, sup);
+        target.appendChild(sup);
+      } else if (/^(is_prime|isqrt|gcd|prime_count|gnomon|pronic|pow2)$/.test(tok)) {
+        const fn = document.createElement('span');
+        fn.className = 'math-fn';
+        fn.textContent = tok;
+        target.appendChild(fn);
+      } else {
+        const op = document.createElement('span');
+        op.className = 'math-op';
+        op.textContent = tok;
+        target.appendChild(op);
+      }
+      last = m.index + tok.length;
+    }
+    if (last < symText.length) target.appendChild(document.createTextNode(symText.slice(last)));
+  }
+
+  function renderMathDom(text) {
+    const frag = document.createDocumentFragment();
+    // Split out simple parenthesized or atomic fractions: (A) / (B) or A / B
+    const fracRe = /\(([^()]+)\)\s*\/\s*\(([^()]+)\)|([A-Za-z0-9_]+)\s*\/\s*([A-Za-z0-9_]+)/g;
+    let last = 0;
+    let m;
+    while ((m = fracRe.exec(text)) !== null) {
+      if (m.index > last) renderMathInline(text.slice(last, m.index), frag);
+      const numStr = (m[1] !== undefined ? m[1] : m[3]).trim();
+      const denStr = (m[2] !== undefined ? m[2] : m[4]).trim();
+      const frac = document.createElement('span');
+      frac.className = 'math-frac';
+      const num = document.createElement('span');
+      num.className = 'math-frac-num';
+      renderMathInline(numStr, num);
+      const den = document.createElement('span');
+      den.className = 'math-frac-den';
+      renderMathInline(denStr, den);
+      frac.appendChild(num);
+      frac.appendChild(den);
+      frag.appendChild(frac);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) renderMathInline(text.slice(last), frag);
+    return frag;
+  }
+
   /* ==================== WIRE UI ==================== */
   function initPlayground() {
     const editor = document.getElementById('pg-editor');
@@ -999,7 +1150,9 @@
           if (tr.startsWith('define ')) {
             const cell = mk('div', 'nb-cell nb-cell-def', '');
             cell.appendChild(mk('div', 'nb-cell-label', 'Definition'));
-            cell.appendChild(mk('div', 'nb-math', tr.slice(7)));
+            const mEl = mk('div', 'nb-math math-typeset', '');
+            mEl.appendChild(renderMathDom(tr.slice(7)));
+            cell.appendChild(mEl);
             nbBox.appendChild(cell);
             continue;
           }
@@ -1007,7 +1160,9 @@
             const expr = tr.slice(8).trim();
             const cell = mk('div', 'nb-cell nb-cell-compute', '');
             cell.appendChild(mk('div', 'nb-cell-label', 'Evaluate'));
-            cell.appendChild(mk('div', 'nb-math', expr));
+            const mEl = mk('div', 'nb-math math-typeset', '');
+            mEl.appendChild(renderMathDom(expr));
+            cell.appendChild(mEl);
             const key = 'compute ' + expr;
             if (ansByPrefix.has(key)) {
               cell.appendChild(mk('div', 'nb-ans', '= ' + ansByPrefix.get(key)));
@@ -1018,7 +1173,9 @@
           if (tr.startsWith('test ')) {
             const cell = mk('div', 'nb-cell nb-cell-test', '');
             cell.appendChild(mk('div', 'nb-cell-label', 'Empirical Check (Not Formal Proof)'));
-            cell.appendChild(mk('div', 'nb-math', tr.slice(5)));
+            const mEl = mk('div', 'nb-math math-typeset', '');
+            mEl.appendChild(renderMathDom(tr.slice(5)));
+            cell.appendChild(mEl);
             if (testIdx < testResults.length) {
               const trItem = testResults[testIdx++];
               const ans = mk('div', 'nb-ans' + (trItem.kind === 'ce' ? ' nb-fail' : ''), trItem.text);
@@ -1030,10 +1187,14 @@
           if (tr.startsWith('prove ')) {
             const cell = mk('div', 'nb-cell nb-cell-prove', '');
             cell.appendChild(mk('div', 'nb-cell-label', 'Formal Proof Step Chain'));
-            cell.appendChild(mk('div', 'nb-math', tr.slice(6).replace(/:$/, '')));
-            const ol = mk('ol', 'nb-steps', '');
+            const mEl = mk('div', 'nb-math math-typeset', '');
+            mEl.appendChild(renderMathDom(tr.slice(6).replace(/:$/, '')));
+            cell.appendChild(mEl);
+            const ol = mk('ol', 'nb-steps math-typeset', '');
             while (i < lines.length && /^\s+=/.test(lines[i])) {
-              ol.appendChild(mk('li', '', lines[i].trim()));
+              const li = mk('li', '', '');
+              li.appendChild(renderMathDom(lines[i].trim()));
+              ol.appendChild(li);
               i++;
             }
             if (ol.children.length > 0) cell.appendChild(ol);
@@ -1162,6 +1323,35 @@
         editor.select();
       }
     });
+    const btnCopyLatex = document.getElementById('pg-copy-latex');
+    if (btnCopyLatex) {
+      btnCopyLatex.addEventListener('click', async () => {
+        const tex = mathLangToLatex(editor.value);
+        try {
+          await navigator.clipboard.writeText(tex);
+          btnCopyLatex.textContent = 'Copied LaTeX!';
+          setTimeout(() => { btnCopyLatex.textContent = 'Copy LaTeX'; }, 1400);
+        } catch {}
+      });
+    }
+    const btnCleanLatex = document.getElementById('pg-clean-latex');
+    if (btnCleanLatex) {
+      btnCleanLatex.addEventListener('click', () => {
+        editor.value = latexToMathLang(editor.value);
+        syncEditor(); updateCursor(); scheduleAutoRun();
+      });
+    }
+    editor.addEventListener('paste', (e) => {
+      const pasted = e.clipboardData ? e.clipboardData.getData('text') : '';
+      if (!pasted || !/\\(frac|forall|exists|cdot|times|to|rightarrow|iff|vdash|leq?|geq?|neq?)/.test(pasted)) return;
+      e.preventDefault();
+      const conv = latexToMathLang(pasted);
+      const s = editor.selectionStart ?? editor.value.length;
+      const end = editor.selectionEnd ?? editor.value.length;
+      editor.value = editor.value.slice(0, s) + conv + editor.value.slice(end);
+      editor.selectionStart = editor.selectionEnd = s + conv.length;
+      syncEditor(); updateCursor(); scheduleAutoRun();
+    });
     btnCopyCli.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(cliCode.textContent);
@@ -1248,5 +1438,5 @@
     };
   }
 
-  window.MathLangPlayground = { init: initPlayground, loadSnippet: null };
+  window.MathLangPlayground = { init: initPlayground, loadSnippet: null, toLatex: mathLangToLatex };
 })();

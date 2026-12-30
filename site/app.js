@@ -438,6 +438,14 @@
       copyBtn.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(srcText); copyBtn.textContent = 'Copied!'; setTimeout(() => { copyBtn.textContent = 'Copy Code'; }, 1500); } catch {}
       });
+      const copyTexBtn = mk('button', 'btn btn-sm', 'Copy LaTeX');
+      copyTexBtn.type = 'button';
+      copyTexBtn.addEventListener('click', async () => {
+        const tex = window.MathLangPlayground && typeof window.MathLangPlayground.toLatex === 'function'
+          ? window.MathLangPlayground.toLatex(entry.readable ? (entry.readable.statement + '\n' + (entry.readable.steps || []).map(s => s.expr).join('\n')) : srcText)
+          : srcText;
+        try { await navigator.clipboard.writeText(tex); copyTexBtn.textContent = 'Copied LaTeX!'; setTimeout(() => { copyTexBtn.textContent = 'Copy LaTeX'; }, 1500); } catch {}
+      });
       const labBtn = mk('button', 'btn btn-primary btn-sm', 'Open in Math Lab');
       labBtn.type = 'button';
       labBtn.addEventListener('click', () => {
@@ -448,6 +456,7 @@
         window.location.hash = '#playground';
       });
       act.appendChild(copyBtn);
+      act.appendChild(copyTexBtn);
       act.appendChild(labBtn);
       pCode.appendChild(act);
     }

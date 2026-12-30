@@ -1069,6 +1069,43 @@ tbody th { position: sticky; inset-inline-start: 0; background: var(--surface); 
 .nb-ans.nb-fail { color: var(--reject-fg); }
 .nb-steps { margin: 0.35rem 0 0; padding-inline-start: 1.25rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }
 
+/* ==================== TYPESET TEXTBOOK MATH ==================== */
+.math-typeset {
+  font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  font-size: 1.04rem;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+}
+.math-sup {
+  font-size: 0.74em;
+  vertical-align: super;
+  line-height: 0;
+  margin-inline-start: 0.04em;
+}
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin-inline: 0.18em;
+  font-size: 0.88em;
+  line-height: 1.15;
+}
+.math-frac-num {
+  padding: 0 0.25em 0.1em;
+  border-block-end: 1.25px solid currentColor;
+}
+.math-frac-den {
+  padding: 0.1em 0.25em 0;
+}
+.math-fn {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  color: var(--brand);
+  font-weight: 600;
+}
+.math-op { margin-inline: 0.16em; color: var(--brand); font-weight: 600; }
+
 .nb-status-bar {
   display: flex;
   align-items: center;
