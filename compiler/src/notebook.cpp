@@ -1524,6 +1524,7 @@ int cmd_verify_bundle(const std::string& bundle_dir, bool as_json, const std::st
         std::string verdict = nb_json_str_field(rj, "verdict");
         std::string kc = nb_json_str_field(rj, "kernel_c11");
         std::string kr = nb_json_str_field(rj, "kernel_rust");
+        std::string trust_tier = nb_json_str_field(rj, "trust_tier");
         std::string sh = nb_json_str_field(rj, "spec_hash");
         std::string th = nb_json_str_field(rj, "theorem_hash");
         std::string ph = nb_json_str_field(rj, "proof_hash");
@@ -1545,10 +1546,12 @@ int cmd_verify_bundle(const std::string& bundle_dir, bool as_json, const std::st
         std::string err = ok_one ? "" : (!hash_ok ? "hash mismatch vs manifest.json" : (!rcpt_ok ? "receipt tampered or missing" : "kernel REJECT"));
         results.push_back("{\"name\":\"" + nb_json_esc(t.name) + "\",\"verdict\":\"" + (ok_one ? "ACCEPT" : "REJECT") +
                           "\",\"kernel_c11\":\"" + nb_json_esc(kc) + "\",\"kernel_rust\":\"" + nb_json_esc(kr) +
+                          "\",\"trust_tier\":\"" + nb_json_esc(trust_tier) +
                           "\",\"theorem_hash\":\"" + th + "\",\"error\":\"" + nb_json_esc(err) + "\"}");
         if (!as_json) {
             if (ok_one) {
                 std::cout << "DUAL-VERIFIED " << t.name << " | C11: " << kc << " | Rust: " << kr
+                          << " | trust=" << trust_tier
                           << " | thm=" << th.substr(0, 12) << "\n";
             } else {
                 std::cout << "REJECT " << t.name << " | " << err << "\n";

@@ -331,6 +331,9 @@ private:
         } else if (kw.text == "nat_ring") {
             ts->kind = TacticStep::NatRing;
             expect(TokKind::Semi, "expected ';'");
+        } else if (kw.text == "nat_bin") {
+            ts->kind = TacticStep::NatBin;
+            expect(TokKind::Semi, "expected ';'");
         } else if (kw.text == "ac_refl") {
             ts->kind = TacticStep::AcRefl;
             expect(TokKind::Semi, "expected ';'");

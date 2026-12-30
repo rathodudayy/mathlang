@@ -329,10 +329,27 @@ private:
             auto zit = cs_.term_idx.find("zero"), sit = cs_.term_idx.find("succ");
             if (zit == cs_.term_idx.end() || sit == cs_.term_idx.end())
                 throw CompileError("integer literal requires zero/succ in spec", e->loc);
-            uint32_t v = 0;
-            for (char c : e->name) if (c != '_') v = v * 10 + uint32_t(c - '0');
-            ENode cur = mk_app(zit->second, {});
-            for (uint32_t k = 0; k < v; k++) cur = mk_app(sit->second, {cur});
+            uint64_t v = 0;
+            for (char c : e->name) {
+                if (c == '_') continue;
+                if (v > (UINT64_MAX - 9ULL) / 10ULL)
+                    throw CompileError("integer literal overflow", e->loc);
+                v = v * 10 + uint64_t(c - '0');
+            }
+            uint32_t zid = zit->second, sid = sit->second;
+            auto b0it = cs_.term_idx.find("bit0"), b1it = cs_.term_idx.find("bit1");
+            if (v > 10 && b0it != cs_.term_idx.end() && b1it != cs_.term_idx.end()) {
+                uint32_t b0id = b0it->second, b1id = b1it->second;
+                auto mk_bin = [&](auto& self_fn, uint64_t n) -> ENode {
+                    if (n == 0) return mk_app(zid, {});
+                    if (n == 1) return mk_app(sid, {mk_app(zid, {})});
+                    uint32_t tid = (n & 1ULL) ? b1id : b0id;
+                    return mk_app(tid, {self_fn(self_fn, n >> 1)});
+                };
+                return mk_bin(mk_bin, v);
+            }
+            ENode cur = mk_app(zid, {});
+            for (uint64_t k = 0; k < v; k++) cur = mk_app(sid, {cur});
             return cur;
         }
         if (e->kind == FormalExpr::BinderApp) {
@@ -389,12 +406,23 @@ private:
                        st.concl.args[0] == mk_var(0) && st.concl.args[1] == mk_var(2)) {
                 if (!eq_trans_) eq_trans_ = &st;
             } else if (st.hyps.size() == 2 && st.binders.size() == 4 &&
+                       !st.hyps[0].is_var && st.hyps[0].id == eq_term_idx_ &&
+                       !st.hyps[1].is_var && st.hyps[1].id == eq_term_idx_ &&
+                       st.hyps[0].args[0] == mk_var(0) && st.hyps[0].args[1] == mk_var(1) &&
+                       st.hyps[1].args[0] == mk_var(2) && st.hyps[1].args[1] == mk_var(3) &&
                        !st.concl.args[0].is_var && !st.concl.args[1].is_var &&
-                       st.concl.args[0].id == st.concl.args[1].id && st.concl.args[0].args.size() == 2) {
+                       st.concl.args[0].id == st.concl.args[1].id &&
+                       st.concl.args[0].args.size() == 2 && st.concl.args[1].args.size() == 2 &&
+                       st.concl.args[0].args[0] == mk_var(0) && st.concl.args[0].args[1] == mk_var(2) &&
+                       st.concl.args[1].args[0] == mk_var(1) && st.concl.args[1].args[1] == mk_var(3)) {
                 eq_congs_.push_back(&st);
             } else if (st.hyps.size() == 1 && st.binders.size() == 2 &&
+                       !st.hyps[0].is_var && st.hyps[0].id == eq_term_idx_ &&
+                       st.hyps[0].args[0] == mk_var(0) && st.hyps[0].args[1] == mk_var(1) &&
                        !st.concl.args[0].is_var && !st.concl.args[1].is_var &&
-                       st.concl.args[0].id == st.concl.args[1].id && st.concl.args[0].args.size() == 1) {
+                       st.concl.args[0].id == st.concl.args[1].id &&
+                       st.concl.args[0].args.size() == 1 && st.concl.args[1].args.size() == 1 &&
+                       st.concl.args[0].args[0] == mk_var(0) && st.concl.args[1].args[0] == mk_var(1)) {
                 eq_congs_.push_back(&st);
             }
         }
@@ -820,6 +848,12 @@ private:
                 if (goal.is_var || goal.id != eq_term_idx_)
                     throw CompileError("ring/nat_ring/ac_refl requires an equality goal", t->loc);
                 prove_ring_eq(goal, t->kind, pending_unfolds, t->loc);
+                closed = true;
+                break;
+            case TacticStep::NatBin:
+                if (goal.is_var || goal.id != eq_term_idx_)
+                    throw CompileError("nat_bin requires an equality goal", t->loc);
+                prove_nat_bin_eq(goal, t->loc);
                 closed = true;
                 break;
             case TacticStep::Induction:
@@ -1513,10 +1547,11 @@ private:
         Elaborator& el;
         const RingCfg& c;
         bool use_ring;
+        SrcLoc loc;
         ENode z, one;
 
-        RingProver(Elaborator& e, const RingCfg& cfg, bool r)
-            : el(e), c(cfg), use_ring(r),
+        RingProver(Elaborator& e, const RingCfg& cfg, bool r, SrcLoc l)
+            : el(e), c(cfg), use_ring(r), loc(l),
               z(mk_app(cfg.zero_id, {})), one(mk_app(cfg.succ_id, {mk_app(cfg.zero_id, {})})) {}
 
         ENode mk_nat(int64_t k) const {
@@ -1635,7 +1670,7 @@ private:
         void pf_add_pos(int64_t a, int64_t b) {
             if (b == 0) { el.emit_apply_stmt(*c.add_zero, {mk_nat(a)}); return; }
             if (c.add_10 && a == 0) { pf_zero_add(mk_nat(b)); return; }
-            if (c.add_10 && a < b && c.add_comm) {
+            if ((c.add_10 || b > 10) && a < b && c.add_comm) {
                 ENode ea = mk_nat(a), eb = mk_nat(b);
                 el.emit_apply_stmt(*c.add_comm, {ea, eb});
                 pf_add_pos(b, a);
@@ -1649,6 +1684,10 @@ private:
             if (b == 10 && c.add_10) {
                 el.emit_apply_stmt(*c.add_10, {mk_nat(a)});
                 return;
+            }
+            if (b > 250 && !c.add_10) {
+                throw CompileError("nat_ring unary Peano limit exceeded on addition operand " +
+                                   std::to_string(b) + " (> 250 without add_10); decompose into base-10 steps or use add_one_eq_succ", loc);
             }
             if (b > 10 && c.add_10 && c.add_assoc) {
                 ENode ea = mk_nat(a), eb = mk_nat(b), ebp = mk_nat(b - 10), ten = mk_nat(10);
@@ -1739,12 +1778,16 @@ private:
             if (c.add_10 && a == 0) { pf_zero_mul(mk_nat(b)); return; }
             if (b == 1) { el.emit_apply_stmt(*c.mul_one, {mk_nat(a)}); return; }
             if (c.add_10 && a == 1) { pf_one_mul(mk_nat(b)); return; }
-            if (c.add_10 && a < b && c.mul_comm) {
+            if ((c.add_10 || b > 10) && a < b && c.mul_comm) {
                 ENode ea = mk_nat(a), eb = mk_nat(b);
                 el.emit_apply_stmt(*c.mul_comm, {ea, eb});
                 pf_mul_pos(b, a);
                 pf_trans(mk_mul(ea, eb), mk_mul(eb, ea), mk_nat(a * b));
                 return;
+            }
+            if (b > 200 && !c.add_10) {
+                throw CompileError("nat_ring unary Peano limit exceeded on multiplication operand " +
+                                   std::to_string(b) + " (> 200 without add_10); decompose into base-10 steps", loc);
             }
             ENode ea = mk_nat(a), eb = mk_nat(b);
             if (c.add_10 && b >= 2 && (b % 2 == 0) && c.mul_add_l) {
@@ -2058,17 +2101,60 @@ private:
             Poly r1 = pf_term_mul_poly(t, Qt);
             pf_cong_add(mk_mul(et, mk_term_node(qh)), mk_term_node(r0), mk_mul(et, mk_poly_node(Qt)), mk_poly_node(r1));
             pf_trans(lhs, mk_add(mk_mul(et, mk_term_node(qh)), mk_mul(et, mk_poly_node(Qt))), mk_add(mk_term_node(r0), mk_poly_node(r1)));
+            // Translation invariance of vars_less: r0 is already strictly less than r1[0].
+            if (!r1.empty() && vars_less(r0.vars, r1[0].vars)) {
+                Poly R;
+                R.reserve(1 + r1.size());
+                R.push_back(r0);
+                R.insert(R.end(), r1.begin(), r1.end());
+                return R;
+            }
             Poly R = pf_poly_add({r0}, r1);
             pf_trans(lhs, mk_add(mk_term_node(r0), mk_poly_node(r1)), mk_poly_node(R));
             return R;
         }
 
-        // Poly * Poly
+        // Proves mk_poly_node(P) = mk_add(mk_poly_node(L), mk_poly_node(R)) for P = L ++ R
+        void pf_poly_split(const Poly& P, size_t mid) {
+            Poly L(P.begin(), P.begin() + ptrdiff_t(mid));
+            Poly R(P.begin() + ptrdiff_t(mid), P.end());
+            if (mid == 1) { pf_refl(mk_poly_node(P)); return; }
+            ENode p0 = mk_term_node(P[0]);
+            Poly Ptail(P.begin() + 1, P.end());
+            Poly Ltail(L.begin() + 1, L.end());
+            ENode ePtail = mk_poly_node(Ptail), eLtail = mk_poly_node(Ltail), eR = mk_poly_node(R);
+            pf_refl(p0);
+            pf_poly_split(Ptail, mid - 1);
+            pf_cong_add(p0, p0, ePtail, mk_add(eLtail, eR));
+            el.emit_apply_stmt(*c.add_assoc, {p0, eLtail, eR});
+            pf_symm(mk_add(mk_add(p0, eLtail), eR), mk_add(p0, mk_add(eLtail, eR)));
+            pf_trans(mk_poly_node(P), mk_add(p0, mk_add(eLtail, eR)), mk_add(mk_poly_node(L), eR));
+        }
+
+        // Poly * Poly (balanced divide-and-conquer for |P| >= 4)
         Poly pf_poly_mul(const Poly& P, const Poly& Q) {
             if (P.empty()) { pf_zero_mul(mk_poly_node(Q)); return {}; }
             if (Q.empty()) { pf_mul_zero(mk_poly_node(P)); return {}; }
             if (P.size() == 1) return pf_term_mul_poly(P[0], Q);
             ENode ep = mk_poly_node(P), eq = mk_poly_node(Q), lhs = mk_mul(ep, eq);
+            if (P.size() >= 4) {
+                size_t mid = P.size() / 2;
+                Poly L(P.begin(), P.begin() + ptrdiff_t(mid));
+                Poly R(P.begin() + ptrdiff_t(mid), P.end());
+                ENode eL = mk_poly_node(L), eR = mk_poly_node(R);
+                pf_poly_split(P, mid);
+                pf_refl(eq);
+                pf_cong_mul(ep, mk_add(eL, eR), eq, eq);
+                el.emit_apply_stmt(*c.mul_add_r, {eL, eR, eq});
+                pf_trans(lhs, mk_mul(mk_add(eL, eR), eq), mk_add(mk_mul(eL, eq), mk_mul(eR, eq)));
+                Poly r0 = pf_poly_mul(L, Q);
+                Poly r1 = pf_poly_mul(R, Q);
+                pf_cong_add(mk_mul(eL, eq), mk_poly_node(r0), mk_mul(eR, eq), mk_poly_node(r1));
+                pf_trans(lhs, mk_add(mk_mul(eL, eq), mk_mul(eR, eq)), mk_add(mk_poly_node(r0), mk_poly_node(r1)));
+                Poly res = pf_poly_add(r0, r1);
+                pf_trans(lhs, mk_add(mk_poly_node(r0), mk_poly_node(r1)), mk_poly_node(res));
+                return res;
+            }
             PolyTerm ph = P[0]; Poly Pt(P.begin() + 1, P.end());
             el.emit_apply_stmt(*c.mul_add_r, {mk_term_node(ph), mk_poly_node(Pt), eq});
             Poly r0 = pf_term_mul_poly(ph, Q);
@@ -2199,7 +2285,7 @@ private:
         }
         ENode L = goal.args[0], R = goal.args[1];
         // Normalize both sides in a clean transaction using RingProver
-        RingProver rp(*this, cfg, use_ring);
+        RingProver rp(*this, cfg, use_ring, loc);
         Poly pl = rp.norm(L);
         ENode cl = rp.mk_poly_node(pl);
         Poly pr = rp.norm(R);
@@ -2210,6 +2296,366 @@ private:
         }
         rp.pf_symm(R, cr);
         rp.pf_trans(L, cl, R);
+    }
+
+    // =========================================================================
+    // LAYER 1 BINARY PEANO NORMALIZER: `nat_bin`
+    // Structural lookup of std/core/nat_bin theorems + O((log N)^2) ground eval.
+    // =========================================================================
+    struct BinCfg {
+        uint32_t zero_id = UINT32_MAX, succ_id = UINT32_MAX;
+        uint32_t add_id = UINT32_MAX, mul_id = UINT32_MAX;
+        uint32_t bit0_id = UINT32_MAX, bit1_id = UINT32_MAX;
+        const StmtInfo *cg_succ = nullptr, *cg_bit0 = nullptr, *cg_bit1 = nullptr;
+        const StmtInfo *cg_add = nullptr, *cg_mul = nullptr;
+        const StmtInfo *add_zero = nullptr, *zero_add = nullptr;
+        const StmtInfo *mul_zero = nullptr, *zero_mul = nullptr;
+        const StmtInfo *mul_one = nullptr, *one_mul = nullptr;
+        const StmtInfo *succ_add = nullptr, *add_one_eq_succ = nullptr;
+        const StmtInfo *bit0_zero = nullptr, *bit1_zero = nullptr;
+        const StmtInfo *succ_bit0 = nullptr, *succ_bit1 = nullptr;
+        const StmtInfo *dec_2_bin = nullptr;
+        const StmtInfo *add_b00 = nullptr, *add_b01 = nullptr, *add_b10 = nullptr, *add_b11 = nullptr;
+        const StmtInfo *sadd_0l = nullptr, *sadd_0r = nullptr;
+        const StmtInfo *sadd_b00 = nullptr, *sadd_b01 = nullptr, *sadd_b10 = nullptr, *sadd_b11 = nullptr;
+        const StmtInfo *mul_b0l = nullptr, *mul_b0r = nullptr, *mul_b11 = nullptr;
+    };
+
+    BinCfg detect_bin_cfg(SrcLoc loc) const {
+        BinCfg c;
+        if (!eq_refl_ || !eq_symm_ || !eq_trans_)
+            throw CompileError("nat_bin requires eq_refl, eq_symm, eq_trans in spec", loc);
+        match_term_id("zero", c.zero_id);
+        match_term_id("succ", c.succ_id);
+        match_term_id("add", c.add_id);
+        match_term_id("mul", c.mul_id);
+        match_term_id("bit0", c.bit0_id);
+        match_term_id("bit1", c.bit1_id);
+        if (c.zero_id == UINT32_MAX || c.succ_id == UINT32_MAX ||
+            c.add_id == UINT32_MAX || c.mul_id == UINT32_MAX ||
+            c.bit0_id == UINT32_MAX || c.bit1_id == UINT32_MAX) {
+            throw CompileError("nat_bin requires zero, succ, add, mul, bit0, bit1 (import std/core/nat_bin.mspec)", loc);
+        }
+        ENode z = mk_app(c.zero_id, {});
+        ENode one = mk_app(c.succ_id, {z});
+        ENode two = mk_app(c.succ_id, {one});
+        ENode v0 = mk_var(0), v1 = mk_var(1), v2 = mk_var(2), v3 = mk_var(3);
+        auto un = [&](uint32_t id, const ENode& a) { return mk_app(id, {a}); };
+        auto bin = [&](uint32_t id, const ENode& a, const ENode& b) { return mk_app(id, {a, b}); };
+        uint32_t tgt_idx = cs_.stmt_idx.at(target_name_);
+        auto usable = [&](const StmtInfo& s) { return s.is_axiom || s.spec_idx < tgt_idx; };
+
+        for (const auto& [nm, st] : stmts_) {
+            if (!usable(st)) continue;
+            if (st.concl.is_var || st.concl.id != eq_term_idx_) continue;
+            const ENode& L = st.concl.args[0], &R = st.concl.args[1];
+            if (st.hyps.size() == 2 && st.binders.size() == 4 &&
+                !st.hyps[0].is_var && st.hyps[0].id == eq_term_idx_ &&
+                !st.hyps[1].is_var && st.hyps[1].id == eq_term_idx_ &&
+                st.hyps[0].args[0] == v0 && st.hyps[0].args[1] == v1 &&
+                st.hyps[1].args[0] == v2 && st.hyps[1].args[1] == v3) {
+                if (L == bin(c.add_id, v0, v2) && R == bin(c.add_id, v1, v3)) c.cg_add = &st;
+                if (L == bin(c.mul_id, v0, v2) && R == bin(c.mul_id, v1, v3)) c.cg_mul = &st;
+                continue;
+            }
+            if (st.hyps.size() == 1 && !st.hyps[0].is_var && st.hyps[0].id == eq_term_idx_) {
+                const ENode& hL = st.hyps[0].args[0], &hR = st.hyps[0].args[1];
+                if (st.binders.size() == 2 && hL == v0 && hR == v1) {
+                    if (L == un(c.succ_id, v0) && R == un(c.succ_id, v1)) c.cg_succ = &st;
+                    if (L == un(c.bit0_id, v0) && R == un(c.bit0_id, v1)) c.cg_bit0 = &st;
+                    if (L == un(c.bit1_id, v0) && R == un(c.bit1_id, v1)) c.cg_bit1 = &st;
+                }
+                continue;
+            }
+            if (!st.hyps.empty()) continue;
+            if (st.binders.size() == 0) {
+                if (L == un(c.bit0_id, z) && R == z) c.bit0_zero = &st;
+                if (L == un(c.bit1_id, z) && R == one) c.bit1_zero = &st;
+                if (L == two && R == un(c.bit0_id, one)) c.dec_2_bin = &st;
+            } else if (st.binders.size() == 1) {
+                if (L == bin(c.add_id, v0, z) && R == v0) c.add_zero = &st;
+                if (L == bin(c.add_id, z, v0) && R == v0) c.zero_add = &st;
+                if (L == bin(c.mul_id, v0, z) && R == z) c.mul_zero = &st;
+                if (L == bin(c.mul_id, z, v0) && R == z) c.zero_mul = &st;
+                if (L == bin(c.mul_id, v0, one) && R == v0) c.mul_one = &st;
+                if (L == bin(c.mul_id, one, v0) && R == v0) c.one_mul = &st;
+                if (L == bin(c.add_id, v0, one) && R == un(c.succ_id, v0)) c.add_one_eq_succ = &st;
+                if (L == un(c.succ_id, un(c.bit0_id, v0)) && R == un(c.bit1_id, v0)) c.succ_bit0 = &st;
+                if (L == un(c.succ_id, un(c.bit1_id, v0)) && R == un(c.bit0_id, un(c.succ_id, v0))) c.succ_bit1 = &st;
+                if (L == un(c.succ_id, bin(c.add_id, z, v0)) && R == un(c.succ_id, v0)) c.sadd_0l = &st;
+                if (L == un(c.succ_id, bin(c.add_id, v0, z)) && R == un(c.succ_id, v0)) c.sadd_0r = &st;
+            } else if (st.binders.size() == 2) {
+                if (L == bin(c.add_id, un(c.succ_id, v0), v1) && R == un(c.succ_id, bin(c.add_id, v0, v1))) c.succ_add = &st;
+                if (L == bin(c.add_id, un(c.bit0_id, v0), un(c.bit0_id, v1)) && R == un(c.bit0_id, bin(c.add_id, v0, v1))) c.add_b00 = &st;
+                if (L == bin(c.add_id, un(c.bit0_id, v0), un(c.bit1_id, v1)) && R == un(c.bit1_id, bin(c.add_id, v0, v1))) c.add_b01 = &st;
+                if (L == bin(c.add_id, un(c.bit1_id, v0), un(c.bit0_id, v1)) && R == un(c.bit1_id, bin(c.add_id, v0, v1))) c.add_b10 = &st;
+                if (L == bin(c.add_id, un(c.bit1_id, v0), un(c.bit1_id, v1)) && R == un(c.bit0_id, un(c.succ_id, bin(c.add_id, v0, v1)))) c.add_b11 = &st;
+                if (L == un(c.succ_id, bin(c.add_id, un(c.bit0_id, v0), un(c.bit0_id, v1))) && R == un(c.bit1_id, bin(c.add_id, v0, v1))) c.sadd_b00 = &st;
+                if (L == un(c.succ_id, bin(c.add_id, un(c.bit0_id, v0), un(c.bit1_id, v1))) && R == un(c.bit0_id, un(c.succ_id, bin(c.add_id, v0, v1)))) c.sadd_b01 = &st;
+                if (L == un(c.succ_id, bin(c.add_id, un(c.bit1_id, v0), un(c.bit0_id, v1))) && R == un(c.bit0_id, un(c.succ_id, bin(c.add_id, v0, v1)))) c.sadd_b10 = &st;
+                if (L == un(c.succ_id, bin(c.add_id, un(c.bit1_id, v0), un(c.bit1_id, v1))) && R == un(c.bit1_id, un(c.succ_id, bin(c.add_id, v0, v1)))) c.sadd_b11 = &st;
+                if (L == bin(c.mul_id, un(c.bit0_id, v0), v1) && R == un(c.bit0_id, bin(c.mul_id, v0, v1))) c.mul_b0l = &st;
+                if (L == bin(c.mul_id, v0, un(c.bit0_id, v1)) && R == un(c.bit0_id, bin(c.mul_id, v0, v1))) c.mul_b0r = &st;
+                if (L == bin(c.mul_id, un(c.bit1_id, v0), un(c.bit1_id, v1)) && R == un(c.bit1_id, bin(c.add_id, bin(c.add_id, v0, v1), un(c.bit0_id, bin(c.mul_id, v0, v1))))) c.mul_b11 = &st;
+            }
+        }
+        if (!c.cg_succ || !c.cg_bit0 || !c.cg_bit1 || !c.cg_add || !c.cg_mul ||
+            !c.add_zero || !c.zero_add || !c.mul_zero || !c.zero_mul || !c.mul_one || !c.one_mul ||
+            !c.succ_add || !c.add_one_eq_succ || !c.bit0_zero || !c.bit1_zero || !c.succ_bit0 || !c.succ_bit1 || !c.dec_2_bin ||
+            !c.add_b00 || !c.add_b01 || !c.add_b10 || !c.add_b11 ||
+            !c.sadd_0l || !c.sadd_0r || !c.sadd_b00 || !c.sadd_b01 || !c.sadd_b10 || !c.sadd_b11 ||
+            !c.mul_b0l || !c.mul_b0r || !c.mul_b11) {
+            throw CompileError("nat_bin missing required std/core/nat_bin theorems in spec", loc);
+        }
+        return c;
+    }
+
+    struct BinProver {
+        Elaborator& el;
+        const BinCfg& c;
+        SrcLoc loc;
+        ENode z, one;
+
+        BinProver(Elaborator& e, const BinCfg& cfg, SrcLoc l)
+            : el(e), c(cfg), loc(l),
+              z(mk_app(cfg.zero_id, {})),
+              one(mk_app(cfg.succ_id, {mk_app(cfg.zero_id, {})})) {}
+
+        ENode mk_succ(const ENode& a) { return mk_app(c.succ_id, {a}); }
+        ENode mk_b0(const ENode& a) { return mk_app(c.bit0_id, {a}); }
+        ENode mk_b1(const ENode& a) { return mk_app(c.bit1_id, {a}); }
+        ENode mk_add(const ENode& a, const ENode& b) { return mk_app(c.add_id, {a, b}); }
+        ENode mk_mul(const ENode& a, const ENode& b) { return mk_app(c.mul_id, {a, b}); }
+
+        bool is_zero(const ENode& e) const { return !e.is_var && e.id == c.zero_id && e.args.empty(); }
+        bool is_one(const ENode& e) const { return !e.is_var && e.id == c.succ_id && e.args.size() == 1 && is_zero(e.args[0]); }
+        bool is_b0(const ENode& e) const { return !e.is_var && e.id == c.bit0_id && e.args.size() == 1; }
+        bool is_b1(const ENode& e) const { return !e.is_var && e.id == c.bit1_id && e.args.size() == 1; }
+
+        void pf_refl(const ENode& a) { el.emit_apply_stmt(*el.eq_refl_, {a}); }
+        void pf_symm(const ENode& a, const ENode& b) { el.emit_apply_stmt(*el.eq_symm_, {a, b}); }
+        void pf_trans(const ENode& a, const ENode& b, const ENode& d) {
+            el.emit_apply_stmt(*el.eq_trans_, {a, b, d});
+        }
+        void pf_cg_succ(const ENode& a, const ENode& b) { el.emit_apply_stmt(*c.cg_succ, {a, b}); }
+        void pf_cg_b0(const ENode& a, const ENode& b) { el.emit_apply_stmt(*c.cg_bit0, {a, b}); }
+        void pf_cg_b1(const ENode& a, const ENode& b) { el.emit_apply_stmt(*c.cg_bit1, {a, b}); }
+        void pf_cg_add(const ENode& a, const ENode& b, const ENode& d, const ENode& f) { el.emit_apply_stmt(*c.cg_add, {a, b, d, f}); }
+        void pf_cg_mul(const ENode& a, const ENode& b, const ENode& d, const ENode& f) { el.emit_apply_stmt(*c.cg_mul, {a, b, d, f}); }
+
+        // Given canonical a, proves succ(a) = res and returns canonical res.
+        ENode pf_bin_succ(const ENode& a) {
+            if (is_zero(a)) { pf_refl(one); return one; }
+            if (is_one(a)) { el.emit_apply_stmt(*c.dec_2_bin, {}); return mk_b0(one); }
+            if (is_b0(a)) { el.emit_apply_stmt(*c.succ_bit0, {a.args[0]}); return mk_b1(a.args[0]); }
+            // a == bit1(x)
+            ENode x = a.args[0];
+            el.emit_apply_stmt(*c.succ_bit1, {x});
+            ENode sx = mk_succ(x);
+            ENode rx = pf_bin_succ(x);
+            pf_cg_b0(sx, rx);
+            ENode res = mk_b0(rx);
+            pf_trans(mk_succ(a), mk_b0(sx), res);
+            return res;
+        }
+
+        // Given canonical a, b, proves succ(a + b) = res and returns canonical res.
+        ENode pf_bin_succ_add(const ENode& a, const ENode& b) {
+            if (is_zero(a)) {
+                el.emit_apply_stmt(*c.sadd_0l, {b});
+                ENode sb = pf_bin_succ(b);
+                pf_trans(mk_succ(mk_add(a, b)), mk_succ(b), sb);
+                return sb;
+            }
+            if (is_zero(b)) {
+                el.emit_apply_stmt(*c.sadd_0r, {a});
+                ENode sa = pf_bin_succ(a);
+                pf_trans(mk_succ(mk_add(a, b)), mk_succ(a), sa);
+                return sa;
+            }
+            if (is_one(a) || is_one(b)) {
+                ENode s = pf_bin_add(a, b);
+                pf_cg_succ(mk_add(a, b), s);
+                ENode r = pf_bin_succ(s);
+                pf_trans(mk_succ(mk_add(a, b)), mk_succ(s), r);
+                return r;
+            }
+            ENode x = a.args[0], y = b.args[0];
+            bool a1 = is_b1(a), b1 = is_b1(b);
+            if (!a1 && !b1) {
+                el.emit_apply_stmt(*c.sadd_b00, {x, y});
+                ENode s = pf_bin_add(x, y);
+                pf_cg_b1(mk_add(x, y), s);
+                ENode res = mk_b1(s);
+                pf_trans(mk_succ(mk_add(a, b)), mk_b1(mk_add(x, y)), res);
+                return res;
+            }
+            if (!a1 && b1) el.emit_apply_stmt(*c.sadd_b01, {x, y});
+            else if (a1 && !b1) el.emit_apply_stmt(*c.sadd_b10, {x, y});
+            else el.emit_apply_stmt(*c.sadd_b11, {x, y});
+            ENode s = pf_bin_succ_add(x, y);
+            if (a1 && b1) {
+                pf_cg_b1(mk_succ(mk_add(x, y)), s);
+                ENode res = mk_b1(s);
+                pf_trans(mk_succ(mk_add(a, b)), mk_b1(mk_succ(mk_add(x, y))), res);
+                return res;
+            }
+            pf_cg_b0(mk_succ(mk_add(x, y)), s);
+            ENode res = mk_b0(s);
+            pf_trans(mk_succ(mk_add(a, b)), mk_b0(mk_succ(mk_add(x, y))), res);
+            return res;
+        }
+
+        // Given canonical a, b, proves a + b = res and returns canonical res.
+        ENode pf_bin_add(const ENode& a, const ENode& b) {
+            if (is_zero(a)) { el.emit_apply_stmt(*c.zero_add, {b}); return b; }
+            if (is_zero(b)) { el.emit_apply_stmt(*c.add_zero, {a}); return a; }
+            if (is_one(a)) {
+                el.emit_apply_stmt(*c.succ_add, {z, b});
+                el.emit_apply_stmt(*c.sadd_0l, {b});
+                pf_trans(mk_add(a, b), mk_succ(mk_add(z, b)), mk_succ(b));
+                ENode sb = pf_bin_succ(b);
+                pf_trans(mk_add(a, b), mk_succ(b), sb);
+                return sb;
+            }
+            if (is_one(b)) {
+                el.emit_apply_stmt(*c.add_one_eq_succ, {a});
+                ENode sa = pf_bin_succ(a);
+                pf_trans(mk_add(a, b), mk_succ(a), sa);
+                return sa;
+            }
+            ENode x = a.args[0], y = b.args[0];
+            bool a1 = is_b1(a), b1 = is_b1(b);
+            if (a1 && b1) {
+                el.emit_apply_stmt(*c.add_b11, {x, y});
+                ENode s = pf_bin_succ_add(x, y);
+                pf_cg_b0(mk_succ(mk_add(x, y)), s);
+                ENode res = mk_b0(s);
+                pf_trans(mk_add(a, b), mk_b0(mk_succ(mk_add(x, y))), res);
+                return res;
+            }
+            if (!a1 && !b1) el.emit_apply_stmt(*c.add_b00, {x, y});
+            else if (!a1 && b1) el.emit_apply_stmt(*c.add_b01, {x, y});
+            else el.emit_apply_stmt(*c.add_b10, {x, y});
+            ENode s = pf_bin_add(x, y);
+            if (!a1 && !b1) {
+                pf_cg_b0(mk_add(x, y), s);
+                ENode res = mk_b0(s);
+                pf_trans(mk_add(a, b), mk_b0(mk_add(x, y)), res);
+                return res;
+            }
+            pf_cg_b1(mk_add(x, y), s);
+            ENode res = mk_b1(s);
+            pf_trans(mk_add(a, b), mk_b1(mk_add(x, y)), res);
+            return res;
+        }
+
+        // Given canonical a, b, proves a * b = res and returns canonical res.
+        ENode pf_bin_mul(const ENode& a, const ENode& b) {
+            if (is_zero(a)) { el.emit_apply_stmt(*c.zero_mul, {b}); return z; }
+            if (is_zero(b)) { el.emit_apply_stmt(*c.mul_zero, {a}); return z; }
+            if (is_one(a)) { el.emit_apply_stmt(*c.one_mul, {b}); return b; }
+            if (is_one(b)) { el.emit_apply_stmt(*c.mul_one, {a}); return a; }
+            if (is_b0(a)) {
+                ENode x = a.args[0];
+                el.emit_apply_stmt(*c.mul_b0l, {x, b});
+                ENode p = pf_bin_mul(x, b);
+                pf_cg_b0(mk_mul(x, b), p);
+                ENode res = mk_b0(p);
+                pf_trans(mk_mul(a, b), mk_b0(mk_mul(x, b)), res);
+                return res;
+            }
+            if (is_b0(b)) {
+                ENode y = b.args[0];
+                el.emit_apply_stmt(*c.mul_b0r, {a, y});
+                ENode p = pf_bin_mul(a, y);
+                pf_cg_b0(mk_mul(a, y), p);
+                ENode res = mk_b0(p);
+                pf_trans(mk_mul(a, b), mk_b0(mk_mul(a, y)), res);
+                return res;
+            }
+            // Both bit1(x) and bit1(y)
+            ENode x = a.args[0], y = b.args[0];
+            el.emit_apply_stmt(*c.mul_b11, {x, y});
+            ENode s_xy = pf_bin_add(x, y);
+            ENode p_xy = pf_bin_mul(x, y);
+            ENode bp = mk_b0(p_xy);
+            pf_cg_b0(mk_mul(x, y), p_xy);
+            ENode raw_inner = mk_add(mk_add(x, y), mk_b0(mk_mul(x, y)));
+            pf_cg_add(mk_add(x, y), s_xy, mk_b0(mk_mul(x, y)), bp);
+            ENode inner = pf_bin_add(s_xy, bp);
+            pf_trans(raw_inner, mk_add(s_xy, bp), inner);
+            pf_cg_b1(raw_inner, inner);
+            ENode res = mk_b1(inner);
+            pf_trans(mk_mul(a, b), mk_b1(raw_inner), res);
+            return res;
+        }
+
+        // Recursively normalizes any ground Nat term built from 0, succ, bit0, bit1, +, *.
+        ENode pf_bin_eval(const ENode& e) {
+            if (e.is_var) {
+                throw CompileError("nat_bin failed: ungrounded free variable in expression", loc);
+            }
+            if (is_zero(e)) { pf_refl(e); return z; }
+            if (!e.is_var && e.id == c.succ_id && e.args.size() == 1) {
+                ENode cx = pf_bin_eval(e.args[0]);
+                pf_cg_succ(e.args[0], cx);
+                ENode r = pf_bin_succ(cx);
+                pf_trans(e, mk_succ(cx), r);
+                return r;
+            }
+            if (is_b0(e)) {
+                ENode cx = pf_bin_eval(e.args[0]);
+                pf_cg_b0(e.args[0], cx);
+                if (is_zero(cx)) {
+                    el.emit_apply_stmt(*c.bit0_zero, {});
+                    pf_trans(e, mk_b0(z), z);
+                    return z;
+                }
+                return mk_b0(cx);
+            }
+            if (is_b1(e)) {
+                ENode cx = pf_bin_eval(e.args[0]);
+                pf_cg_b1(e.args[0], cx);
+                if (is_zero(cx)) {
+                    el.emit_apply_stmt(*c.bit1_zero, {});
+                    pf_trans(e, mk_b1(z), one);
+                    return one;
+                }
+                return mk_b1(cx);
+            }
+            if (!e.is_var && e.id == c.add_id && e.args.size() == 2) {
+                ENode cx = pf_bin_eval(e.args[0]);
+                ENode cy = pf_bin_eval(e.args[1]);
+                pf_cg_add(e.args[0], cx, e.args[1], cy);
+                ENode r = pf_bin_add(cx, cy);
+                pf_trans(e, mk_add(cx, cy), r);
+                return r;
+            }
+            if (!e.is_var && e.id == c.mul_id && e.args.size() == 2) {
+                ENode cx = pf_bin_eval(e.args[0]);
+                ENode cy = pf_bin_eval(e.args[1]);
+                pf_cg_mul(e.args[0], cx, e.args[1], cy);
+                ENode r = pf_bin_mul(cx, cy);
+                pf_trans(e, mk_mul(cx, cy), r);
+                return r;
+            }
+            throw CompileError("nat_bin failed: unsupported term '" + el.show_enode(e) + "'", loc);
+        }
+    };
+
+    void prove_nat_bin_eq(const ENode& goal, SrcLoc loc) {
+        BinCfg cfg = detect_bin_cfg(loc);
+        ENode L = goal.args[0], R = goal.args[1];
+        BinProver bp(*this, cfg, loc);
+        ENode cl = bp.pf_bin_eval(L);
+        ENode cr = bp.pf_bin_eval(R);
+        if (cl != cr) {
+            throw CompileError("nat_bin failed: sides do not match after binary normalization\n  LHS norm: " +
+                               show_enode(cl) + "\n  RHS norm: " + show_enode(cr), loc);
+        }
+        bp.pf_symm(R, cr);
+        bp.pf_trans(L, cl, R);
     }
 };
 

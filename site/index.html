@@ -23,7 +23,7 @@
           <rect x="12.5" y="12.5" width="7" height="7" rx="1.5" fill="currentColor"/>
         </svg>
         <span class="brand-word">MathLang</span>
-        <span class="brand-ver">v0.3.0</span>
+        <span class="brand-ver">v0.4.0-dev</span>
       </a>
 
       <nav class="site-nav" aria-label="Primary">
@@ -43,11 +43,10 @@
         </button>
 
         <ul id="site-menu" class="site-menu" popover="auto">
-          <li><a href="#verifier" data-nav="verifier" aria-current="page">Verifier</a></li>
-          <li><a href="#playground" data-nav="playground">Playground</a></li>
-          <li><a href="#guide" data-nav="guide">Guide</a></li>
+          <li><a href="#verifier" data-nav="verifier" aria-current="page">Proofs</a></li>
+          <li><a href="#playground" data-nav="playground">Math Lab</a></li>
+          <li><a href="#guide" data-nav="guide">How It Works</a></li>
           <li><a href="https://github.com/rathodudayy/mathlang" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://github.com/rathodudayy/mathlang/releases/tag/v0.3.0" target="_blank" rel="noopener">Releases</a></li>
         </ul>
       </nav>
 
@@ -77,20 +76,19 @@
             <span class="badge badge-neutral">17-Opcode Frozen Layer 0</span>
             <span class="badge badge-accept">CI Green: Linux + Windows</span>
           </div>
-          <h1 id="verifier-h1" tabindex="-1">Verify formal proofs directly in your browser.</h1>
+          <h1 id="verifier-h1" tabindex="-1">Interactive Math Proofs, Verified in Your Browser.</h1>
           <p class="subtitle">
-            Client-side verification powered by the frozen <strong>52 KB zero-import Rust <code>no_std</code> kernel</strong>
-            (<code>libmathv.wasm</code>). Zero backend, zero tracking, zero Lean dependency, and deterministic SHA-256 receipts.
+            Explore real mathematical theorems in plain English, inspect their step-by-step proofs and source code, and verify every claim offline with a <strong>52 KB zero-import WebAssembly kernel</strong>.
           </p>
           <div class="stats" id="summary-stats">
-            <div class="stat"><strong id="stat-std">124</strong><span>native <code>std/</code> theorems</span></div>
-            <div class="stat"><strong id="stat-mm">5,401</strong><span>closed <code>set.mm</code> proofs (0 dangling)</span></div>
-            <div class="stat"><strong id="stat-cm">5</strong><span>certified magma countermodels</span></div>
+            <div class="stat"><strong id="stat-std">124</strong><span>canonical Peano &amp; algebra theorems</span></div>
+            <div class="stat"><strong id="stat-mm">5,401</strong><span>closed Metamath <code>set.mm</code> proofs</span></div>
+            <div class="stat"><strong id="stat-cm">5</strong><span>certified finite countermodels</span></div>
             <div class="stat"><strong id="stat-wasm">52 KB</strong><span>zero-import WASM kernel</span></div>
           </div>
           <div class="actions">
-            <button id="btn-verify-all" class="btn btn-primary" type="button" disabled>Verify All 65 Preloaded Proofs</button>
-            <a class="btn btn-secondary" href="#playground" data-nav="playground">Open Code Playground</a>
+            <button id="btn-verify-all" class="btn btn-primary" type="button" disabled>Verify All Preloaded Proofs</button>
+            <a class="btn btn-secondary" href="#playground" data-nav="playground">Open Math Lab &amp; Calculator</a>
             <span id="batch-summary" class="mono muted" aria-live="polite"></span>
           </div>
         </div>
@@ -147,12 +145,22 @@
 
         <section class="panel" aria-labelledby="gallery-heading">
           <div class="panel-head">
-            <h2 id="gallery-heading">Preloaded Proof Gallery</h2>
+            <div>
+              <h2 id="gallery-heading">Explore Formal Proofs by Topic</h2>
+              <p class="muted small">Click any problem to read the human-friendly walkthrough, view the MathLang code, and verify its certificate in WebAssembly.</p>
+            </div>
             <div id="domain-filters" class="filters" role="group" aria-label="Filter proofs by domain"></div>
           </div>
-          <div id="gallery-grid" class="gallery-grid"></div>
-          <div id="active-receipt" class="receipt-box" hidden aria-live="polite"></div>
+          <div id="gallery-grid" class="gallery-sections"></div>
         </section>
+
+        <dialog id="proof-dialog" class="proof-dialog" closedby="any" aria-labelledby="proof-dialog-title">
+          <div class="proof-dialog-head">
+            <h2 id="proof-dialog-title" class="proof-dialog-title">Proof Inspector</h2>
+            <button id="proof-dialog-close" type="button" class="btn btn-sm" aria-label="Close proof inspector">Close</button>
+          </div>
+          <div id="active-receipt" class="proof-dialog-body" aria-live="polite"></div>
+        </dialog>
 
         <section class="panel" aria-labelledby="lb-caption">
           <div tabindex="0" role="region" aria-labelledby="lb-caption" class="table-wrapper">
@@ -180,12 +188,9 @@
     <div id="view-playground" class="view-section" hidden>
       <section class="studio-bar">
         <div class="container studio-bar-inner">
-          <div>
-            <h1 id="playground-h1" tabindex="-1" class="studio-title">MathLang Playground</h1>
-            <p class="studio-sub">
-              Paste or edit <code>.mnb</code>, <code>.math</code>, or <code>.mspec</code> code below.
-              Exact <code>BigInt</code> execution and syntax checks run locally in your browser; formal <code>.mpb</code> proofs require the local <code>math</code> CLI / <code>math studio</code>.
-            </p>
+          <div class="studio-title-wrap">
+            <h1 id="playground-h1" tabindex="-1" class="studio-title">Math Lab</h1>
+            <span class="badge badge-neutral">Exact BigInt Sandbox</span>
           </div>
           <div class="studio-sample-row">
             <label for="pg-sample" class="field-label-inline">Preset</label>
@@ -197,8 +202,8 @@
               <option value="peano_spec">Symbolic Spec (.mspec)</option>
               <option value="blank">Blank Scratchpad</option>
             </select>
-            <button id="pg-run" type="button" class="btn btn-primary btn-sm">Run Sandbox</button>
-            <button id="pg-check" type="button" class="btn btn-sm">Lint &amp; Rules</button>
+            <button id="pg-run" type="button" class="btn btn-primary btn-sm">&#9654; Run</button>
+            <button id="pg-check" type="button" class="btn btn-sm">Lint</button>
             <button id="pg-copy" type="button" class="btn btn-sm">Copy</button>
             <button id="pg-download" type="button" class="btn btn-sm">Download</button>
           </div>
@@ -206,21 +211,37 @@
       </section>
 
       <div class="container playground-wrap">
-        <div class="kbd-bar" role="toolbar" aria-label="Insert MathLang snippets">
-          <span class="kbd-label">Insert</span>
-          <button type="button" class="kbd-key" data-insert="pure fn f(n: Int) -> Int {&#10;  return n * n + Int(1);&#10;}&#10;">pure fn</button>
-          <button type="button" class="kbd-key" data-insert="define f(s) = s^2 + 2 * s + 1&#10;">define</button>
-          <button type="button" class="kbd-key" data-insert="compute f(10)&#10;">compute</button>
-          <button type="button" class="kbd-key" data-insert="test for s in 2..50: is_prime(s^2 + s + 41)&#10;">test for</button>
-          <button type="button" class="kbd-key" data-insert="prove demo (s: Nat): s^2 + gnomon(s) = (s + 1)^2:&#10;  = s^2 + (2 * s + 1)&#10;  = (s + 1)^2&#10;">prove</button>
-          <button type="button" class="kbd-key" data-insert=" |- ">&#x22A2;</button>
-          <button type="button" class="kbd-key" data-insert=" := ">:=</button>
-          <button type="button" class="kbd-key" data-insert=" -> ">&#x2192;</button>
-          <button type="button" class="kbd-key" data-insert=" <-> ">&#x2194;</button>
-          <button type="button" class="kbd-key" data-insert="^2">x&#x00B2;</button>
-          <button type="button" class="kbd-key" data-insert="forall ">&#x2200;</button>
-          <button type="button" class="kbd-key" data-insert="exists ">&#x2203;</button>
-          <button type="button" class="kbd-key" data-insert=" @latex(&quot;{0}^{2}&quot;)">@latex</button>
+        <div class="sym-bar" role="toolbar" aria-label="Math symbols and tactics">
+          <div class="sym-group" role="group" aria-label="Math symbols">
+            <button type="button" class="sci-key" data-insert="forall " title="For all (forall)">&#x2200;</button>
+            <button type="button" class="sci-key" data-insert="exists " title="There exists (exists)">&#x2203;</button>
+            <button type="button" class="sci-key" data-insert=" |- " title="Entails (|-)">&#x22A2;</button>
+            <button type="button" class="sci-key" data-insert=" -> " title="Implies (->)">&#x2192;</button>
+            <button type="button" class="sci-key" data-insert=" <-> " title="If and only if (<->)">&#x2194;</button>
+            <button type="button" class="sci-key" data-insert=" := " title="Defined as (:=)">:=</button>
+            <button type="button" class="sci-key" data-insert="^2" title="Square (^2)">x&#x00B2;</button>
+            <button type="button" class="sci-key" data-insert="^" title="Power (^)">x&#x207F;</button>
+            <button type="button" class="sci-key" data-insert=" == " title="Boolean equality (==)">==</button>
+            <button type="button" class="sci-key" data-insert=" % " title="Modulo (%)">mod</button>
+          </div>
+          <span role="separator" aria-orientation="vertical" class="sym-sep"></span>
+          <div class="sym-group" role="group" aria-label="Math functions">
+            <button type="button" class="sci-key sci-fn" data-insert="is_prime()">is_prime()</button>
+            <button type="button" class="sci-key sci-fn" data-insert="isqrt()">isqrt()</button>
+            <button type="button" class="sci-key sci-fn" data-insert="gcd(, )">gcd(,)</button>
+            <button type="button" class="sci-key sci-fn" data-insert="prime_count(, )">prime_count(,)</button>
+            <button type="button" class="sci-key sci-fn" data-insert="gnomon()">gnomon()</button>
+            <button type="button" class="sci-key sci-fn" data-insert="pronic()">pronic()</button>
+          </div>
+          <span role="separator" aria-orientation="vertical" class="sym-sep"></span>
+          <div class="sym-group" role="group" aria-label="Proof tactics and templates">
+            <button type="button" class="sci-key" data-insert="nat_bin;&#10;">nat_bin;</button>
+            <button type="button" class="sci-key" data-insert="nat_ring;&#10;">nat_ring;</button>
+            <button type="button" class="sci-key" data-insert="ring;&#10;">ring;</button>
+            <button type="button" class="sci-key" data-insert="calc {&#10;  &#10;};&#10;">calc { }</button>
+            <button type="button" class="sci-key sci-accent" data-template="prime_test">Prime Check</button>
+            <button type="button" class="sci-key sci-accent" data-template="identity_proof">Prove Identity</button>
+          </div>
         </div>
 
         <div class="studio-grid">
@@ -253,14 +274,19 @@
           <aside class="output-card" aria-label="Playground output and diagnostics">
             <div class="output-head">
               <div class="mini-tabs" role="tablist" aria-label="Output view">
-                <button type="button" id="out-tab-run" role="tab" aria-selected="true" class="mini-tab">Output</button>
+                <button type="button" id="out-tab-nb" role="tab" aria-selected="true" class="mini-tab">Notebook</button>
+                <button type="button" id="out-tab-run" role="tab" aria-selected="false" class="mini-tab">Console</button>
                 <button type="button" id="out-tab-lint" role="tab" aria-selected="false" class="mini-tab">Diagnostics</button>
-                <button type="button" id="out-tab-cli" role="tab" aria-selected="false" class="mini-tab">CLI &amp; Next</button>
+                <button type="button" id="out-tab-cli" role="tab" aria-selected="false" class="mini-tab">CLI</button>
               </div>
               <span class="badge badge-warn">Browser Sandbox (Not Formal Proof)</span>
             </div>
 
-            <div id="out-panel-run" role="tabpanel" aria-labelledby="out-tab-run" class="output-pane">
+            <div id="out-panel-nb" role="tabpanel" aria-labelledby="out-tab-nb" class="output-pane">
+              <div id="pg-notebook" class="nb-view" aria-live="polite"></div>
+            </div>
+
+            <div id="out-panel-run" role="tabpanel" aria-labelledby="out-tab-run" class="output-pane" hidden>
               <div id="pg-output" class="output-log" aria-live="polite">Click <strong>Run Sandbox</strong> (or press Ctrl+Enter) to execute exact BigInt formulas, empirical tests, or pure functions.</div>
             </div>
 

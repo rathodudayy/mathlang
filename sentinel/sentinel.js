@@ -763,6 +763,101 @@ async function main() {
     }
     status.check6_empirical_wall = c6Ok ? 'PASS' : 'FAIL';
 
+    // ------------------------------------------------------------------
+    // CHECK 7: Constitutional Math Roots & Anti-Cheat Controls
+    // ------------------------------------------------------------------
+    console.log('\n[CHECK 7] Constitutional Math Roots & Anti-Cheat Controls');
+    let c7Ok = true;
+    const constPath = path.join(ROOT, 'sentinel', 'constitution.lock.json');
+    if (!fs.existsSync(constPath)) {
+      c7Ok = false;
+      failures.push('Missing sentinel/constitution.lock.json');
+    } else {
+      const clock = JSON.parse(fs.readFileSync(constPath, 'utf8'));
+      const peanoSet = new Set(clock.PEANO_CANONICAL || []);
+      const zfcSet = new Set(clock.ZFC_CANONICAL || []);
+      const ringSet = new Set(clock.PARAMETRIC_RING || []);
+
+      const getSpecAxioms = (specRel) => {
+        const r = runMath(['hash', path.join(ROOT, specRel), '--json']);
+        if (r.status !== 0) throw new Error(`math hash failed on ${specRel}`);
+        const j = JSON.parse(r.stdout);
+        return (j.declarations || []).filter(d => d.kind === 'AXIOM').map(d => d.hash);
+      };
+
+      const livePeano = getSpecAxioms('std/core/nat.mspec');
+      const liveRing = getSpecAxioms('std/algebra/ring.mspec');
+      const peanoMatch = livePeano.length === peanoSet.size && livePeano.every(h => peanoSet.has(h));
+      const ringMatch = liveRing.length === ringSet.size && liveRing.every(h => ringSet.has(h));
+      console.log(`  [${peanoMatch ? 'OK' : 'FAIL'}] PEANO_CANONICAL lock (${livePeano.length} axioms)`);
+      console.log(`  [${ringMatch ? 'OK' : 'FAIL'}] PARAMETRIC_RING lock (${liveRing.length} axioms)`);
+      if (!peanoMatch) { c7Ok = false; failures.push('PEANO_CANONICAL mismatch vs std/core/nat.mspec'); }
+      if (!ringMatch) { c7Ok = false; failures.push('PARAMETRIC_RING mismatch vs std/algebra/ring.mspec'); }
+
+      // Verify ZFC_CANONICAL covers site setmm_* bundles if present
+      const siteIdxPath = path.join(ROOT, 'site', 'index.json');
+      let zfcChecked = 0;
+      if (fs.existsSync(siteIdxPath)) {
+        const sidx = JSON.parse(fs.readFileSync(siteIdxPath, 'utf8'));
+        for (const e of (sidx.entries || [])) {
+          if (e.domain === 'Metamath set.mm' && e.spec_file && e.proof_file) {
+            const sp = path.join(ROOT, 'site', e.spec_file);
+            const mp = path.join(ROOT, 'site', e.proof_file);
+            if (fs.existsSync(sp) && fs.existsSync(mp)) {
+              const rZ = runMath(['verify', sp, mp, '--json']);
+              const jZ = JSON.parse(rZ.stdout);
+              const allInZfc = (jZ.axiom_hashes || []).every(h => zfcSet.has(h));
+              const tierOk = (jZ.axiom_hashes || []).length === 0
+                ? jZ.trust_tier.startsWith('CANONICAL')
+                : jZ.trust_tier === 'CANONICAL (ZFC)';
+              if (rZ.status !== 0 || !tierOk || !allInZfc) {
+                c7Ok = false;
+                failures.push(`ZFC_CANONICAL mismatch on ${e.id}: tier=${jZ.trust_tier}`);
+              }
+              zfcChecked++;
+            }
+          }
+        }
+      }
+      console.log(`  [OK] ZFC_CANONICAL lock (${zfcSet.size} axioms, verified ${zfcChecked} site set.mm bundles)`);
+
+      // Control A: Poisoned axiom (cheat : 0 = succ(0))
+      const poisonSpec = path.join(tmp, 'poison.mspec');
+      const poisonMath = path.join(tmp, 'poison.math');
+      fs.writeFileSync(poisonSpec,
+        'spec poison;\nsort Prop : provable strict;\nsort Nat;\nterm zero : Nat;\nterm succ(n: Nat) : Nat;\nterm eq(a: Nat, b: Nat) : Prop;\ninfix 20 "=" => eq;\naxiom cheat |- 0 = succ(0);\ntheorem bogus |- 0 = succ(0);\n');
+      fs.writeFileSync(poisonMath,
+        'proof poison.bogus |- 0 = succ(0) := by {\n  exact cheat;\n};\n');
+      const rPoison = runMath(['check', poisonMath, '--spec', poisonSpec, '--store', path.join(tmp, 'p_store'), '--json']);
+      const jPoison = rPoison.status === 0 ? parseConcatJson(rPoison.stdout) : [];
+      const poisonTier = jPoison.length ? jPoison[0].trust_tier : '';
+      const poisonUnk = jPoison.length ? (jPoison[0].unknown_axioms || []).length : 0;
+      const poisonOk = rPoison.status === 0 && poisonTier.startsWith('CUSTOM AXIOMS (+1 unknown)') && poisonUnk === 1;
+      console.log(`  [${poisonOk ? 'OK' : 'FAIL'}] Anti-cheat Control A (poisoned axiom): trust_tier="${poisonTier}"`);
+      if (!poisonOk) { c7Ok = false; failures.push(`Control A failed: got "${poisonTier}"`); }
+
+      // Control B: Mutated Peano (alter 1 axiom in copied nat.mspec)
+      const mutDir = path.join(tmp, 'mut_peano');
+      fs.mkdirSync(mutDir, { recursive: true });
+      fs.copyFileSync(path.join(ROOT, 'std/core/logic.mspec'), path.join(mutDir, 'logic.mspec'));
+      let mutNat = fs.readFileSync(path.join(ROOT, 'std/core/nat.mspec'), 'utf8');
+      mutNat = mutNat.replace('import "std/core/logic.mspec";', 'import "logic.mspec";');
+      mutNat = mutNat.replace(/axiom\s+add_zero\s*\(\s*a:\s*Nat\s*\)\s*\|-\s*a\s*\+\s*0\s*=\s*a\s*;/, 'axiom add_zero (a: Nat) |- a + 0 = succ(a);');
+      mutNat += '\ntheorem mut_thm(n: Nat) |- n + 0 = succ(n);\n';
+      const mutSpec = path.join(mutDir, 'nat_mut.mspec');
+      const mutMath = path.join(mutDir, 'nat_mut.math');
+      fs.writeFileSync(mutSpec, mutNat);
+      fs.writeFileSync(mutMath, 'proof std.core.nat.mut_thm (n: Nat) |- n + 0 = succ(n) := by {\n  apply add_zero(n);\n};\n');
+      const rMut = runMath(['check', mutMath, '--spec', mutSpec, '--store', path.join(tmp, 'm_store'), '--json']);
+      const jMut = rMut.status === 0 ? parseConcatJson(rMut.stdout) : [];
+      const mutTier = jMut.length ? jMut[0].trust_tier : '';
+      const mutUnk = jMut.length ? (jMut[0].unknown_axioms || []).length : 0;
+      const mutOk = rMut.status === 0 && mutTier.startsWith('CUSTOM AXIOMS') && mutUnk >= 1;
+      console.log(`  [${mutOk ? 'OK' : 'FAIL'}] Anti-cheat Control B (mutated Peano): trust_tier="${mutTier}"`);
+      if (!mutOk) { c7Ok = false; failures.push(`Control B failed: got "${mutTier}"`); }
+    }
+    status.check7_constitutional_roots = c7Ok ? 'PASS' : 'FAIL';
+
     // Summary
     console.log('\n=== SENTINEL SUMMARY ===');
     for (const [k, v] of Object.entries(status)) console.log(`  ${k.padEnd(28)}: ${v}`);
@@ -775,7 +870,7 @@ async function main() {
       for (const f of failures) console.log(`  - ${f}`);
       process.exitCode = 1;
     } else {
-      console.log(`\nRESULT: ALL 6 SENTINEL CHECKS ${warnings.length ? 'PASSED WITH WARNINGS (run --strict to fail on drift)' : 'PASSED'}.`);
+      console.log(`\nRESULT: ALL 7 SENTINEL CHECKS ${warnings.length ? 'PASSED WITH WARNINGS (run --strict to fail on drift)' : 'PASSED'}.`);
     }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

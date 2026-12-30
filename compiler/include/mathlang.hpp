@@ -191,7 +191,7 @@ struct CalcStep {
 };
 
 struct TacticStep {
-    enum Kind { Exact, Apply, Have, Unfold, Refl, Symm, Trans, Cong, Rw, Calc, Ring, NatRing, AcRefl, Induction, DecideFinite } kind = Refl;
+    enum Kind { Exact, Apply, Have, Unfold, Refl, Symm, Trans, Cong, Rw, Calc, Ring, NatRing, NatBin, AcRefl, Induction, DecideFinite } kind = Refl;
     std::string name;              // lemma / def / hypothesis / local name
     bool reverse = false;          // for `rw <- h`
     std::vector<FExprPtr> args;    // explicit term/proof args
@@ -285,6 +285,13 @@ struct ElaboratedProof {
 ElaboratedProof elaborate_proof(const Program& spec, const Program& proof_prog,
                                 const ProofDeclStub& proof,
                                 const std::map<std::string, std::vector<std::array<uint8_t, 32>>>& import_hashes = {});
+
+struct TrustClassification {
+    std::string tier;          // "CANONICAL (PEANO)", "CANONICAL (ZFC)", "PARAMETRIC (RING)", "CUSTOM AXIOMS"
+    std::string short_label;   // "CANONICAL(PEANO)", "CANONICAL(ZFC)", "PARAMETRIC(RING)", "CUSTOM_AXIOMS(+K unknown: ...)"
+    std::vector<std::string> unknown_axioms;
+};
+TrustClassification classify_trust_tier(const std::vector<std::string>& ax_hashes);
 
 // Content-addressed .mathlang/store/ manager & direct libmathv-c binding
 int cmd_check_file(const std::string& math_path, const std::string& spec_path,

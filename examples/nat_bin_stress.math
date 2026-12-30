@@ -1,0 +1,21 @@
+import "examples/nat_bin_stress.mspec";
+
+proof examples.nat_bin_stress.bin_300_plus_300 |- 300 + 300 = 600 := by {
+    nat_bin;
+};
+
+proof examples.nat_bin_stress.bin_ramanujan_7 |- 5040 + 1 = 71 * 71 := by {
+    nat_bin;
+};
+
+proof examples.nat_bin_stress.bin_million_add |- 1000000 + 1000000 = 2000000 := by {
+    nat_bin;
+};
+
+proof examples.nat_bin_stress.bin_big_mul |- 12345 * 67890 = 838102050 := by {
+    nat_bin;
+};
+
+proof examples.nat_bin_stress.bin_pow2_30 |- 1024 * 1024 * 1024 = 1073741824 := by {
+    nat_bin;
+};

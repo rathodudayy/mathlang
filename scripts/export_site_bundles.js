@@ -44,6 +44,81 @@ function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
+const FRIENDLY_TITLES = {
+  imp_self: 'Implication Reflexivity (p -> p)',
+  imp_trans: 'Implication Transitivity',
+  add_comm: 'Addition is Commutative (a + b = b + a)',
+  mul_assoc: 'Multiplication is Associative',
+  mul_add_left: 'Left Distributivity: a(b + c) = ab + ac',
+  div_trans: 'Divisibility is Transitive',
+  pronic_eq_sq_add: 'Pronic Identity: s(s + 1) = s^2 + s',
+  gnomon_identity: 'Gnomon Advance: s^2 + (2s + 1) = (s + 1)^2',
+  pronic_chamber_split: 'Pronic Chamber Split: s(s + 1) + (s + 1) = (s + 1)^2',
+  double_chamber_span: 'Double Chamber Span',
+  cm_left_id_not_comm: 'Left Identity != Commutative (Magma)',
+  cm_comm_not_assoc: 'Commutative != Associative (Magma)',
+  cm_idemp_not_comm: 'Idempotent != Commutative (Magma)',
+  cm_assoc_not_comm: 'Associative != Commutative (Magma)',
+  sophie_germain: 'Sophie Germain Identity: a^4 + 4b^4',
+  brahmagupta_pos: 'Brahmagupta-Fibonacci Two-Square Identity',
+  euclid_pythagorean: 'Euclid Pythagorean Triple Formula',
+  lagrange_3sq_id: 'Three-Square Polynomial Identity',
+  det_row3_cofactor: '3x3 Determinant Row-3 Cofactor Expansion',
+  m31_ts: 'Jacobian Minor M31 Factored in (t, u, s)',
+  neg_j32_m32_ts: 'Jacobian Term -J32 * M32 in (t, u, s)',
+  j33_m33_ts: 'Jacobian Term J33 * M33 in (t, u, s)',
+  collapse_ts: '2-Variable (t, s) Polynomial Collapse = -2',
+  jacobian_det_eq_neg2: 'Jacobian Conjecture Counterexample: det J(F) = -2',
+  eval_p1_f1: 'Collision Point p1 = (0, 0, -h^2): F1',
+  eval_p1_f2: 'Collision Point p1 = (0, 0, -h^2): F2',
+  eval_p1_f3: 'Collision Point p1 = (0, 0, -h^2): F3',
+  collision_p2_f1: '3-to-1 Collision at p2 = (1, -3h, 13h): F1',
+  collision_p2_f2: '3-to-1 Collision at p2 = (1, -3h, 13h): F2',
+  collision_p2_f3: '3-to-1 Collision at p2 = (1, -3h, 13h): F3',
+  collision_p3_f1: '3-to-1 Collision at p3 = (-1, 3h, 13h): F1',
+  collision_p3_f2: '3-to-1 Collision at p3 = (-1, 3h, 13h): F2',
+  collision_p3_f3: '3-to-1 Collision at p3 = (-1, 3h, 13h): F3',
+  brocard_sol_4: 'Brocard-Ramanujan n = 4 (4! + 1 = 5^2)',
+  brocard_sol_5: 'Brocard-Ramanujan n = 5 (5! + 1 = 11^2)',
+  fact_7_eq: 'Base-10 Factorization of 7! = 5040',
+  ten_50_plus_4: 'Base-10 Cross-Term Split for 504',
+  ten_7_plus_1: 'Base-10 Identity 10*7 + 1 = 71',
+  brocard_sol_7: 'Brocard-Ramanujan n = 7 (7! + 1 = 71^2)',
+  brocard_excl_6_mod7: 'Exclusion n = 6: 6! + 1 = 7 * 103',
+  brocard_mod_n2_p7: 'Modular Witness: 2! + 1 + 2^2 = 7 * 1',
+  brocard_mod_n8_p11: 'Modular Exclusion n = 8 (mod 11)',
+  brocard_mod_n9_p11: 'Modular Exclusion n = 9 (mod 11)',
+  brocard_mod_n10_p19: 'Modular Exclusion n = 10 (mod 19)',
+  brocard_mod_n15_p43: 'Modular Exclusion n = 15 (mod 43)',
+  z4_sq_rem_3: 'Squares Mod 4: (4k + 3)^2 = 1 (mod 4)',
+  z7_neg1_nsq_3: '-1 Is Not a Square Mod 7 (Class 3)',
+  z11_neg1_nsq_4: '-1 Is Not a Square Mod 11 (Class 4)',
+  z19_neg1_nsq_3: '-1 Is Not a Square Mod 19 (Class 3)',
+  cantor_base_zero: 'Cantor Pairing Base: D(0, 0) = 0',
+  cantor_even_ex_even: 'Cantor Even Diagonal Witness',
+  cantor_diag_wrap: 'Cantor Diagonal Wrap: D(y + 1, 0) = D(0, y) + 2',
+  tag_mem_ne_zero: 'Membership Tag Separation (tag_mem != 0)',
+  imp_base_zero: 'Implication Tag Base: tag_imp(0, 0) = 3',
+  zf_imp_self: 'Hilbert Identity (p -> p) in zf_157',
+  bin_ramanujan_7: '7! + 1 = 71^2 in Canonical Binary Peano',
+  bin_big_mul: '838 Million Multiplication in Canonical Peano',
+};
+
+function friendlyTitle(nm) {
+  if (FRIENDLY_TITLES[nm]) return FRIENDLY_TITLES[nm];
+  return nm.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function extractProofSnippet(specSrc, mathSrc, nm) {
+  const esc = nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const stmtM = specSrc.match(new RegExp(`^theorem\\s+${esc}\\b[^;]*;`, 'm'));
+  const prfM = mathSrc.match(new RegExp(`^proof\\s+(?:[\\w.]+\\.)?${esc}\\b[\\s\\S]*?^\\};`, 'm'));
+  const parts = [];
+  if (stmtM) parts.push('// Statement (.mspec)\n' + stmtM[0].trim());
+  if (prfM) parts.push('// Proof (.math)\n' + prfM[0].trim());
+  return parts.join('\n\n');
+}
+
 function main() {
   fs.mkdirSync(path.join(SITE, 'wasm'), { recursive: true });
   fs.rmSync(BUNDLES, { recursive: true, force: true });
@@ -61,6 +136,7 @@ function main() {
     const stdMods = [
       { math: 'std/core/logic.math', spec: 'std/core/logic.mspec', domain: 'Core', pick: ['imp_self', 'imp_trans'] },
       { math: 'std/core/nat.math', spec: 'std/core/nat.mspec', domain: 'Peano', pick: ['add_comm', 'mul_assoc', 'mul_add_left'] },
+      { math: 'std/core/nat_bin.math', spec: 'std/core/nat_bin.mspec', domain: 'Canonical Binary Peano', pick: [] },
       { math: 'std/math/number_theory.math', spec: 'std/math/number_theory.mspec', domain: 'Number Theory', pick: ['div_trans', 'pronic_eq_sq_add'] },
       { math: 'std/gps/chamber.math', spec: 'std/gps/chamber.mspec', domain: 'GPS', pick: ['gnomon_identity', 'pronic_chamber_split', 'double_chamber_span'] },
       { math: 'std/algebra/countermodels.math', spec: 'std/algebra/countermodels.mspec', domain: 'Countermodels', pick: ['cm_left_id_not_comm', 'cm_comm_not_assoc', 'cm_idemp_not_comm', 'cm_assoc_not_comm'] },
@@ -139,6 +215,16 @@ function main() {
           'tag_mem_ne_zero', 'imp_base_zero', 'zf_imp_self',
         ],
       },
+      {
+        math: 'examples/nat_bin_stress.math',
+        spec: 'examples/nat_bin_stress.mspec',
+        domain: 'Canonical Binary Peano',
+        descriptions: {
+          bin_ramanujan_7: 'Canonical Binary Peano (zero new axioms): 7! + 1 = 71^2 (5040 + 1 = 71 * 71) via nat_bin;',
+          bin_big_mul: 'Canonical Binary Peano (zero new axioms): 12345 * 67890 = 838102050 (~838M) via nat_bin;',
+        },
+        pick: ['bin_ramanujan_7', 'bin_big_mul'],
+      },
     ];
 
     for (const mod of stdMods) {
@@ -152,6 +238,8 @@ function main() {
       const nameByH = {};
       for (const d of hJ.declarations) nameByH[d.hash] = d.name;
       const aliases = JSON.parse(fs.readFileSync(path.join(store, 'aliases.json'), 'utf8'));
+      const specSrc = fs.readFileSync(path.join(ROOT, mod.spec), 'utf8');
+      const mathSrc = fs.readFileSync(path.join(ROOT, mod.math), 'utf8');
 
       for (const nm of mod.pick) {
         const fq = Object.keys(aliases).find(k => k.endsWith('.' + nm) && nameByH[aliases[k]] === nm);
@@ -164,9 +252,12 @@ function main() {
         fs.writeFileSync(path.join(BUNDLES, id + '.mspb'), sp);
         fs.writeFileSync(path.join(BUNDLES, id + '.mpb'), mp);
         const rm = rawMap[nm] || { bytes: rc.byte_size, raw_bytes: rc.byte_size };
+        const snippet = extractProofSnippet(specSrc, mathSrc, nm);
         entries.push({
           id,
           name: nm,
+          title: friendlyTitle(nm),
+          ...(snippet ? { source_code: snippet } : {}),
           ...(mod.descriptions && mod.descriptions[nm] ? { description: mod.descriptions[nm] } : {}),
           ...(READABLE_PROOFS[nm] ? { readable: READABLE_PROOFS[nm] } : {}),
           module: mod.spec,
@@ -179,6 +270,7 @@ function main() {
           proof_hash: rc.proof_hash,
           direct_axioms: rc.axiom_hashes.length,
           transitive_axioms: rc.transitive_axiom_hashes.length,
+          transitive_axiom_hashes: rc.transitive_axiom_hashes,
           step_gas_used: rc.step_gas_used,
           byte_size: rc.byte_size,
           raw_bytes: rm.raw_bytes,
@@ -199,6 +291,7 @@ function main() {
         entries.push({
           id,
           name: t.name,
+          title: friendlyTitle(t.name.replace(/_nb$/, '')),
           module: nbRel,
           domain: 'Notebooks',
           kind: 'formal',
@@ -209,6 +302,7 @@ function main() {
           proof_hash: rc.proof_hash,
           direct_axioms: rc.axiom_hashes.length,
           transitive_axioms: rc.transitive_axiom_hashes.length,
+          transitive_axiom_hashes: rc.transitive_axiom_hashes,
           step_gas_used: rc.step_gas_used,
           byte_size: rc.byte_size,
           raw_bytes: rc.byte_size,
@@ -231,6 +325,7 @@ function main() {
         entries.push({
           id,
           name: `set.mm:${lb}`,
+          title: `Metamath set.mm: ${lb}`,
           module: 'examples/imported_mm/set_mm_prefix.mm',
           domain: 'Metamath set.mm',
           kind: 'formal',

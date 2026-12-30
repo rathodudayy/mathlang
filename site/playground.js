@@ -895,12 +895,14 @@
     const btnCopy = document.getElementById('pg-copy');
     const btnDownload = document.getElementById('pg-download');
     const outBox = document.getElementById('pg-output');
+    const nbBox = document.getElementById('pg-notebook');
     const diagBox = document.getElementById('pg-diagnostics');
     const cliCode = document.getElementById('pg-cli-cmd');
     const btnCopyCli = document.getElementById('pg-copy-cli');
     if (!editor) return;
 
     const outTabs = [
+      { tab: document.getElementById('out-tab-nb'), panel: document.getElementById('out-panel-nb') },
       { tab: document.getElementById('out-tab-run'), panel: document.getElementById('out-panel-run') },
       { tab: document.getElementById('out-tab-lint'), panel: document.getElementById('out-panel-lint') },
       { tab: document.getElementById('out-tab-cli'), panel: document.getElementById('out-panel-cli') },
@@ -920,8 +922,10 @@
     });
 
     let currentName = PRESETS.gps_nb.name;
+    let lastRunRes = null;
+    let autoRunTimer = null;
 
-    function syncEditor() {
+    function syncEditor(skipNb) {
       const code = editor.value;
       const mode = detectMode(code, currentName);
       modeBadge.textContent = mode === 'mnb' ? '.mnb Notebook' : (mode === 'mspec' ? '.mspec Spec' : '.math Program');
@@ -931,6 +935,138 @@
       for (let i = 1; i <= count; i++) nums.push(String(i));
       gutter.textContent = nums.join('\n');
       cliCode.textContent = buildCliInstructions(currentName, mode);
+      if (!skipNb) renderNotebookView(code, mode, lastRunRes);
+    }
+
+    function renderNotebookView(code, mode, runRes) {
+      if (!nbBox) return;
+      nbBox.textContent = '';
+      const lines = code.split(/\r?\n/);
+      const ansByPrefix = new Map();
+      const testResults = [];
+      const consoleLines = [];
+      let evalCount = 0;
+      if (runRes && Array.isArray(runRes.items)) {
+        for (const it of runRes.items) {
+          if (it.kind === 'emp' || it.kind === 'ce') testResults.push(it);
+          else if (it.kind === 'line') {
+            evalCount++;
+            const arrow = it.text.indexOf(' => ');
+            if (arrow !== -1) ansByPrefix.set(it.text.slice(0, arrow).trim(), it.text.slice(arrow + 4));
+            else consoleLines.push(it.text);
+          }
+        }
+      }
+      if (runRes) {
+        const msg = mode === 'mnb'
+          ? 'Live Sandbox: ' + evalCount + ' computed, ' + testResults.length + ' empirical check(s) in ' + runRes.ms + ' ms'
+          : (consoleLines.length ? 'Executed in ' + runRes.ms + ' ms' : 'Formal source parsed in ' + runRes.ms + ' ms (use local math check for WASM/C11 certificate)');
+        const bar = mk('div', 'nb-status-bar' + (consoleLines.length || mode === 'mnb' ? '' : ' nb-status-info'), msg);
+        nbBox.appendChild(bar);
+      }
+
+      if (mode === 'mnb') {
+        let nbTitle = currentName;
+        let nbUse = '';
+        let testIdx = 0;
+        let i = 0;
+        const hdr = mk('div', 'nb-header', '');
+        const titleEl = mk('div', 'nb-title', nbTitle);
+        const useEl = mk('div', 'nb-use', '');
+        hdr.appendChild(titleEl);
+        hdr.appendChild(useEl);
+        nbBox.appendChild(hdr);
+
+        while (i < lines.length) {
+          const raw = lines[i];
+          const tr = raw.trim();
+          i++;
+          if (!tr) continue;
+          if (tr.startsWith('notebook ')) {
+            nbTitle = tr.slice(9).replace(/;$/, '').trim();
+            titleEl.textContent = nbTitle.replace(/_/g, ' ');
+            continue;
+          }
+          if (tr.startsWith('use ')) {
+            nbUse = tr.slice(4).replace(/;$/, '').trim();
+            useEl.textContent = 'domain: ' + nbUse;
+            continue;
+          }
+          if (tr.startsWith('//')) {
+            nbBox.appendChild(mk('p', 'nb-note', tr.slice(2).trim()));
+            continue;
+          }
+          if (tr.startsWith('define ')) {
+            const cell = mk('div', 'nb-cell nb-cell-def', '');
+            cell.appendChild(mk('div', 'nb-cell-label', 'Definition'));
+            cell.appendChild(mk('div', 'nb-math', tr.slice(7)));
+            nbBox.appendChild(cell);
+            continue;
+          }
+          if (tr.startsWith('compute ')) {
+            const expr = tr.slice(8).trim();
+            const cell = mk('div', 'nb-cell nb-cell-compute', '');
+            cell.appendChild(mk('div', 'nb-cell-label', 'Evaluate'));
+            cell.appendChild(mk('div', 'nb-math', expr));
+            const key = 'compute ' + expr;
+            if (ansByPrefix.has(key)) {
+              cell.appendChild(mk('div', 'nb-ans', '= ' + ansByPrefix.get(key)));
+            }
+            nbBox.appendChild(cell);
+            continue;
+          }
+          if (tr.startsWith('test ')) {
+            const cell = mk('div', 'nb-cell nb-cell-test', '');
+            cell.appendChild(mk('div', 'nb-cell-label', 'Empirical Check (Not Formal Proof)'));
+            cell.appendChild(mk('div', 'nb-math', tr.slice(5)));
+            if (testIdx < testResults.length) {
+              const trItem = testResults[testIdx++];
+              const ans = mk('div', 'nb-ans' + (trItem.kind === 'ce' ? ' nb-fail' : ''), trItem.text);
+              cell.appendChild(ans);
+            }
+            nbBox.appendChild(cell);
+            continue;
+          }
+          if (tr.startsWith('prove ')) {
+            const cell = mk('div', 'nb-cell nb-cell-prove', '');
+            cell.appendChild(mk('div', 'nb-cell-label', 'Formal Proof Step Chain'));
+            cell.appendChild(mk('div', 'nb-math', tr.slice(6).replace(/:$/, '')));
+            const ol = mk('ol', 'nb-steps', '');
+            while (i < lines.length && /^\s+=/.test(lines[i])) {
+              ol.appendChild(mk('li', '', lines[i].trim()));
+              i++;
+            }
+            if (ol.children.length > 0) cell.appendChild(ol);
+            nbBox.appendChild(cell);
+            continue;
+          }
+        }
+        return;
+      }
+
+      // .math or .mspec clean notebook projection
+      const hdr = mk('div', 'nb-header', '');
+      hdr.appendChild(mk('div', 'nb-title', currentName));
+      hdr.appendChild(mk('div', 'nb-use', mode === 'mspec' ? 'Specification (.mspec)' : 'Program / Proof (.math)'));
+      nbBox.appendChild(hdr);
+      for (const raw of lines) {
+        const tr = raw.trim();
+        if (!tr) continue;
+        if (tr.startsWith('//')) {
+          nbBox.appendChild(mk('p', 'nb-note', tr.slice(2).trim()));
+        } else if (tr.startsWith('theorem ') || tr.startsWith('axiom ') || tr.startsWith('proof ')) {
+          const cell = mk('div', 'nb-cell nb-cell-prove', '');
+          cell.appendChild(mk('div', 'nb-cell-label', tr.split(/\s+/)[0]));
+          cell.appendChild(mk('div', 'nb-math', tr));
+          nbBox.appendChild(cell);
+        }
+      }
+      if (consoleLines.length > 0) {
+        const cell = mk('div', 'nb-cell nb-cell-compute', '');
+        cell.appendChild(mk('div', 'nb-cell-label', 'Computed Output'));
+        cell.appendChild(mk('div', 'nb-ans', consoleLines.join('\n')));
+        nbBox.appendChild(cell);
+      }
     }
 
     function updateCursor() {
@@ -966,12 +1102,13 @@
       return diags;
     }
 
-    function execute() {
+    function execute(keepTab) {
       const mode = detectMode(editor.value, currentName);
       runLint();
       outBox.textContent = '';
       try {
         const res = runSandbox(editor.value, mode);
+        lastRunRes = res;
         for (const it of res.items) {
           if (it.kind === 'emp') outBox.appendChild(mk('div', 'log-emp', it.text));
           else if (it.kind === 'ce') outBox.appendChild(mk('div', 'log-ce', it.text));
@@ -979,13 +1116,26 @@
           else outBox.appendChild(mk('div', 'log-line', it.text));
         }
         outBox.appendChild(mk('div', 'muted small spacer-top', 'Completed in ' + res.ms + ' ms'));
+        renderNotebookView(editor.value, mode, res);
+        if (!keepTab) {
+          const hasOnlyInfo = res.items.length > 0 && res.items.every(it => it.kind === 'info');
+          if (mode !== 'mnb' && hasOnlyInfo) selectOutTab(1);
+        }
       } catch (err) {
+        lastRunRes = null;
         outBox.appendChild(mk('div', 'log-ce', 'Sandbox error: ' + (err && err.message ? err.message : String(err))));
+        if (!keepTab) selectOutTab(1);
       }
-      selectOutTab(0);
     }
 
-    editor.addEventListener('input', () => { syncEditor(); updateCursor(); });
+    function scheduleAutoRun() {
+      clearTimeout(autoRunTimer);
+      autoRunTimer = setTimeout(() => {
+        if (detectMode(editor.value, currentName) === 'mnb') execute(true);
+      }, 200);
+    }
+
+    editor.addEventListener('input', () => { syncEditor(); updateCursor(); scheduleAutoRun(); });
     editor.addEventListener('click', updateCursor);
     editor.addEventListener('keyup', updateCursor);
     editor.addEventListener('scroll', syncScroll);
@@ -1001,7 +1151,7 @@
     });
 
     sampleSel.addEventListener('change', () => loadPreset(sampleSel.value));
-    btnRun.addEventListener('click', execute);
+    btnRun.addEventListener('click', () => execute(false));
     btnCheck.addEventListener('click', () => { runLint(); selectOutTab(1); });
     btnCopy.addEventListener('click', async () => {
       try {
@@ -1029,19 +1179,74 @@
       URL.revokeObjectURL(url);
     });
 
-    document.querySelectorAll('.kbd-key[data-insert]').forEach((btn) => {
+    const CALC_TEMPLATES = {
+      prime_test: {
+        name: 'prime_explorer.mnb',
+        code: [
+          'notebook prime_explorer;',
+          'use std.math.number_theory;',
+          '',
+          '// Check prime numbers and Mersenne candidates in exact BigInt',
+          'compute is_prime(2^31 - 1)',
+          'compute is_prime(1000003)',
+          'compute gcd(48, 18)',
+          'test for n in 0..39: is_prime(n^2 + n + 41)',
+        ].join('\n') + '\n',
+      },
+      identity_proof: {
+        name: 'identity_demo.mnb',
+        code: [
+          'notebook identity_demo;',
+          'use std.gps.chamber;',
+          '',
+          'define gnomon(s) = 2 * s + 1',
+          'compute gnomon(100)',
+          'test for s in 1..25: s^2 + gnomon(s) == (s + 1)^2',
+          '',
+          'prove gnomon_check (s: Nat): s^2 + gnomon(s) = (s + 1)^2:',
+          '  = s^2 + (2 * s + 1)',
+          '  = (s + 1)^2',
+        ].join('\n') + '\n',
+      },
+    };
+
+    document.querySelectorAll('.sci-key[data-insert], .kbd-key[data-insert]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const snip = btn.getAttribute('data-insert') || '';
-        const s = editor.selectionStart, end = editor.selectionEnd;
+        const s = editor.selectionStart ?? editor.value.length;
+        const end = editor.selectionEnd ?? editor.value.length;
         editor.value = editor.value.slice(0, s) + snip + editor.value.slice(end);
         editor.focus();
-        editor.selectionStart = editor.selectionEnd = s + snip.length;
+        const caretOffset = snip.endsWith('()') ? snip.length - 1 : (snip.endsWith('(, )') ? snip.length - 3 : snip.length);
+        editor.selectionStart = editor.selectionEnd = s + caretOffset;
         syncEditor(); updateCursor();
       });
     });
 
+    document.querySelectorAll('.sci-key[data-template]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-template');
+        const t = CALC_TEMPLATES[key];
+        if (!t) return;
+        currentName = t.name;
+        filenameEl.textContent = t.name;
+        editor.value = t.code;
+        syncEditor(); updateCursor(); execute();
+      });
+    });
+
     loadPreset('gps_nb');
+    execute(true);
+
+    window.MathLangPlayground.loadSnippet = function (name, code) {
+      currentName = name || 'snippet.math';
+      filenameEl.textContent = currentName;
+      editor.value = code || '';
+      syncEditor(true);
+      updateCursor();
+      execute(true);
+    };
   }
 
-  window.MathLangPlayground = { init: initPlayground };
+  window.MathLangPlayground = { init: initPlayground, loadSnippet: null };
 })();

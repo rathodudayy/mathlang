@@ -120,20 +120,44 @@ static void emit_expr_bin_and_hash(
         throw CompileError("unbound variable '" + e->name + "' in formal expression", e->loc);
     }
     if (e->kind == FormalExpr::IntConst) {
-        // Expand small decimal integers cleanly to succ^n(zero) when zero & succ exist.
         auto zit = term_idx.find("zero"), sit = term_idx.find("succ");
         if (zit == term_idx.end() || sit == term_idx.end())
             throw CompileError("integer constant '" + e->name + "' requires terms 'zero' and 'succ' in spec", e->loc);
-        uint32_t n = 0;
+        uint64_t n = 0;
         for (char c : e->name) {
             if (c == '_') continue;
             if (c < '0' || c > '9') throw CompileError("bad integer constant in spec", e->loc);
-            n = n * 10 + uint32_t(c - '0');
-            if (n > 1024) throw CompileError("formal integer literal too large for succ^n(zero) expansion", e->loc);
+            if (n > (UINT64_MAX - 9ULL) / 10ULL) throw CompileError("integer constant overflow in spec", e->loc);
+            n = n * 10 + uint64_t(c - '0');
         }
         uint32_t zidx = zit->second, sidx = sit->second;
         auto zhash = term_hashes.at("zero"), shash = term_hashes.at("succ");
-        for (uint32_t k = 0; k < n; k++) {
+        auto b0it = term_idx.find("bit0"), b1it = term_idx.find("bit1");
+        if (n > 10 && b0it != term_idx.end() && b1it != term_idx.end()) {
+            uint32_t b0idx = b0it->second, b1idx = b1it->second;
+            auto b0hash = term_hashes.at("bit0"), b1hash = term_hashes.at("bit1");
+            auto emit_bin = [&](auto& self_fn, uint64_t v) -> void {
+                if (v == 0) {
+                    bin.push_back(0x01); put_uvar(bin, zidx); put_uvar(bin, 0);
+                    if (sh) { sh->update_u8(0x01); sh->update(zhash.data(), 32); sh->update_u32le(0); }
+                } else if (v == 1) {
+                    bin.push_back(0x01); put_uvar(bin, sidx); put_uvar(bin, 1);
+                    if (sh) { sh->update_u8(0x01); sh->update(shash.data(), 32); sh->update_u32le(1); }
+                    bin.push_back(0x01); put_uvar(bin, zidx); put_uvar(bin, 0);
+                    if (sh) { sh->update_u8(0x01); sh->update(zhash.data(), 32); sh->update_u32le(0); }
+                } else {
+                    uint32_t tidx = (v & 1ULL) ? b1idx : b0idx;
+                    const auto& th = (v & 1ULL) ? b1hash : b0hash;
+                    bin.push_back(0x01); put_uvar(bin, tidx); put_uvar(bin, 1);
+                    if (sh) { sh->update_u8(0x01); sh->update(th.data(), 32); sh->update_u32le(1); }
+                    self_fn(self_fn, v >> 1);
+                }
+            };
+            emit_bin(emit_bin, n);
+            return;
+        }
+        if (n > 1024) throw CompileError("formal integer literal too large for succ^n(zero) expansion", e->loc);
+        for (uint64_t k = 0; k < n; k++) {
             bin.push_back(0x01); put_uvar(bin, sidx); put_uvar(bin, 1);
             if (sh) { sh->update_u8(0x01); sh->update(shash.data(), 32); sh->update_u32le(1); }
         }

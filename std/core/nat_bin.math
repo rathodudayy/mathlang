@@ -1,0 +1,130 @@
+import "std/core/nat_bin.mspec";
+
+proof std.core.nat_bin.eq_cong_bit0 (a: Nat) (b: Nat) [h: a = b] |- bit0(a) = bit0(b) := by {
+    unfold bit0;
+    apply eq_cong_add(a, b, a, b) using h, h;
+};
+
+proof std.core.nat_bin.eq_cong_bit1 (a: Nat) (b: Nat) [h: a = b] |- bit1(a) = bit1(b) := by {
+    unfold bit1;
+    have h1: a + a = b + b := by { apply eq_cong_add(a, b, a, b) using h, h; };
+    apply eq_cong_succ(a + a, b + b) using h1;
+};
+
+proof std.core.nat_bin.eq_cong_mul_l (a: Nat) (b: Nat) (c: Nat) [h: a = b] |- a * c = b * c := by {
+    have hc: c = c := by { refl; };
+    apply eq_cong_mul(a, b, c, c) using h, hc;
+};
+
+proof std.core.nat_bin.eq_cong_mul_r (a: Nat) (b: Nat) (c: Nat) [h: b = c] |- a * b = a * c := by {
+    have ha: a = a := by { refl; };
+    apply eq_cong_mul(a, a, b, c) using ha, h;
+};
+
+proof std.core.nat_bin.bit0_zero |- bit0(0) = 0 := by {
+    unfold bit0;
+    nat_ring;
+};
+
+proof std.core.nat_bin.bit1_zero |- bit1(0) = succ(0) := by {
+    unfold bit1;
+    nat_ring;
+};
+
+proof std.core.nat_bin.succ_bit0 (n: Nat) |- succ(bit0(n)) = bit1(n) := by {
+    unfold bit0;
+    unfold bit1;
+    refl;
+};
+
+proof std.core.nat_bin.succ_bit1 (n: Nat) |- succ(bit1(n)) = bit0(succ(n)) := by {
+    unfold bit1;
+    unfold bit0;
+    nat_ring;
+};
+
+proof std.core.nat_bin.add_bit0_bit0 (a: Nat) (b: Nat) |- bit0(a) + bit0(b) = bit0(a + b) := by {
+    unfold bit0;
+    nat_ring;
+};
+
+proof std.core.nat_bin.add_bit0_bit1 (a: Nat) (b: Nat) |- bit0(a) + bit1(b) = bit1(a + b) := by {
+    unfold bit0;
+    unfold bit1;
+    nat_ring;
+};
+
+proof std.core.nat_bin.add_bit1_bit0 (a: Nat) (b: Nat) |- bit1(a) + bit0(b) = bit1(a + b) := by {
+    unfold bit1;
+    unfold bit0;
+    nat_ring;
+};
+
+proof std.core.nat_bin.add_bit1_bit1 (a: Nat) (b: Nat) |- bit1(a) + bit1(b) = bit0(succ(a + b)) := by {
+    unfold bit1;
+    unfold bit0;
+    nat_ring;
+};
+
+proof std.core.nat_bin.succ_add_zero_l (b: Nat) |- succ(0 + b) = succ(b) := by {
+    nat_ring;
+};
+
+proof std.core.nat_bin.succ_add_zero_r (a: Nat) |- succ(a + 0) = succ(a) := by {
+    nat_ring;
+};
+
+proof std.core.nat_bin.succ_add_bit0_bit0 (a: Nat) (b: Nat) |- succ(bit0(a) + bit0(b)) = bit1(a + b) := by {
+    unfold bit0;
+    unfold bit1;
+    nat_ring;
+};
+
+proof std.core.nat_bin.succ_add_bit0_bit1 (a: Nat) (b: Nat) |- succ(bit0(a) + bit1(b)) = bit0(succ(a + b)) := by {
+    unfold bit0;
+    unfold bit1;
+    nat_ring;
+};
+
+proof std.core.nat_bin.succ_add_bit1_bit0 (a: Nat) (b: Nat) |- succ(bit1(a) + bit0(b)) = bit0(succ(a + b)) := by {
+    unfold bit1;
+    unfold bit0;
+    nat_ring;
+};
+
+proof std.core.nat_bin.succ_add_bit1_bit1 (a: Nat) (b: Nat) |- succ(bit1(a) + bit1(b)) = bit1(succ(a + b)) := by {
+    unfold bit1;
+    nat_ring;
+};
+
+proof std.core.nat_bin.mul_bit0_l (a: Nat) (b: Nat) |- bit0(a) * b = bit0(a * b) := by {
+    unfold bit0;
+    nat_ring;
+};
+
+proof std.core.nat_bin.mul_bit0_r (a: Nat) (b: Nat) |- a * bit0(b) = bit0(a * b) := by {
+    unfold bit0;
+    nat_ring;
+};
+
+proof std.core.nat_bin.mul_bit1_l (a: Nat) (b: Nat) |- bit1(a) * b = b + bit0(a * b) := by {
+    unfold bit1;
+    unfold bit0;
+    nat_ring;
+};
+
+proof std.core.nat_bin.mul_bit1_bit1 (a: Nat) (b: Nat) |- bit1(a) * bit1(b) = bit1((a + b) + bit0(a * b)) := by {
+    unfold bit1;
+    unfold bit0;
+    nat_ring;
+};
+
+proof std.core.nat_bin.dec_2_bin |- 2 = bit0(1) := by { unfold bit0; nat_ring; };
+proof std.core.nat_bin.dec_3_bin |- 3 = bit1(1) := by { unfold bit1; nat_ring; };
+proof std.core.nat_bin.dec_4_bin |- 4 = bit0(bit0(1)) := by { unfold bit0; nat_ring; };
+proof std.core.nat_bin.dec_5_bin |- 5 = bit1(bit0(1)) := by { unfold bit1; unfold bit0; nat_ring; };
+proof std.core.nat_bin.dec_6_bin |- 6 = bit0(bit1(1)) := by { unfold bit0; unfold bit1; nat_ring; };
+proof std.core.nat_bin.dec_7_bin |- 7 = bit1(bit1(1)) := by { unfold bit1; nat_ring; };
+proof std.core.nat_bin.dec_8_bin |- 8 = bit0(bit0(bit0(1))) := by { unfold bit0; nat_ring; };
+proof std.core.nat_bin.dec_9_bin |- 9 = bit1(bit0(bit0(1))) := by { unfold bit1; unfold bit0; nat_ring; };
+proof std.core.nat_bin.dec_10_bin |- 10 = bit0(bit1(bit0(1))) := by { unfold bit0; unfold bit1; nat_ring; };
