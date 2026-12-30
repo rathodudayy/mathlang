@@ -82,7 +82,7 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for a 5-minute tutorial.
 
 From [std/gps/chamber.mspec](std/gps/chamber.mspec):
 
-```math
+```mathlang
 def gnomon(s: Nat) : Nat := 2 * s + 1
     @latex("\\mathrm{gnomon}({0})")
     @kbd(tab="GPS", label="W(S)", template="\\mathrm{gnomon}({#0})");
@@ -96,7 +96,7 @@ theorem gnomon_identity (s: Nat) |- s^2 + gnomon(s) = (s + 1)^2;
 
 From [std/gps/chamber.math](std/gps/chamber.math):
 
-```math
+```mathlang
 proof std.gps.chamber.gnomon_identity (s: Nat) |- s^2 + gnomon(s) = (s + 1)^2 := by {
     unfold gnomon;
     calc {

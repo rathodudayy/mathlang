@@ -21,7 +21,7 @@ Or compile to a native executable via the C11 backend (`gcc` required on `PATH` 
 
 Save this as `demo.math`:
 
-```math
+```mathlang
 pure fn square_plus_one(n: Int) -> Int {
     return n * n + Int(1);
 }
@@ -38,7 +38,7 @@ fn main() {
 
 Save `my_id.mspec`:
 
-```math
+```mathlang
 spec my.identity;
 sort Prop : provable strict;
 sort G;
@@ -57,7 +57,7 @@ theorem id_unique (u: G) [hu: u * e = e] |- u = e;
 
 And `my_id.math`:
 
-```math
+```mathlang
 import "my_id.mspec";
 
 proof my.identity.id_unique (u: G) [hu: u * e = e] |- u = e := by {
