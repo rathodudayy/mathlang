@@ -1,0 +1,276 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "imp_self",
+  "idea": "",
+  "statement": "imp(p, p)",
+  "spec_hash": "0de3d20297376236b23d8a3cac80e19688624eb06f3e80513374661a4e667104",
+  "theorem_hash": "f8f31b4ca74aa0df36fd205bc848e79150e72a0552f9468a580d51e26260a5c1",
+  "proof_hash": "d5349823d331561cb2301f40d85f411825758921cf406fce054943287b4244a6",
+  "byte_size": 246,
+  "raw_bytes": 268,
+  "ops_bytes": 70,
+  "compression_pct": 8.2,
+  "direct_axioms": [
+    {
+      "name": "ax_mp",
+      "hash": "6b0e8ac4b85c79902d9e1887c836ec194a416b762f768715d60af508f4cb4f8c"
+    },
+    {
+      "name": "ax_s",
+      "hash": "9bc1777ef8d485285d014405fe7fc26df3a3857e48695173bc4835756b47b84e"
+    },
+    {
+      "name": "ax_k",
+      "hash": "e3a60f09dbcface2bcdcc0f32e55ca6680c1641241d1697661abed44b51fd6db"
+    }
+  ],
+  "direct_deps": [],
+  "definitions": [],
+  "metrics": {
+    "milestone_count": 4,
+    "idea_count": 0,
+    "max_depth": 1,
+    "max_unmilestoned_bytes": 29,
+    "max_unmilestoned_raw_bytes": 38,
+    "max_unmilestoned_ops": 15,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "have",
+      "name": "h1",
+      "idea": "",
+      "statement": "imp(p, imp(imp(p, p), p))",
+      "tactic": "apply ax_k",
+      "line": 4,
+      "depth": 0,
+      "byte_size": 14,
+      "raw_bytes": 11,
+      "op_count": 8,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "ax_k",
+          "idea": "",
+          "statement": "imp(p, imp(imp(p, p), p))",
+          "tactic": "apply ax_k",
+          "line": 4,
+          "depth": 1,
+          "byte_size": 13,
+          "raw_bytes": 10,
+          "op_count": 7,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h2",
+      "idea": "",
+      "statement": "imp(imp(p, imp(imp(p, p), p)), imp(imp(p, imp(p, p)), imp(p, p)))",
+      "tactic": "apply ax_s",
+      "line": 5,
+      "depth": 0,
+      "byte_size": 9,
+      "raw_bytes": 13,
+      "op_count": 5,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "ax_s",
+          "idea": "",
+          "statement": "imp(imp(p, imp(imp(p, p), p)), imp(imp(p, imp(p, p)), imp(p, p)))",
+          "tactic": "apply ax_s",
+          "line": 5,
+          "depth": 1,
+          "byte_size": 8,
+          "raw_bytes": 12,
+          "op_count": 4,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h3",
+      "idea": "",
+      "statement": "imp(imp(p, imp(p, p)), imp(p, p))",
+      "tactic": "apply ax_mp",
+      "line": 6,
+      "depth": 0,
+      "byte_size": 30,
+      "raw_bytes": 39,
+      "op_count": 16,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "ax_mp",
+          "idea": "",
+          "statement": "imp(imp(p, imp(p, p)), imp(p, p))",
+          "tactic": "apply ax_mp",
+          "line": 6,
+          "depth": 1,
+          "byte_size": 29,
+          "raw_bytes": 38,
+          "op_count": 15,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h4",
+      "idea": "",
+      "statement": "imp(p, imp(p, p))",
+      "tactic": "apply ax_k",
+      "line": 7,
+      "depth": 0,
+      "byte_size": 7,
+      "raw_bytes": 7,
+      "op_count": 4,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "ax_k",
+          "idea": "",
+          "statement": "imp(p, imp(p, p))",
+          "tactic": "apply ax_k",
+          "line": 7,
+          "depth": 1,
+          "byte_size": 6,
+          "raw_bytes": 6,
+          "op_count": 3,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "tactic",
+      "name": "ax_mp",
+      "idea": "",
+      "statement": "imp(p, p)",
+      "tactic": "apply ax_mp",
+      "line": 8,
+      "depth": 0,
+      "byte_size": 10,
+      "raw_bytes": 22,
+      "op_count": 5,
+      "children": []
+    }
+  ],
+  "step_gas_used": 279,
+  "transitive_axioms": [
+    "6b0e8ac4b85c79902d9e1887c836ec194a416b762f768715d60af508f4cb4f8c",
+    "9bc1777ef8d485285d014405fe7fc26df3a3857e48695173bc4835756b47b84e",
+    "e3a60f09dbcface2bcdcc0f32e55ca6680c1641241d1697661abed44b51fd6db"
+  ],
+  "trust_tier": "CANONICAL (PEANO)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "examples/zf_157_core.math",
+  "semantic_surface": {
+    "target_statement": "imp(p, p)",
+    "trust_tier": "CANONICAL (PEANO)",
+    "axioms": [
+      {
+        "name": "ax_mp",
+        "hash": "6b0e8ac4b85c79902d9e1887c836ec194a416b762f768715d60af508f4cb4f8c"
+      },
+      {
+        "name": "ax_s",
+        "hash": "9bc1777ef8d485285d014405fe7fc26df3a3857e48695173bc4835756b47b84e"
+      },
+      {
+        "name": "ax_k",
+        "hash": "e3a60f09dbcface2bcdcc0f32e55ca6680c1641241d1697661abed44b51fd6db"
+      }
+    ],
+    "definitions": [],
+    "statement_dependencies": []
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 279,
+    "mpb_bytes": 246,
+    "raw_bytes": 268,
+    "compression_pct": 8.2,
+    "hidden_internal_deps": [],
+    "internal_steps_collapsed": 275,
+    "review_cone_reduction_pct": 98.6
+  },
+  "spine_chunks": [
+    {
+      "id": "h1",
+      "kind": "have",
+      "name": "h1",
+      "idea": "",
+      "statement": "imp(p, imp(imp(p, p), p))",
+      "tactic": "apply ax_k",
+      "line": 4,
+      "byte_size": 14,
+      "raw_bytes": 11,
+      "kernel_step_count": 8,
+      "chunk_theorem_hash": "baead910d7302dfd95502bcb0eaab0e7c76a253192c484ed79b7c5f3d69d3c2c"
+    },
+    {
+      "id": "h2",
+      "kind": "have",
+      "name": "h2",
+      "idea": "",
+      "statement": "imp(imp(p, imp(imp(p, p), p)), imp(imp(p, imp(p, p)), imp(p, p)))",
+      "tactic": "apply ax_s",
+      "line": 5,
+      "byte_size": 9,
+      "raw_bytes": 13,
+      "kernel_step_count": 5,
+      "chunk_theorem_hash": "abfed4a720149afa79f96f5f0f441245c2238b74c311b36acbc452e490483c93"
+    },
+    {
+      "id": "h3",
+      "kind": "have",
+      "name": "h3",
+      "idea": "",
+      "statement": "imp(imp(p, imp(p, p)), imp(p, p))",
+      "tactic": "apply ax_mp",
+      "line": 6,
+      "byte_size": 30,
+      "raw_bytes": 39,
+      "kernel_step_count": 16,
+      "chunk_theorem_hash": "1cc8271ad091ce3f4bbf6f72cc580f811c664be57d0c18aac94817fa72a62683"
+    },
+    {
+      "id": "h4",
+      "kind": "have",
+      "name": "h4",
+      "idea": "",
+      "statement": "imp(p, imp(p, p))",
+      "tactic": "apply ax_k",
+      "line": 7,
+      "byte_size": 7,
+      "raw_bytes": 7,
+      "kernel_step_count": 4,
+      "chunk_theorem_hash": "965477e6606bea08c4412cea836f8b8c5be3b4a1542ea6a0e7c434f00f3c7fe4"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 16,
+    "max_chunk_bytes": 30,
+    "missing_idea_count": 5,
+    "chunk_count": 4,
+    "max_dep_fanout": 3,
+    "review_cone_reduction_pct": 98.6,
+    "reasons": [
+      "missing top-level @idea explanation",
+      "one or more named step milestones lack an @idea explanation"
+    ]
+  },
+  "spine_hash": "a466eef670592c9494eeece12446f18973897c184a3e241cb5c8a2e48e7d3979",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

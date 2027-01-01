@@ -1,0 +1,231 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "imp_base_zero",
+  "idea": "",
+  "statement": "conj(eq(tag_imp(zero, zero), succ(succ(succ(zero)))), neg(eq(tag_imp(zero, zero), zero)))",
+  "spec_hash": "6c6f58c0ed667773c02214b49b3675ffc02ef61fbfe0278685859bf7965c8154",
+  "theorem_hash": "a681d05823b29d15a447602e9ac537d7cb9e417e7eb8a41833909cd10dfbcac9",
+  "proof_hash": "4324170e838a16a46a0ddf0061994c1a373c8e92f2eb36daf738e0065039e42a",
+  "byte_size": 219,
+  "raw_bytes": 220,
+  "ops_bytes": 43,
+  "compression_pct": 0.4,
+  "direct_axioms": [
+    {
+      "name": "and_intro",
+      "hash": "b60aa27417364c03ce08152f0bdb2db9c6accf1b66515222239e225470404325"
+    }
+  ],
+  "direct_deps": [
+    {
+      "name": "tag_imp_ne_zero",
+      "hash": "3195004f40301bc15c5f5d4817ed53dd3b5bff5183db6108cbbde3919eba2eab"
+    },
+    {
+      "name": "tag_imp_base",
+      "hash": "35919659082b4ed1ac0e2797d23fdf00fef9b86922b2efcc3844e2fe5f7694be"
+    }
+  ],
+  "definitions": [
+    {
+      "name": "tag_imp",
+      "idea": ""
+    }
+  ],
+  "metrics": {
+    "milestone_count": 2,
+    "idea_count": 0,
+    "max_depth": 1,
+    "max_unmilestoned_bytes": 33,
+    "max_unmilestoned_raw_bytes": 34,
+    "max_unmilestoned_ops": 17,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "have",
+      "name": "h1",
+      "idea": "",
+      "statement": "eq(tag_imp(zero, zero), succ(succ(succ(zero))))",
+      "tactic": "apply tag_imp_base",
+      "line": 139,
+      "depth": 0,
+      "byte_size": 3,
+      "raw_bytes": 3,
+      "op_count": 2,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "tag_imp_base",
+          "idea": "",
+          "statement": "eq(tag_imp(zero, zero), succ(succ(succ(zero))))",
+          "tactic": "apply tag_imp_base",
+          "line": 139,
+          "depth": 1,
+          "byte_size": 2,
+          "raw_bytes": 2,
+          "op_count": 1,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h2",
+      "idea": "",
+      "statement": "neg(eq(tag_imp(zero, zero), zero))",
+      "tactic": "apply tag_imp_ne_zero",
+      "line": 140,
+      "depth": 0,
+      "byte_size": 7,
+      "raw_bytes": 7,
+      "op_count": 4,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "tag_imp_ne_zero",
+          "idea": "",
+          "statement": "neg(eq(tag_imp(zero, zero), zero))",
+          "tactic": "apply tag_imp_ne_zero",
+          "line": 140,
+          "depth": 1,
+          "byte_size": 6,
+          "raw_bytes": 6,
+          "op_count": 3,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "tactic",
+      "name": "and_intro",
+      "idea": "",
+      "statement": "conj(eq(tag_imp(zero, zero), succ(succ(succ(zero)))), neg(eq(tag_imp(zero, zero), zero)))",
+      "tactic": "apply and_intro",
+      "line": 141,
+      "depth": 0,
+      "byte_size": 33,
+      "raw_bytes": 34,
+      "op_count": 17,
+      "children": []
+    }
+  ],
+  "step_gas_used": 1358,
+  "transitive_axioms": [
+    "13f38866348f81e179157a0ee3b6b1c882bef7276fe03db420d8f913cfd2dc66",
+    "1b47ed6db287fa4bfff064dfe1563da0dc20fac26a9717650622a5eff837f5d5",
+    "265938fb638494ff14c43c56ae3e903b7318c1254d736fe9f60778149b492327",
+    "28748c314b57677cc7d9b644cd6d685de7b84ce583561e50086c36daee3ca930",
+    "6b0e8ac4b85c79902d9e1887c836ec194a416b762f768715d60af508f4cb4f8c",
+    "6bdaf2d212b99724edeaed9a068ee3415871aa2756f67d0ad2dd77c22b91f0b6",
+    "7102c8df78aafee9caabcb93562ccb779e9f61d3f72f109db161264efd08e9ef",
+    "772ff71b791227ffe702e625eac06860159cf40592051c9bd61e623115d0a3fb",
+    "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119",
+    "8b49858f045a641804cd62c4fda55f8dc09a922d2e42e22220a2a1bdaac131f2",
+    "9bc1777ef8d485285d014405fe7fc26df3a3857e48695173bc4835756b47b84e",
+    "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8",
+    "b60aa27417364c03ce08152f0bdb2db9c6accf1b66515222239e225470404325",
+    "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728",
+    "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f",
+    "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3",
+    "cbe36d551092846d27cfbf2d50ff80963a08bbf0f13d0260fceb0bcc1e3f7613",
+    "cc4370b169829e7d43f64b571a348d57526ada7b6b856cf9414f0e98d7029e9f",
+    "cf0fc6da8eb1aee9c9f49cd4937b5c56a6797c6514dbd82d589bfbe4f390ee53",
+    "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001",
+    "e3a60f09dbcface2bcdcc0f32e55ca6680c1641241d1697661abed44b51fd6db",
+    "fc0613006e066eb49d89e343140b1b1b916a88e57ba3c22ced2b98e7d06c64a1",
+    "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+  ],
+  "trust_tier": "CANONICAL (PEANO)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "examples/zf_157_core.math",
+  "semantic_surface": {
+    "target_statement": "conj(eq(tag_imp(zero, zero), succ(succ(succ(zero)))), neg(eq(tag_imp(zero, zero), zero)))",
+    "trust_tier": "CANONICAL (PEANO)",
+    "axioms": [
+      {
+        "name": "and_intro",
+        "hash": "b60aa27417364c03ce08152f0bdb2db9c6accf1b66515222239e225470404325"
+      }
+    ],
+    "definitions": [
+      {
+        "name": "tag_imp",
+        "idea": ""
+      }
+    ],
+    "statement_dependencies": [
+      {
+        "name": "tag_imp_ne_zero",
+        "hash": "3195004f40301bc15c5f5d4817ed53dd3b5bff5183db6108cbbde3919eba2eab"
+      },
+      {
+        "name": "tag_imp_base",
+        "hash": "35919659082b4ed1ac0e2797d23fdf00fef9b86922b2efcc3844e2fe5f7694be"
+      }
+    ]
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 1358,
+    "mpb_bytes": 219,
+    "raw_bytes": 220,
+    "compression_pct": 0.4,
+    "hidden_internal_deps": [
+      "tag_imp_ne_zero",
+      "tag_imp_base"
+    ],
+    "internal_steps_collapsed": 1355,
+    "review_cone_reduction_pct": 99.8
+  },
+  "spine_chunks": [
+    {
+      "id": "h1",
+      "kind": "have",
+      "name": "h1",
+      "idea": "",
+      "statement": "eq(tag_imp(zero, zero), succ(succ(succ(zero))))",
+      "tactic": "apply tag_imp_base",
+      "line": 139,
+      "byte_size": 3,
+      "raw_bytes": 3,
+      "kernel_step_count": 2,
+      "chunk_theorem_hash": "d2ce7ef6a4960f5de78d6eb090b864e7782a1ed6678ac0c37fae62894516db72"
+    },
+    {
+      "id": "h2",
+      "kind": "have",
+      "name": "h2",
+      "idea": "",
+      "statement": "neg(eq(tag_imp(zero, zero), zero))",
+      "tactic": "apply tag_imp_ne_zero",
+      "line": 140,
+      "byte_size": 7,
+      "raw_bytes": 7,
+      "kernel_step_count": 4,
+      "chunk_theorem_hash": "5c80a4fb78ac5cbfda8f07a74eaae8bf260958cd0ec1c0c3445151944ff0c019"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 4,
+    "max_chunk_bytes": 7,
+    "missing_idea_count": 3,
+    "chunk_count": 2,
+    "max_dep_fanout": 3,
+    "review_cone_reduction_pct": 99.8,
+    "reasons": [
+      "missing top-level @idea explanation",
+      "one or more named step milestones lack an @idea explanation"
+    ]
+  },
+  "spine_hash": "a1337f42da2b7fab657a4d36b37033c771a13bc1ef195ed9095ef7b21b8ea746",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

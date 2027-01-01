@@ -1,0 +1,182 @@
+import "examples/grh_2026_engines.mspec";
+
+proof examples.grh_2026_engines.eq_cong_succ (a: R) (b: R) [h: a = b] |- succ(a) = succ(b) := by {
+    calc { succ(a) = a + 1 by { rw r_succ_eq; }; = b + 1 by { rw h; }; = succ(b) by { rw <- r_succ_eq; }; };
+};
+
+proof examples.grh_2026_engines.r_add_succ (a: R) (b: R) |- a + succ(b) = succ(a + b) := by {
+    calc {
+        a + succ(b) = a + (b + 1) by { rw r_succ_eq; };
+                    = (a + b) + 1 by { rw <- r_add_assoc; };
+                    = succ(a + b) by { rw <- r_succ_eq; };
+    };
+};
+
+proof examples.grh_2026_engines.r_mul_succ (a: R) (b: R) |- a * succ(b) = a * b + a := by {
+    calc {
+        a * succ(b) = a * (b + 1) by { rw r_succ_eq; };
+                    = a * b + a * 1 by { rw r_mul_add_l; };
+                    = a * b + a by { rw r_mul_one; };
+    };
+};
+
+proof examples.grh_2026_engines.r_add_10 (a: R)
+    |- a + 10 = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) := by {
+    calc {
+        a + 10 = succ(a + 9) by { rw r_add_succ; };
+               = succ(succ(a + 8)) by { rw r_add_succ; };
+               = succ(succ(succ(a + 7))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(a + 6)))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(a + 5))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(a + 4)))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(a + 3))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(a + 2)))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 1))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 0)))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) by { rw r_add_zero; };
+    };
+};
+
+proof examples.grh_2026_engines.zeros_strip_quad_id (x: R)
+    |- 4 * x * (1 - x) + (2 * x - 1)^2 = 1 := by { ring; };
+
+proof examples.grh_2026_engines.zeros_functional_eq_squeeze (re: R) (s1: R) (s2: R)
+    [h1: 2 * re + s1 = 1]
+    [h2: 2 * (1 - re) + s2 = 1]
+    |- s1 + s2 = 0 := by {
+    have hsum: (2 * re + s1) + (2 * (1 - re) + s2) = 1 + 1 := by {
+        calc {
+            (2 * re + s1) + (2 * (1 - re) + s2) = 1 + (2 * (1 - re) + s2) by { rw h1; };
+                                                = 1 + 1 by { rw h2; };
+        };
+    };
+    have hsimp: (2 * re + s1) + (2 * (1 - re) + s2) = 2 + (s1 + s2) := by { ring; };
+    have hsum2: 2 + (s1 + s2) = 2 := by {
+        calc {
+            2 + (s1 + s2) = (2 * re + s1) + (2 * (1 - re) + s2) by { rw <- hsimp; };
+                          = 1 + 1 by { rw hsum; };
+                          = 2 by { ring; };
+        };
+    };
+    calc {
+        s1 + s2 = (2 + (s1 + s2)) - 2 by { ring; };
+                = 2 - 2 by { rw hsum2; };
+                = 0 by { ring; };
+    };
+};
+
+proof examples.grh_2026_engines.prime_rem_kernel_step (n: R) (y: R) (z: R)
+    |- n * (z - y) = y * (z - n) - z * (y - n) := by { ring; };
+
+proof examples.grh_2026_engines.colength_mat2_det_mul
+    (a11: R) (a12: R) (a21: R) (a22: R)
+    (b11: R) (b12: R) (b21: R) (b22: R)
+    |- (a11 * b11 + a12 * b21) * (a21 * b12 + a22 * b22)
+       - (a11 * b12 + a12 * b22) * (a21 * b11 + a22 * b21)
+       = (a11 * a22 - a12 * a21) * (b11 * b22 - b12 * b21) := by { ring; };
+
+proof examples.grh_2026_engines.norm_det_scalar_2x2 (a: R) (s11: R) (s12: R) (s21: R) (s22: R)
+    |- (a * s11) * (a * s22) - (a * s12) * (a * s21)
+       = a^2 * (s11 * s22 - s12 * s21) := by { ring; };
+
+proof examples.grh_2026_engines.norm_det_scalar_3x3
+    (a: R)
+    (s11: R) (s12: R) (s13: R)
+    (s21: R) (s22: R) (s23: R)
+    (s31: R) (s32: R) (s33: R)
+    |- (a * s11) * ((a * s22) * (a * s33) - (a * s23) * (a * s32))
+       - (a * s12) * ((a * s21) * (a * s33) - (a * s23) * (a * s31))
+       + (a * s13) * ((a * s21) * (a * s32) - (a * s22) * (a * s31))
+       = a^3 * (s11 * (s22 * s33 - s23 * s32)
+                - s12 * (s21 * s33 - s23 * s31)
+                + s13 * (s21 * s32 - s22 * s31)) := by { ring; };
+
+proof examples.grh_2026_engines.det_3x3_swap_rows_antisym
+    (s11: R) (s12: R) (s13: R)
+    (s21: R) (s22: R) (s23: R)
+    (s31: R) (s32: R) (s33: R)
+    |- s21 * (s12 * s33 - s13 * s32)
+       - s22 * (s11 * s33 - s13 * s31)
+       + s23 * (s11 * s32 - s12 * s31)
+       = -(s11 * (s22 * s33 - s23 * s32)
+           - s12 * (s21 * s33 - s23 * s31)
+           + s13 * (s21 * s32 - s22 * s31)) := by { ring; };
+
+proof examples.grh_2026_engines.compression_det_2x2
+    (u11: R) (u12: R) (u21: R) (u22: R)
+    (t11: R) (t12: R) (t21: R) (t22: R)
+    |- ((u11 * t11 + u21 * t21) * u11 + (u11 * t12 + u21 * t22) * u21)
+         * ((u12 * t11 + u22 * t21) * u12 + (u12 * t12 + u22 * t22) * u22)
+       - ((u11 * t11 + u21 * t21) * u12 + (u11 * t12 + u21 * t22) * u22)
+         * ((u12 * t11 + u22 * t21) * u11 + (u12 * t12 + u22 * t22) * u21)
+       = (u11 * u22 - u12 * u21)^2 * (t11 * t22 - t12 * t21) := by { ring; };
+
+proof examples.grh_2026_engines.norm_lie_sq_eq_two_cross_2x2 (k11: R) (k12: R) (k21: R) (k22: R)
+    [hrow: k11^2 + k12^2 = 1]
+    [hcol: k11^2 + k21^2 = 1]
+    |- k12^2 + k21^2 = 2 * k21^2 := by {
+    have hk12: k12^2 = k21^2 := by {
+        calc {
+            k12^2 = (k11^2 + k12^2) - k11^2 by { ring; };
+                  = 1 - k11^2 by { rw hrow; };
+                  = (k11^2 + k21^2) - k11^2 by { rw <- hcol; };
+                  = k21^2 by { ring; };
+        };
+    };
+    calc {
+        k12^2 + k21^2 = k21^2 + k21^2 by { rw hk12; };
+                      = 2 * k21^2 by { ring; };
+    };
+};
+
+proof examples.grh_2026_engines.cross_block_gram_2x2 (k11: R) (k21: R) [hcol: k11^2 + k21^2 = 1]
+    |- 1 - k11^2 = k21^2 := by {
+    calc {
+        1 - k11^2 = (k11^2 + k21^2) - k11^2 by { rw <- hcol; };
+                  = k21^2 by { ring; };
+    };
+};
+
+proof examples.grh_2026_engines.resolvent_taylor_rem (n: R) (v: R) (m: R) [hv: (1 + n) * v = 1]
+    |- v * m - (m - n * m) = n * (n * (v * m)) := by {
+    have hm: m = ((1 + n) * v) * m := by {
+        calc {
+            m = 1 * m by { ring; };
+              = ((1 + n) * v) * m by { rw <- hv; };
+        };
+    };
+    calc {
+        v * m - (m - n * m) = v * m - ((((1 + n) * v) * m) - n * m) by { rw hm; };
+                            = v * m - ((((1 + n) * v) * m) - n * (((1 + n) * v) * m)) by { rw hm; };
+                            = n * (n * (v * m)) by { ring; };
+    };
+};
+
+proof examples.grh_2026_engines.minor_det_expand_2x2 (a11: R) (a12: R) (a21: R) (a22: R)
+    |- (1 + a11) * (1 + a22) - a12 * a21
+       = 1 + (a11 + a22) + (a11 * a22 - a12 * a21) := by { ring; };
+
+proof examples.grh_2026_engines.spanning_share_complement (alpha: R)
+    |- (1 + alpha) + (1 - alpha) = 2 := by { ring; };
+
+proof examples.grh_2026_engines.mass_class_sum_scale (g: R) (m_r: R) (deg: R)
+    |- g * deg * m_r = (g * m_r) * deg := by { ring; };
+
+proof examples.grh_2026_engines.crystalline_interval_width (b: R) (h: R) (u: R)
+    [hb: b = 30 * h^3 + u]
+    |- (b + 30 * h^3) - u = 60 * h^3 := by {
+    calc {
+        (b + 30 * h^3) - u = ((30 * h^3 + u) + 30 * h^3) - u by { rw hb; };
+                           = 60 * h^3 by { ring; };
+    };
+};
+
+proof examples.grh_2026_engines.gamma_prime_cleared (p: R) (gp: R) (rp: R)
+    [hg: (p - 1) * gp = 1 - (p - 1) * rp]
+    |- (p - 1) * (gp + rp) = 1 := by {
+    calc {
+        (p - 1) * (gp + rp) = (p - 1) * gp + (p - 1) * rp by { rw r_mul_add_l; };
+                            = (1 - (p - 1) * rp) + (p - 1) * rp by { rw hg; };
+                            = 1 by { ring; };
+    };
+};

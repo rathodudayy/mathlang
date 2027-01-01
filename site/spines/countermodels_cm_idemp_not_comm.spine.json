@@ -1,0 +1,231 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "cm_idemp_not_comm",
+  "idea": "",
+  "statement": "conj(forall_e(x, eq(op_lp(x, x), x)), neg(forall_e(x, forall_e(y, eq(op_lp(x, y), op_lp(y, x))))))",
+  "spec_hash": "b416433f90ccc00b418dc08689a996bf8731e061d100a6f734b6600a3bbfeb97",
+  "theorem_hash": "3d60b364e561f5003d568d29b89ff610f675d020538fd3041cd2d10723262694",
+  "proof_hash": "31919a9274aa33db1aef250aa76e5de86198e579444857e8d0d516ce6aac8b07",
+  "byte_size": 735,
+  "raw_bytes": 755,
+  "ops_bytes": 238,
+  "compression_pct": 2.6,
+  "direct_axioms": [
+    {
+      "name": "eq_trans",
+      "hash": "383fdaba2eae155807756b4a849a2397f908ae9f2f20cb374741c30d8ce26cce"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "50a97db9e44578b7918e41c29e9606816e3ec23ff909acdac9d60bfa95de1114"
+    },
+    {
+      "name": "nfa_lp_comm",
+      "hash": "52b216693fe3e8cf298a51c36b2653cda18cf93347c85acedc6fb32aa883caf7"
+    },
+    {
+      "name": "eq_cong_lp",
+      "hash": "5a7e45adcf4a3fb2b39f97e0644065c71871c51682551cd28ccd99a0d30e3287"
+    },
+    {
+      "name": "fa1_lp_idemp",
+      "hash": "5c5d8262848b42f019aff8524e42d355d63bf604aae32c3d828c0e17c3699f00"
+    },
+    {
+      "name": "lp_11",
+      "hash": "605eafaa9ed99e2767f4a7502425e6d4cf85adf82d2a901736fe8429caf29b97"
+    },
+    {
+      "name": "e0_ne_e1",
+      "hash": "6dd0fd4d383ca64af44016e2d8016b99a05bde84376ec9f666717a3bfb5b74e3"
+    },
+    {
+      "name": "lp_00",
+      "hash": "8aa0993540cdcc5a89a90f6485bd1b5623a20ce2f885060ff41cdea4b7414249"
+    },
+    {
+      "name": "neq_cast",
+      "hash": "b54f8d7112e109d04911599f39591c286ce96c5618340cd37fa1eeac9ee19ca9"
+    },
+    {
+      "name": "and_intro",
+      "hash": "b60aa27417364c03ce08152f0bdb2db9c6accf1b66515222239e225470404325"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "b6f0ff4495df42a4d92a64617aaac2729f9cb18f008d0f853ba9fb5bde7efb48"
+    },
+    {
+      "name": "lp_01",
+      "hash": "d19ed821ffaad687fd18720e8e636022a22472acb3922140527477fb8425d9a9"
+    },
+    {
+      "name": "lp_10",
+      "hash": "deecd062033b17e0f45dc4fabfa9beec423a94d88ddc9b3f0f179e09dc1f07ce"
+    }
+  ],
+  "direct_deps": [],
+  "definitions": [],
+  "metrics": {
+    "milestone_count": 0,
+    "idea_count": 0,
+    "max_depth": 0,
+    "max_unmilestoned_bytes": 238,
+    "max_unmilestoned_raw_bytes": 258,
+    "max_unmilestoned_ops": 121,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "tactic",
+      "name": "",
+      "idea": "",
+      "statement": "conj(forall_e(x, eq(op_lp(x, x), x)), neg(forall_e(x, forall_e(y, eq(op_lp(x, y), op_lp(y, x))))))",
+      "tactic": "decide_finite",
+      "line": 18,
+      "depth": 0,
+      "byte_size": 238,
+      "raw_bytes": 258,
+      "op_count": 121,
+      "children": []
+    }
+  ],
+  "step_gas_used": 1284,
+  "transitive_axioms": [
+    "383fdaba2eae155807756b4a849a2397f908ae9f2f20cb374741c30d8ce26cce",
+    "50a97db9e44578b7918e41c29e9606816e3ec23ff909acdac9d60bfa95de1114",
+    "52b216693fe3e8cf298a51c36b2653cda18cf93347c85acedc6fb32aa883caf7",
+    "5a7e45adcf4a3fb2b39f97e0644065c71871c51682551cd28ccd99a0d30e3287",
+    "5c5d8262848b42f019aff8524e42d355d63bf604aae32c3d828c0e17c3699f00",
+    "605eafaa9ed99e2767f4a7502425e6d4cf85adf82d2a901736fe8429caf29b97",
+    "6dd0fd4d383ca64af44016e2d8016b99a05bde84376ec9f666717a3bfb5b74e3",
+    "8aa0993540cdcc5a89a90f6485bd1b5623a20ce2f885060ff41cdea4b7414249",
+    "b54f8d7112e109d04911599f39591c286ce96c5618340cd37fa1eeac9ee19ca9",
+    "b60aa27417364c03ce08152f0bdb2db9c6accf1b66515222239e225470404325",
+    "b6f0ff4495df42a4d92a64617aaac2729f9cb18f008d0f853ba9fb5bde7efb48",
+    "d19ed821ffaad687fd18720e8e636022a22472acb3922140527477fb8425d9a9",
+    "deecd062033b17e0f45dc4fabfa9beec423a94d88ddc9b3f0f179e09dc1f07ce"
+  ],
+  "trust_tier": "CUSTOM AXIOMS (+12 unknown)",
+  "unknown_axioms": [
+    "383fdaba2eae155807756b4a849a2397f908ae9f2f20cb374741c30d8ce26cce",
+    "50a97db9e44578b7918e41c29e9606816e3ec23ff909acdac9d60bfa95de1114",
+    "52b216693fe3e8cf298a51c36b2653cda18cf93347c85acedc6fb32aa883caf7",
+    "5a7e45adcf4a3fb2b39f97e0644065c71871c51682551cd28ccd99a0d30e3287",
+    "5c5d8262848b42f019aff8524e42d355d63bf604aae32c3d828c0e17c3699f00",
+    "605eafaa9ed99e2767f4a7502425e6d4cf85adf82d2a901736fe8429caf29b97",
+    "6dd0fd4d383ca64af44016e2d8016b99a05bde84376ec9f666717a3bfb5b74e3",
+    "8aa0993540cdcc5a89a90f6485bd1b5623a20ce2f885060ff41cdea4b7414249",
+    "b54f8d7112e109d04911599f39591c286ce96c5618340cd37fa1eeac9ee19ca9",
+    "b6f0ff4495df42a4d92a64617aaac2729f9cb18f008d0f853ba9fb5bde7efb48",
+    "d19ed821ffaad687fd18720e8e636022a22472acb3922140527477fb8425d9a9",
+    "deecd062033b17e0f45dc4fabfa9beec423a94d88ddc9b3f0f179e09dc1f07ce"
+  ],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "std/algebra/countermodels.math",
+  "semantic_surface": {
+    "target_statement": "conj(forall_e(x, eq(op_lp(x, x), x)), neg(forall_e(x, forall_e(y, eq(op_lp(x, y), op_lp(y, x))))))",
+    "trust_tier": "CUSTOM AXIOMS (+12 unknown)",
+    "axioms": [
+      {
+        "name": "eq_trans",
+        "hash": "383fdaba2eae155807756b4a849a2397f908ae9f2f20cb374741c30d8ce26cce"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "50a97db9e44578b7918e41c29e9606816e3ec23ff909acdac9d60bfa95de1114"
+      },
+      {
+        "name": "nfa_lp_comm",
+        "hash": "52b216693fe3e8cf298a51c36b2653cda18cf93347c85acedc6fb32aa883caf7"
+      },
+      {
+        "name": "eq_cong_lp",
+        "hash": "5a7e45adcf4a3fb2b39f97e0644065c71871c51682551cd28ccd99a0d30e3287"
+      },
+      {
+        "name": "fa1_lp_idemp",
+        "hash": "5c5d8262848b42f019aff8524e42d355d63bf604aae32c3d828c0e17c3699f00"
+      },
+      {
+        "name": "lp_11",
+        "hash": "605eafaa9ed99e2767f4a7502425e6d4cf85adf82d2a901736fe8429caf29b97"
+      },
+      {
+        "name": "e0_ne_e1",
+        "hash": "6dd0fd4d383ca64af44016e2d8016b99a05bde84376ec9f666717a3bfb5b74e3"
+      },
+      {
+        "name": "lp_00",
+        "hash": "8aa0993540cdcc5a89a90f6485bd1b5623a20ce2f885060ff41cdea4b7414249"
+      },
+      {
+        "name": "neq_cast",
+        "hash": "b54f8d7112e109d04911599f39591c286ce96c5618340cd37fa1eeac9ee19ca9"
+      },
+      {
+        "name": "and_intro",
+        "hash": "b60aa27417364c03ce08152f0bdb2db9c6accf1b66515222239e225470404325"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "b6f0ff4495df42a4d92a64617aaac2729f9cb18f008d0f853ba9fb5bde7efb48"
+      },
+      {
+        "name": "lp_01",
+        "hash": "d19ed821ffaad687fd18720e8e636022a22472acb3922140527477fb8425d9a9"
+      },
+      {
+        "name": "lp_10",
+        "hash": "deecd062033b17e0f45dc4fabfa9beec423a94d88ddc9b3f0f179e09dc1f07ce"
+      }
+    ],
+    "definitions": [],
+    "statement_dependencies": []
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 1284,
+    "mpb_bytes": 735,
+    "raw_bytes": 755,
+    "compression_pct": 2.6,
+    "hidden_internal_deps": [],
+    "internal_steps_collapsed": 1270,
+    "review_cone_reduction_pct": 98.9
+  },
+  "spine_chunks": [
+    {
+      "id": "chunk_1",
+      "kind": "tactic",
+      "name": "decide_finite",
+      "idea": "",
+      "statement": "conj(forall_e(x, eq(op_lp(x, x), x)), neg(forall_e(x, forall_e(y, eq(op_lp(x, y), op_lp(y, x))))))",
+      "tactic": "decide_finite",
+      "line": 18,
+      "byte_size": 238,
+      "raw_bytes": 258,
+      "kernel_step_count": 121,
+      "chunk_theorem_hash": "8112abb075a8f43ca46232d842ca5c577da260f3827df6a2688ddd1ad973d053"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 121,
+    "max_chunk_bytes": 238,
+    "missing_idea_count": 1,
+    "chunk_count": 1,
+    "max_dep_fanout": 13,
+    "review_cone_reduction_pct": 98.9,
+    "reasons": [
+      "missing top-level @idea explanation"
+    ]
+  },
+  "spine_hash": "091e1bb10fb826e7e3236197906732da6239c6efa7d263068a993cf30e0db2ce",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

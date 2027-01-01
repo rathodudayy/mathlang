@@ -1,0 +1,581 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "div_trans",
+  "idea": "",
+  "statement": "divides(a, c)",
+  "spec_hash": "e614bfc44e63a9e4d7cc00165f3b37ac89de2bfac0d438711e321ab7ca0c70f9",
+  "theorem_hash": "7eee2548f9478e96625d1116ed2ac65f8a5de8cc8046eea0db2369264d007e76",
+  "proof_hash": "11b514349c63a71c8b0546d7be51dfc2470d9bfeb18cbd1d950e6fc8d0a62e7b",
+  "byte_size": 693,
+  "raw_bytes": 921,
+  "ops_bytes": 292,
+  "compression_pct": 24.7,
+  "direct_axioms": [
+    {
+      "name": "sb_eq_intro",
+      "hash": "1f780801f69d2b8a0de8914012e283a2f00ab02a6c0ec553202bf529cbd9dea9"
+    },
+    {
+      "name": "sb_var",
+      "hash": "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119"
+    },
+    {
+      "name": "ex_intro",
+      "hash": "a84090137a42150481a3a4c8ee3734e93d3def703fadc1c9663698c9568a7445"
+    },
+    {
+      "name": "eq_trans",
+      "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728"
+    },
+    {
+      "name": "sb_const",
+      "hash": "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f"
+    },
+    {
+      "name": "eq_cong_mul",
+      "hash": "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3"
+    },
+    {
+      "name": "sb_mul",
+      "hash": "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+    }
+  ],
+  "direct_deps": [
+    {
+      "name": "mul_assoc",
+      "hash": "bacee8c5ed495a58d0e9da90d9e7e35d740b34fece4b3817d28a54fe30e2a812"
+    }
+  ],
+  "definitions": [
+    {
+      "name": "divides",
+      "idea": ""
+    }
+  ],
+  "metrics": {
+    "milestone_count": 10,
+    "idea_count": 0,
+    "max_depth": 3,
+    "max_unmilestoned_bytes": 40,
+    "max_unmilestoned_raw_bytes": 66,
+    "max_unmilestoned_ops": 21,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "tactic",
+      "name": "divides",
+      "idea": "",
+      "statement": "divides(a, c)",
+      "tactic": "unfold divides",
+      "line": 70,
+      "depth": 0,
+      "byte_size": 2,
+      "raw_bytes": 2,
+      "op_count": 1,
+      "children": []
+    },
+    {
+      "kind": "have",
+      "name": "h1s",
+      "idea": "",
+      "statement": "eq(sb_nat(k, mul(k1, k2), c), c)",
+      "tactic": "apply sb_const",
+      "line": 71,
+      "depth": 0,
+      "byte_size": 16,
+      "raw_bytes": 13,
+      "op_count": 9,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "sb_const",
+          "idea": "",
+          "statement": "eq(sb_nat(k, mul(k1, k2), c), c)",
+          "tactic": "apply sb_const",
+          "line": 71,
+          "depth": 1,
+          "byte_size": 15,
+          "raw_bytes": 12,
+          "op_count": 8,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h2s",
+      "idea": "",
+      "statement": "eq(sb_nat(k, mul(k1, k2), mul(a, k)), c)",
+      "tactic": "calc (6 steps)",
+      "line": 72,
+      "depth": 0,
+      "byte_size": 210,
+      "raw_bytes": 393,
+      "op_count": 110,
+      "children": [
+        {
+          "kind": "calc",
+          "name": "",
+          "idea": "",
+          "statement": "eq(sb_nat(k, mul(k1, k2), mul(a, k)), c)",
+          "tactic": "calc (6 steps)",
+          "line": 73,
+          "depth": 1,
+          "byte_size": 209,
+          "raw_bytes": 392,
+          "op_count": 109,
+          "children": [
+            {
+              "kind": "calc_step",
+              "name": "step_1",
+              "idea": "",
+              "statement": "sb_nat(k, mul(k1, k2), mul(a, k)) = mul(sb_nat(k, mul(k1, k2), a), sb_nat(k, mul(k1, k2), k))",
+              "tactic": "rw sb_mul",
+              "line": 74,
+              "depth": 2,
+              "byte_size": 10,
+              "raw_bytes": 14,
+              "op_count": 5,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "sb_mul",
+                  "idea": "",
+                  "statement": "eq(sb_nat(k, mul(k1, k2), mul(a, k)), mul(sb_nat(k, mul(k1, k2), a), sb_nat(k, mul(k1, k2), k)))",
+                  "tactic": "rw sb_mul",
+                  "line": 74,
+                  "depth": 3,
+                  "byte_size": 10,
+                  "raw_bytes": 14,
+                  "op_count": 5,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "calc_step",
+              "name": "step_2",
+              "idea": "",
+              "statement": "mul(sb_nat(k, mul(k1, k2), a), sb_nat(k, mul(k1, k2), k)) = mul(a, sb_nat(k, mul(k1, k2), k))",
+              "tactic": "rw sb_const",
+              "line": 75,
+              "depth": 2,
+              "byte_size": 75,
+              "raw_bytes": 126,
+              "op_count": 40,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "sb_const",
+                  "idea": "",
+                  "statement": "eq(mul(sb_nat(k, mul(k1, k2), a), sb_nat(k, mul(k1, k2), k)), mul(a, sb_nat(k, mul(k1, k2), k)))",
+                  "tactic": "rw sb_const",
+                  "line": 75,
+                  "depth": 3,
+                  "byte_size": 40,
+                  "raw_bytes": 66,
+                  "op_count": 21,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "calc_step",
+              "name": "step_3",
+              "idea": "",
+              "statement": "mul(a, sb_nat(k, mul(k1, k2), k)) = mul(a, mul(k1, k2))",
+              "tactic": "rw sb_var",
+              "line": 76,
+              "depth": 2,
+              "byte_size": 35,
+              "raw_bytes": 82,
+              "op_count": 18,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "sb_var",
+                  "idea": "",
+                  "statement": "eq(mul(a, sb_nat(k, mul(k1, k2), k)), mul(a, mul(k1, k2)))",
+                  "tactic": "rw sb_var",
+                  "line": 76,
+                  "depth": 3,
+                  "byte_size": 20,
+                  "raw_bytes": 38,
+                  "op_count": 10,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "calc_step",
+              "name": "step_4",
+              "idea": "",
+              "statement": "mul(a, mul(k1, k2)) = mul(mul(a, k1), k2)",
+              "tactic": "rw <- mul_assoc",
+              "line": 77,
+              "depth": 2,
+              "byte_size": 36,
+              "raw_bytes": 68,
+              "op_count": 19,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "mul_assoc",
+                  "idea": "",
+                  "statement": "eq(mul(a, mul(k1, k2)), mul(mul(a, k1), k2))",
+                  "tactic": "rw <- mul_assoc",
+                  "line": 77,
+                  "depth": 3,
+                  "byte_size": 28,
+                  "raw_bytes": 30,
+                  "op_count": 15,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "calc_step",
+              "name": "step_5",
+              "idea": "",
+              "statement": "mul(mul(a, k1), k2) = mul(b, k2)",
+              "tactic": "rw <- h1",
+              "line": 78,
+              "depth": 2,
+              "byte_size": 37,
+              "raw_bytes": 64,
+              "op_count": 19,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "h1",
+                  "idea": "",
+                  "statement": "eq(mul(mul(a, k1), k2), mul(b, k2))",
+                  "tactic": "rw <- h1",
+                  "line": 78,
+                  "depth": 3,
+                  "byte_size": 22,
+                  "raw_bytes": 30,
+                  "op_count": 11,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "calc_step",
+              "name": "step_6",
+              "idea": "",
+              "statement": "mul(b, k2) = c",
+              "tactic": "rw <- h2",
+              "line": 79,
+              "depth": 2,
+              "byte_size": 16,
+              "raw_bytes": 38,
+              "op_count": 8,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "h2",
+                  "idea": "",
+                  "statement": "eq(mul(b, k2), c)",
+                  "tactic": "rw <- h2",
+                  "line": 79,
+                  "depth": 3,
+                  "byte_size": 8,
+                  "raw_bytes": 12,
+                  "op_count": 4,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h3",
+      "idea": "",
+      "statement": "eq(sb_nat(k, mul(k1, k2), c), sb_nat(k, mul(k1, k2), mul(a, k)))",
+      "tactic": "trans; ... (4 tactics)",
+      "line": 82,
+      "depth": 0,
+      "byte_size": 25,
+      "raw_bytes": 57,
+      "op_count": 13,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "",
+          "idea": "",
+          "statement": "eq(sb_nat(k, mul(k1, k2), c), sb_nat(k, mul(k1, k2), mul(a, k)))",
+          "tactic": "trans",
+          "line": 83,
+          "depth": 1,
+          "byte_size": 24,
+          "raw_bytes": 56,
+          "op_count": 12,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "",
+              "idea": "",
+              "statement": "eq(sb_nat(k, mul(k1, k2), c), c)",
+              "tactic": "exact",
+              "line": 84,
+              "depth": 2,
+              "byte_size": 2,
+              "raw_bytes": 2,
+              "op_count": 1,
+              "children": []
+            },
+            {
+              "kind": "tactic",
+              "name": "",
+              "idea": "",
+              "statement": "eq(c, sb_nat(k, mul(k1, k2), mul(a, k)))",
+              "tactic": "symm",
+              "line": 85,
+              "depth": 2,
+              "byte_size": 0,
+              "raw_bytes": 0,
+              "op_count": 0,
+              "children": []
+            },
+            {
+              "kind": "tactic",
+              "name": "",
+              "idea": "",
+              "statement": "eq(sb_nat(k, mul(k1, k2), mul(a, k)), c)",
+              "tactic": "exact",
+              "line": 86,
+              "depth": 2,
+              "byte_size": 2,
+              "raw_bytes": 2,
+              "op_count": 1,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h4",
+      "idea": "",
+      "statement": "sb_prop(mul(k1, k2), k, eq(c, mul(a, k)))",
+      "tactic": "apply sb_eq_intro",
+      "line": 88,
+      "depth": 0,
+      "byte_size": 13,
+      "raw_bytes": 21,
+      "op_count": 7,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "sb_eq_intro",
+          "idea": "",
+          "statement": "sb_prop(mul(k1, k2), k, eq(c, mul(a, k)))",
+          "tactic": "apply sb_eq_intro",
+          "line": 88,
+          "depth": 1,
+          "byte_size": 12,
+          "raw_bytes": 20,
+          "op_count": 6,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "tactic",
+      "name": "ex_intro",
+      "idea": "",
+      "statement": "exists_nat(k, eq(c, mul(a, k)))",
+      "tactic": "apply ex_intro",
+      "line": 89,
+      "depth": 0,
+      "byte_size": 14,
+      "raw_bytes": 22,
+      "op_count": 7,
+      "children": []
+    }
+  ],
+  "step_gas_used": 1378,
+  "transitive_axioms": [
+    "13f38866348f81e179157a0ee3b6b1c882bef7276fe03db420d8f913cfd2dc66",
+    "1b47ed6db287fa4bfff064dfe1563da0dc20fac26a9717650622a5eff837f5d5",
+    "1f780801f69d2b8a0de8914012e283a2f00ab02a6c0ec553202bf529cbd9dea9",
+    "265938fb638494ff14c43c56ae3e903b7318c1254d736fe9f60778149b492327",
+    "28748c314b57677cc7d9b644cd6d685de7b84ce583561e50086c36daee3ca930",
+    "6b0e8ac4b85c79902d9e1887c836ec194a416b762f768715d60af508f4cb4f8c",
+    "6bdaf2d212b99724edeaed9a068ee3415871aa2756f67d0ad2dd77c22b91f0b6",
+    "7102c8df78aafee9caabcb93562ccb779e9f61d3f72f109db161264efd08e9ef",
+    "772ff71b791227ffe702e625eac06860159cf40592051c9bd61e623115d0a3fb",
+    "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119",
+    "8b49858f045a641804cd62c4fda55f8dc09a922d2e42e22220a2a1bdaac131f2",
+    "9bc1777ef8d485285d014405fe7fc26df3a3857e48695173bc4835756b47b84e",
+    "a84090137a42150481a3a4c8ee3734e93d3def703fadc1c9663698c9568a7445",
+    "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8",
+    "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728",
+    "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f",
+    "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3",
+    "cc4370b169829e7d43f64b571a348d57526ada7b6b856cf9414f0e98d7029e9f",
+    "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001",
+    "e3a60f09dbcface2bcdcc0f32e55ca6680c1641241d1697661abed44b51fd6db",
+    "fc0613006e066eb49d89e343140b1b1b916a88e57ba3c22ced2b98e7d06c64a1",
+    "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+  ],
+  "trust_tier": "CANONICAL (PEANO)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "std/math/number_theory.math",
+  "semantic_surface": {
+    "target_statement": "divides(a, c)",
+    "trust_tier": "CANONICAL (PEANO)",
+    "axioms": [
+      {
+        "name": "sb_eq_intro",
+        "hash": "1f780801f69d2b8a0de8914012e283a2f00ab02a6c0ec553202bf529cbd9dea9"
+      },
+      {
+        "name": "sb_var",
+        "hash": "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119"
+      },
+      {
+        "name": "ex_intro",
+        "hash": "a84090137a42150481a3a4c8ee3734e93d3def703fadc1c9663698c9568a7445"
+      },
+      {
+        "name": "eq_trans",
+        "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728"
+      },
+      {
+        "name": "sb_const",
+        "hash": "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f"
+      },
+      {
+        "name": "eq_cong_mul",
+        "hash": "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3"
+      },
+      {
+        "name": "sb_mul",
+        "hash": "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+      }
+    ],
+    "definitions": [
+      {
+        "name": "divides",
+        "idea": ""
+      }
+    ],
+    "statement_dependencies": [
+      {
+        "name": "mul_assoc",
+        "hash": "bacee8c5ed495a58d0e9da90d9e7e35d740b34fece4b3817d28a54fe30e2a812"
+      }
+    ]
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 1378,
+    "mpb_bytes": 693,
+    "raw_bytes": 921,
+    "compression_pct": 24.7,
+    "hidden_internal_deps": [
+      "mul_assoc"
+    ],
+    "internal_steps_collapsed": 1367,
+    "review_cone_reduction_pct": 99.2
+  },
+  "spine_chunks": [
+    {
+      "id": "h1s",
+      "kind": "have",
+      "name": "h1s",
+      "idea": "",
+      "statement": "eq(sb_nat(k, mul(k1, k2), c), c)",
+      "tactic": "apply sb_const",
+      "line": 71,
+      "byte_size": 16,
+      "raw_bytes": 13,
+      "kernel_step_count": 9,
+      "chunk_theorem_hash": "6729befd55efc23b1d2cdd5437560ddde9ff829484fb35d5a80340721a27ff6c"
+    },
+    {
+      "id": "h2s",
+      "kind": "have",
+      "name": "h2s",
+      "idea": "",
+      "statement": "eq(sb_nat(k, mul(k1, k2), mul(a, k)), c)",
+      "tactic": "calc (6 steps)",
+      "line": 72,
+      "byte_size": 210,
+      "raw_bytes": 393,
+      "kernel_step_count": 110,
+      "chunk_theorem_hash": "7ac2b11ff0831ef881a3646c82bbaa201408b08a9ef43d98e4a21fe770744408"
+    },
+    {
+      "id": "h3",
+      "kind": "have",
+      "name": "h3",
+      "idea": "",
+      "statement": "eq(sb_nat(k, mul(k1, k2), c), sb_nat(k, mul(k1, k2), mul(a, k)))",
+      "tactic": "trans; ... (4 tactics)",
+      "line": 82,
+      "byte_size": 25,
+      "raw_bytes": 57,
+      "kernel_step_count": 13,
+      "chunk_theorem_hash": "720103e4cbc7511a4f8d5e6ea471e08526f0b6039057060f5aebf07e855b13d2"
+    },
+    {
+      "id": "h4",
+      "kind": "have",
+      "name": "h4",
+      "idea": "",
+      "statement": "sb_prop(mul(k1, k2), k, eq(c, mul(a, k)))",
+      "tactic": "apply sb_eq_intro",
+      "line": 88,
+      "byte_size": 13,
+      "raw_bytes": 21,
+      "kernel_step_count": 7,
+      "chunk_theorem_hash": "6931faaa60c4dd0c4b54281adbcb1f029c8f3e497432fe90fab2f5496e3d1d04"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 40,
+    "max_chunk_bytes": 75,
+    "missing_idea_count": 5,
+    "chunk_count": 4,
+    "max_dep_fanout": 10,
+    "review_cone_reduction_pct": 99.2,
+    "reasons": [
+      "missing top-level @idea explanation",
+      "one or more named step milestones lack an @idea explanation"
+    ]
+  },
+  "spine_hash": "76f3df135a1bf47686cae6f8888cfb28fc64a747e6c9b7b6fff475cbc0f1016b",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

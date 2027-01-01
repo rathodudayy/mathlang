@@ -1,0 +1,49 @@
+notebook grh_2026_lab;
+use examples.grh_2026_reduction;
+
+// Interactive exact-Int parameter & cancellation lab for the Nov 2026
+// Alpoge-Claude / Sernau GRH Lean 4 proof (grh-lean-study/grh-lean-main/grh).
+//
+// HONEST SCOPE:
+// - All compute / test cells below are EMPIRICAL CHECKS on finite integers (NOT a formal proof).
+// - All prove cells below emit canonical MPB1 certificates dual-verified by frozen
+//   Layer 0 (C11 + Rust + WASM) with ZERO new axioms. Theorems A, B, C enter strictly
+//   as explicit hypotheses. Does NOT prove GRH.
+
+define q0_base() = 18480
+define d_from_k(k) = q0_base() / 2 * (2 * k + 1) - 1
+define l0_fn(s) = 3 * l0_rec(s, 81)
+define l0_rec(s, acc) = acc if acc > 27 * s else l0_rec(s, acc * 3)
+define tower_deg(s) = 3 * l0_rec(s, 81) * 2^s
+
+// Verify 18480 | 2*(d+1), !(18480 | d+1), and d == 7 mod 8 for sample k (d = 9239 is prime!)
+compute d_from_k(0)
+compute is_prime(d_from_k(0))
+compute d_from_k(0) % 8
+compute (2 * (d_from_k(0) + 1)) % 18480
+compute (d_from_k(0) + 1) % 18480
+compute 22 * 27
+compute 7 * 6 * 5 * 4 * 3 * 2 * 1
+
+// Check exact 2x2 Gram congruence determinant: det(U * G * U^T) == det(U)^2 * det(G)
+define g_congr_lhs(u11, u12, u21, u22, g11, g12, g22) = ((u11 * g11 + u12 * g12) * u11 + (u11 * g12 + u12 * g22) * u12) * ((u21 * g11 + u22 * g12) * u21 + (u21 * g12 + u22 * g22) * u22) - ((u11 * g11 + u12 * g12) * u21 + (u11 * g12 + u12 * g22) * u22)^2
+define g_congr_rhs(u11, u12, u21, u22, g11, g12, g22) = (u11 * u22 - u12 * u21)^2 * (g11 * g22 - g12^2)
+
+// Empirical checks (NOT a formal proof)
+test for k in 0..30: (2 * (d_from_k(k) + 1)) % 18480 == 0 and (d_from_k(k) + 1) % 18480 != 0 and d_from_k(k) % 8 == 7
+test for e in 1..6: (2^e)^22 == 2^(e * 22) and (2^e)^594 <= 2^l0_rec(e * 22, 81)
+test for u in -6..6: g_congr_lhs(u, 2, 1, u + 3, 5, 2, 3) == g_congr_rhs(u, 2, 1, u + 3, 5, 2, 3)
+
+// Formal proof cells (dual-verified C11 + Rust + WASM Layer 0 certificates)
+prove error_table_nb (f: R, a: R, logB: R, logB2: R): 2 * (4 * (f * a * logB^4) + 2 * (10 * logB2 * (f * a * logB^3))) = f * a * logB^3 * (8 * logB + 40 * logB2):
+  = 8 * (f * a * logB^4) + 40 * logB2 * (f * a * logB^3)
+  = f * a * logB^3 * (8 * logB + 40 * logB2)
+
+prove critical_line_reflect_nb (re: R): 2 * (1 - re) - 1 = -(2 * re - 1):
+  = (2 - 2 * re) - 1
+  = 1 - 2 * re
+  = -(2 * re - 1)
+
+prove prime_sum_pospart_nb (A: R, phi: R, R_val: R, L: R, c: R): phi * (A * R_val) + A * L + phi * (A * c) = A * (phi * R_val + L + phi * c):
+  = A * (phi * R_val) + A * L + A * (phi * c)
+  = A * (phi * R_val + L + phi * c)

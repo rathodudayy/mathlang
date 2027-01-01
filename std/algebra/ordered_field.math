@@ -1,0 +1,68 @@
+import "std/algebra/ordered_field.mspec";
+
+@idea("Cancel nonzero left factor c by clearing via inv(c).")
+proof std.algebra.ordered_field.f_mul_cancel_l (c: R) (a: R) (b: R) [hc: c != 0] [h: c * a = c * b] |- a = b := by {
+    step hinv: c * inv(c) = 1 := by {
+        apply f_mul_inv_r(c) using hc;
+    };
+    calc {
+        a = 1 * a           by { ring; };
+          = (c * inv(c)) * a by { rw <- hinv; };
+          = inv(c) * (c * a) by { ring; };
+          = inv(c) * (c * b) by { rw h; };
+          = (c * inv(c)) * b by { ring; };
+          = 1 * b           by { rw hinv; };
+          = b               by { ring; };
+    };
+};
+
+@idea("Clear denominator b using b != 0.")
+proof std.algebra.ordered_field.f_div_mul_cancel (a: R) (b: R) [hb: b != 0] |- (a / b) * b = a := by {
+    field_simp;
+};
+
+@idea("Combine fractions over common denominator b * d.")
+proof std.algebra.ordered_field.f_div_add_div (a: R) (b: R) (c: R) (d: R) [hb: b != 0] [hd: d != 0]
+    |- a / b + c / d = (a * d + c * b) / (b * d) := by {
+    field_simp;
+};
+
+@idea("Subtract fractions over common denominator b * d.")
+proof std.algebra.ordered_field.f_div_sub_div (a: R) (b: R) (c: R) (d: R) [hb: b != 0] [hd: d != 0]
+    |- a / b - c / d = (a * d - c * b) / (b * d) := by {
+    field_simp;
+};
+
+@idea("Exact rational addition 1/2 + 1/3 = 5/6.")
+proof std.algebra.ordered_field.f_rat_half_plus_third |- 1 / 2 + 1 / 3 = 5 / 6 := by {
+    field_simp;
+};
+
+@idea("Denominator x^2 + 1 is proved strictly positive automatically, then cleared.")
+proof std.algebra.ordered_field.f_bound_inv_sq_plus_one (x: R) |- 1 / (x ^ 2 + 1) <= 1 := by {
+    field_simp;
+};
+
+@idea("Clear positive denominator 2 and close via AM-GM square (a - b)^2 >= 0.")
+proof std.algebra.ordered_field.f_am_gm_frac (a: R) (b: R) |- a * b <= (a ^ 2 + b ^ 2) / 2 := by {
+    field_simp;
+};
+
+@idea("Harmonic mean <= arithmetic mean for positive a, b clears to (a - b)^2 >= 0.")
+proof std.algebra.ordered_field.f_hm_le_am (a: R) (b: R) [ha: 0 < a] [hb: 0 < b]
+    |- 2 / (1 / a + 1 / b) <= (a + b) / 2 := by {
+    field_simp;
+};
+
+@idea("Scale by 4 > 0 via inv(4) to decompose as a sum of squares.")
+proof std.algebra.ordered_field.f_cyc_sq_3 (a: R) (b: R) (c: R)
+    |- a * b + b * c + c * a <= a ^ 2 + b ^ 2 + c ^ 2 := by {
+    ordered_ring;
+};
+
+@idea("Rational Farkas combination (1/2)*h1 + (1/2)*h2 cleared with inv(2) > 0.")
+proof std.algebra.ordered_field.f_lin_scaled_half (x: R) (y: R)
+    [h1: 2 * x <= 3] [h2: 2 * y <= 5]
+    |- x + y <= 4 := by {
+    linarith;
+};

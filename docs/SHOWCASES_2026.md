@@ -107,14 +107,18 @@ Source modules: [brocard_ramanujan_2026.mspec](../examples/brocard_ramanujan_202
 - $n = 5$ (`brocard_sol_5`, `thm=a5203d95790f`): $5! + 1 = 120 + 1 = 121 = 11^2$.
 - $n = 7$ (`brocard_sol_7`, `thm=f0b0530497d4`, `1,057 B`): factored cleanly using base-10 steps so no monolithic expansion of $5041$ is needed:
 
-$$\begin{aligned}
+```math
+\begin{aligned}
 7! + 1
-  &= 10 \cdot (10 \cdot 50 + 4) + 1 && \text{(\texttt{fact\_7\_eq})} \\
-  &= 10 \cdot (10 \cdot 7^2 + (7 \cdot 1 + 1 \cdot 7)) + 1 && \text{(\texttt{ten\_50\_plus\_4})} \\
-  &= 10 \cdot (10 \cdot 7^2 + (7 \cdot 1 + 1 \cdot 7)) + 1 \cdot 1 && \text{(\texttt{r\_mul\_one})} \\
-  &= (10 \cdot 7 + 1)(10 \cdot 7 + 1) && \text{(\texttt{scale10\_step})} \\
-  &= 71^2 && \text{(\texttt{ten\_7\_plus\_1})}
-\end{aligned}$$
+  &= 10 \cdot (10 \cdot 50 + 4) + 1 && \text{(step 1)} \\
+  &= 10 \cdot (10 \cdot 7^2 + (7 \cdot 1 + 1 \cdot 7)) + 1 && \text{(step 2)} \\
+  &= 10 \cdot (10 \cdot 7^2 + (7 \cdot 1 + 1 \cdot 7)) + 1 \cdot 1 && \text{(step 3)} \\
+  &= (10 \cdot 7 + 1)(10 \cdot 7 + 1) && \text{(step 4)} \\
+  &= 71^2 && \text{(step 5)}
+\end{aligned}
+```
+
+Step lemmas: (1) `fact_7_eq`, (2) `ten_50_plus_4`, (3) `r_mul_one`, (4) `scale10_step`, (5) `ten_7_plus_1`.
 
 ### 2.2 Small Exclusions ($n = 0, 1, 2, 3, 6$)
 
@@ -152,9 +156,9 @@ To keep every proof step tiny in `RingProver`, MathLang computes $n! \bmod p$ st
 Instead of adding finite Cayley-table axioms required by `decide_finite`, Part C proves the stronger universal ring identities for every $k \in R$ strictly over `std/algebra/ring.mspec` (the four bundles exported to `site/` are representative residue classes, while the full `0..p-1` residue covers are proved across all 173 theorems in `examples/brocard_ramanujan_2026.math`):
 
 - **Mod 4 (`z4_sq_rem_0..3`):** Every residue class gives remainder $0$ or $1$: e.g., $(4k + 3)^2 = 4(4k^2 + 6k + 2) + 1$ (`thm=8aa944262328`, `7,729 B`).
-- **Mod 7 (`z7_neg1_nsq_0..3`):** Covering $r = 0..3$ (and $(-r)^2 \equiv r^2$): remainders of $(7k+r)^2 + 1$ are $\{1, 2, 5, 3\}$, never $0$.
-- **Mod 11 (`z11_neg1_nsq_0..5`):** Remainders are $\{1, 2, 5, 10, 6, 4\}$, never $0$.
-- **Mod 19 (`z19_neg1_nsq_0..9`):** Remainders are $\{1, 2, 5, 10, 17, 7, 18, 12, 8, 6\}$, never $0$.
+- **Mod 7 (`z7_neg1_nsq_0..3`):** Covering $r = 0..3$ (and $(-r)^2 \equiv r^2$): remainders of $(7k+r)^2 + 1$ are $\lbrace 1, 2, 5, 3 \rbrace$, never $0$.
+- **Mod 11 (`z11_neg1_nsq_0..5`):** Remainders are $\lbrace 1, 2, 5, 10, 6, 4 \rbrace$, never $0$.
+- **Mod 19 (`z19_neg1_nsq_0..9`):** Remainders are $\lbrace 1, 2, 5, 10, 17, 7, 18, 12, 8, 6 \rbrace$, never $0$.
 
 ### 2.5 Empirical Notebook Scan (`NOT A FORMAL PROOF`)
 

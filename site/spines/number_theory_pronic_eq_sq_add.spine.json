@@ -1,0 +1,318 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "pronic_eq_sq_add",
+  "idea": "",
+  "statement": "eq(pronic(s), add(pow(s, succ(succ(zero))), s))",
+  "spec_hash": "4fcefe7230a35740923eb0dfdc36209b086b3c496d50f2789ecc225ea759d41b",
+  "theorem_hash": "43404b76f29ab35160fd8632fa3dea5fc915073aabac52288f65a4f148396d64",
+  "proof_hash": "28fc6cbf03e7f3c9444aed4b2ccffc7bdca4b15c985859eb439d376736a24c55",
+  "byte_size": 449,
+  "raw_bytes": 504,
+  "ops_bytes": 144,
+  "compression_pct": 10.9,
+  "direct_axioms": [
+    {
+      "name": "eq_trans",
+      "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+    }
+  ],
+  "direct_deps": [
+    {
+      "name": "mul_add_left",
+      "hash": "0b87c5757473333a4fe8a2cb4d49b47db0e84594ff4b99bc14f9beb816861df8"
+    },
+    {
+      "name": "mul_one",
+      "hash": "715c30f84acb95f9e5b2dfc6861c6812e1241145079bbac4ffbb6e46383cd12b"
+    },
+    {
+      "name": "eq_cong_add",
+      "hash": "d343d6ade42bf807cdec7d0a0ccab5b624bc068098e16db0271da31c4e70e29f"
+    },
+    {
+      "name": "pow_two",
+      "hash": "e5723730cf4bcd845d40f7d6a8df0a45d7837dcb469b0026885a2cec993866d5"
+    }
+  ],
+  "definitions": [
+    {
+      "name": "pronic",
+      "idea": ""
+    }
+  ],
+  "metrics": {
+    "milestone_count": 3,
+    "idea_count": 0,
+    "max_depth": 2,
+    "max_unmilestoned_bytes": 36,
+    "max_unmilestoned_raw_bytes": 48,
+    "max_unmilestoned_ops": 19,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "tactic",
+      "name": "pronic",
+      "idea": "",
+      "statement": "eq(pronic(s), add(pow(s, succ(succ(zero))), s))",
+      "tactic": "unfold pronic",
+      "line": 117,
+      "depth": 0,
+      "byte_size": 0,
+      "raw_bytes": 0,
+      "op_count": 0,
+      "children": []
+    },
+    {
+      "kind": "calc",
+      "name": "",
+      "idea": "",
+      "statement": "eq(mul(s, add(s, succ(zero))), add(pow(s, succ(succ(zero))), s))",
+      "tactic": "calc (3 steps)",
+      "line": 118,
+      "depth": 0,
+      "byte_size": 129,
+      "raw_bytes": 172,
+      "op_count": 69,
+      "children": [
+        {
+          "kind": "calc_step",
+          "name": "step_1",
+          "idea": "",
+          "statement": "mul(s, add(s, succ(zero))) = add(mul(s, s), mul(s, succ(zero)))",
+          "tactic": "rw mul_add_left",
+          "line": 119,
+          "depth": 1,
+          "byte_size": 13,
+          "raw_bytes": 10,
+          "op_count": 7,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "mul_add_left",
+              "idea": "",
+              "statement": "eq(mul(s, add(s, succ(zero))), add(mul(s, s), mul(s, succ(zero))))",
+              "tactic": "rw mul_add_left",
+              "line": 119,
+              "depth": 2,
+              "byte_size": 13,
+              "raw_bytes": 10,
+              "op_count": 7,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_2",
+          "idea": "",
+          "statement": "add(mul(s, s), mul(s, succ(zero))) = add(mul(s, s), s)",
+          "tactic": "rw mul_one",
+          "line": 120,
+          "depth": 1,
+          "byte_size": 65,
+          "raw_bytes": 76,
+          "op_count": 35,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "mul_one",
+              "idea": "",
+              "statement": "eq(add(mul(s, s), mul(s, succ(zero))), add(mul(s, s), s))",
+              "tactic": "rw mul_one",
+              "line": 120,
+              "depth": 2,
+              "byte_size": 32,
+              "raw_bytes": 36,
+              "op_count": 17,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_3",
+          "idea": "",
+          "statement": "add(mul(s, s), s) = add(pow(s, succ(succ(zero))), s)",
+          "tactic": "rw <- pow_two",
+          "line": 121,
+          "depth": 1,
+          "byte_size": 51,
+          "raw_bytes": 86,
+          "op_count": 27,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "pow_two",
+              "idea": "",
+              "statement": "eq(add(mul(s, s), s), add(pow(s, succ(succ(zero))), s))",
+              "tactic": "rw <- pow_two",
+              "line": 121,
+              "depth": 2,
+              "byte_size": 36,
+              "raw_bytes": 48,
+              "op_count": 19,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "step_gas_used": 1026,
+  "transitive_axioms": [
+    "13f38866348f81e179157a0ee3b6b1c882bef7276fe03db420d8f913cfd2dc66",
+    "1b47ed6db287fa4bfff064dfe1563da0dc20fac26a9717650622a5eff837f5d5",
+    "1c1249269c4cc3210a8eef4a9a635e72b1a25fba503f12c24eb82b4bc66c10a1",
+    "265938fb638494ff14c43c56ae3e903b7318c1254d736fe9f60778149b492327",
+    "28748c314b57677cc7d9b644cd6d685de7b84ce583561e50086c36daee3ca930",
+    "46c3cf8cd9e3fb646d23be64634160c7697246c91301b6856d1150e281b6d017",
+    "6b0e8ac4b85c79902d9e1887c836ec194a416b762f768715d60af508f4cb4f8c",
+    "6bdaf2d212b99724edeaed9a068ee3415871aa2756f67d0ad2dd77c22b91f0b6",
+    "7102c8df78aafee9caabcb93562ccb779e9f61d3f72f109db161264efd08e9ef",
+    "772ff71b791227ffe702e625eac06860159cf40592051c9bd61e623115d0a3fb",
+    "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119",
+    "8b49858f045a641804cd62c4fda55f8dc09a922d2e42e22220a2a1bdaac131f2",
+    "9bc1777ef8d485285d014405fe7fc26df3a3857e48695173bc4835756b47b84e",
+    "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8",
+    "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728",
+    "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f",
+    "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3",
+    "cc4370b169829e7d43f64b571a348d57526ada7b6b856cf9414f0e98d7029e9f",
+    "cf0fc6da8eb1aee9c9f49cd4937b5c56a6797c6514dbd82d589bfbe4f390ee53",
+    "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001",
+    "e3a60f09dbcface2bcdcc0f32e55ca6680c1641241d1697661abed44b51fd6db",
+    "fc0613006e066eb49d89e343140b1b1b916a88e57ba3c22ced2b98e7d06c64a1",
+    "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+  ],
+  "trust_tier": "CANONICAL (PEANO)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "std/math/number_theory.math",
+  "semantic_surface": {
+    "target_statement": "eq(pronic(s), add(pow(s, succ(succ(zero))), s))",
+    "trust_tier": "CANONICAL (PEANO)",
+    "axioms": [
+      {
+        "name": "eq_trans",
+        "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+      }
+    ],
+    "definitions": [
+      {
+        "name": "pronic",
+        "idea": ""
+      }
+    ],
+    "statement_dependencies": [
+      {
+        "name": "mul_add_left",
+        "hash": "0b87c5757473333a4fe8a2cb4d49b47db0e84594ff4b99bc14f9beb816861df8"
+      },
+      {
+        "name": "mul_one",
+        "hash": "715c30f84acb95f9e5b2dfc6861c6812e1241145079bbac4ffbb6e46383cd12b"
+      },
+      {
+        "name": "eq_cong_add",
+        "hash": "d343d6ade42bf807cdec7d0a0ccab5b624bc068098e16db0271da31c4e70e29f"
+      },
+      {
+        "name": "pow_two",
+        "hash": "e5723730cf4bcd845d40f7d6a8df0a45d7837dcb469b0026885a2cec993866d5"
+      }
+    ]
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 1026,
+    "mpb_bytes": 449,
+    "raw_bytes": 504,
+    "compression_pct": 10.9,
+    "hidden_internal_deps": [
+      "mul_add_left",
+      "mul_one",
+      "eq_cong_add",
+      "pow_two"
+    ],
+    "internal_steps_collapsed": 1021,
+    "review_cone_reduction_pct": 99.5
+  },
+  "spine_chunks": [
+    {
+      "id": "calc.step_1",
+      "kind": "calc_step",
+      "name": "step_1",
+      "idea": "",
+      "statement": "mul(s, add(s, succ(zero))) = add(mul(s, s), mul(s, succ(zero)))",
+      "tactic": "rw mul_add_left",
+      "line": 119,
+      "byte_size": 13,
+      "raw_bytes": 10,
+      "kernel_step_count": 7,
+      "chunk_theorem_hash": "1fab47334d622ecb250f269617bfd7168fa855df6646c1b0327281063f806690"
+    },
+    {
+      "id": "calc.step_2",
+      "kind": "calc_step",
+      "name": "step_2",
+      "idea": "",
+      "statement": "add(mul(s, s), mul(s, succ(zero))) = add(mul(s, s), s)",
+      "tactic": "rw mul_one",
+      "line": 120,
+      "byte_size": 65,
+      "raw_bytes": 76,
+      "kernel_step_count": 35,
+      "chunk_theorem_hash": "4f55fdb0a61722f582858d0f3e994980a9f72a44d11bc47715535c87f0c7f6ac"
+    },
+    {
+      "id": "calc.step_3",
+      "kind": "calc_step",
+      "name": "step_3",
+      "idea": "",
+      "statement": "add(mul(s, s), s) = add(pow(s, succ(succ(zero))), s)",
+      "tactic": "rw <- pow_two",
+      "line": 121,
+      "byte_size": 51,
+      "raw_bytes": 86,
+      "kernel_step_count": 27,
+      "chunk_theorem_hash": "245feac65a86a22806d42d30e89c921fe67b3d942611409ddd16546502df947a"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 35,
+    "max_chunk_bytes": 65,
+    "missing_idea_count": 1,
+    "chunk_count": 3,
+    "max_dep_fanout": 7,
+    "review_cone_reduction_pct": 99.5,
+    "reasons": [
+      "missing top-level @idea explanation"
+    ]
+  },
+  "spine_hash": "fecc5e2caf8746bba814d67bc572dd042cada095a6fe24ee9e7bdc9bb13566d0",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

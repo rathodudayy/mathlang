@@ -1,0 +1,127 @@
+import "examples/grh_2026_vacuum_elemdiv.mspec";
+
+proof examples.grh_2026_vacuum_elemdiv.eq_cong_succ (a: R) (b: R) [h: a = b] |- succ(a) = succ(b) := by {
+    calc { succ(a) = a + 1 by { rw r_succ_eq; }; = b + 1 by { rw h; }; = succ(b) by { rw <- r_succ_eq; }; };
+};
+
+proof examples.grh_2026_vacuum_elemdiv.r_add_succ (a: R) (b: R) |- a + succ(b) = succ(a + b) := by {
+    calc {
+        a + succ(b) = a + (b + 1) by { rw r_succ_eq; };
+                    = (a + b) + 1 by { rw <- r_add_assoc; };
+                    = succ(a + b) by { rw <- r_succ_eq; };
+    };
+};
+
+proof examples.grh_2026_vacuum_elemdiv.r_mul_succ (a: R) (b: R) |- a * succ(b) = a * b + a := by {
+    calc {
+        a * succ(b) = a * (b + 1) by { rw r_succ_eq; };
+                    = a * b + a * 1 by { rw r_mul_add_l; };
+                    = a * b + a by { rw r_mul_one; };
+    };
+};
+
+proof examples.grh_2026_vacuum_elemdiv.r_add_10 (a: R)
+    |- a + 10 = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) := by {
+    calc {
+        a + 10 = succ(a + 9) by { rw r_add_succ; };
+               = succ(succ(a + 8)) by { rw r_add_succ; };
+               = succ(succ(succ(a + 7))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(a + 6)))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(a + 5))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(a + 4)))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(a + 3))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(a + 2)))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 1))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 0)))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) by { rw r_add_zero; };
+    };
+};
+
+proof examples.grh_2026_vacuum_elemdiv.vacuum_jet_scale_factor (c_div: R) (d_conj: R) (d_nat: R) (js: R) (c: R)
+    [hc: c_div * (d_conj * d_nat) = c]
+    |- c_div * (d_conj * d_nat * js) = c * js := by {
+    calc {
+        c_div * (d_conj * d_nat * js) = (c_div * (d_conj * d_nat)) * js by { ring; };
+                                      = c * js by { rw hc; };
+    };
+};
+
+proof examples.grh_2026_vacuum_elemdiv.vacuum_area_scale_assoc (d_nat: R) (pf: R) (d_conj: R) (as_val: R)
+    |- (d_nat * pf) * (d_conj * as_val) = (d_conj * d_nat) * (pf * as_val) := by { ring; };
+
+proof examples.grh_2026_vacuum_elemdiv.elemdiv_proj_complement_id (A: R) (Q: R) (R_inv: R)
+    |- Q * (R_inv * A) + (A - Q * R_inv * A) = A := by { ring; };
+
+proof examples.grh_2026_vacuum_elemdiv.elemdiv_proj_ker_zero (A: R) (Q: R) (R_inv: R) [hR: R_inv * Q = 1]
+    |- R_inv * (A - Q * R_inv * A) = 0 := by {
+    calc {
+        R_inv * (A - Q * R_inv * A) = R_inv * A - (R_inv * Q) * (R_inv * A) by { ring; };
+                                    = R_inv * A - 1 * (R_inv * A) by { rw hR; };
+                                    = 0 by { ring; };
+    };
+};
+
+proof examples.grh_2026_vacuum_elemdiv.elemdiv_smith_reconstruct (A: R) (Q: R) (R_inv: R) (U: R) (D: R) (P: R)
+    [hR: R_inv * Q = 1]
+    [hS: (A - Q * R_inv * A) * R_inv = U * D * P]
+    |- Q * (R_inv * A) + (U * D) * (P * Q) = A := by {
+    calc {
+        Q * (R_inv * A) + (U * D) * (P * Q)
+            = Q * (R_inv * A) + (U * D * P) * Q by { ring; };
+            = Q * (R_inv * A) + ((A - Q * R_inv * A) * R_inv) * Q by { rw <- hS; };
+            = Q * (R_inv * A) + (A - Q * R_inv * A) * (R_inv * Q) by { ring; };
+            = Q * (R_inv * A) + (A - Q * R_inv * A) * 1 by { rw hR; };
+            = A by { ring; };
+    };
+};
+
+proof examples.grh_2026_vacuum_elemdiv.elemdiv_smith_left_apply (R_inv: R) (Q: R) (R_A: R) (U_D: R) (P_Q: R)
+    [hR: R_inv * Q = 1] [hz: R_inv * U_D = 0]
+    |- R_inv * (Q * R_A + U_D * P_Q) = R_A := by {
+    calc {
+        R_inv * (Q * R_A + U_D * P_Q) = (R_inv * Q) * R_A + (R_inv * U_D) * P_Q by { ring; };
+                                      = 1 * R_A + (R_inv * U_D) * P_Q by { rw hR; };
+                                      = 1 * R_A + 0 * P_Q by { rw hz; };
+                                      = R_A by { ring; };
+    };
+};
+
+proof examples.grh_2026_vacuum_elemdiv.depth_sum_deep_indicator (N: R) (N_half: R) (rem: R) [hN: 2 * N_half + rem = N]
+    |- N_half + N_half + rem = N := by {
+    calc {
+        N_half + N_half + rem = 2 * N_half + rem by { ring; };
+                              = N by { rw hN; };
+    };
+};
+
+proof examples.grh_2026_vacuum_elemdiv.depth_deep_order_exp_sum (r: R) (m: R) (N_half: R)
+    |- 2 * r * N_half + m * (N_half * (2 * r)) = (N_half * 2) * (r * (m + 1)) := by { ring; };
+
+proof examples.grh_2026_vacuum_elemdiv.depth_deep_order_le_q (N: R) (N_half: R) (rem: R) (r: R) (m: R)
+    [hN: 2 * N_half + rem = N]
+    |- (2 * N_half) * (r * (m + 1)) + rem * (r * (m + 1)) = N * (r * (m + 1)) := by {
+    calc {
+        (2 * N_half) * (r * (m + 1)) + rem * (r * (m + 1))
+            = (2 * N_half + rem) * (r * (m + 1)) by { rw <- r_mul_add_r; };
+            = N * (r * (m + 1)) by { rw hN; };
+    };
+};
+
+proof examples.grh_2026_vacuum_elemdiv.depth_odd_even_index (i: R) (b: R)
+    |- (i - 2 * b) - 1 = i - (2 * b + 1) := by { ring; };
+
+proof examples.grh_2026_vacuum_elemdiv.defect_borel_flag_cancel (q_i: R) (q_i1_m1: R) (qm1: R)
+    |- (q_i * q_i1_m1) = q_i1_m1 * q_i := by { ring; };
+
+proof examples.grh_2026_vacuum_elemdiv.defect_flag_factor_q2 (q: R)
+    |- q^2 - 1 = (q - 1) * (q + 1) := by { ring; };
+
+proof examples.grh_2026_vacuum_elemdiv.defect_flag_factor_q3 (q: R)
+    |- q^3 - 1 = (q - 1) * (q^2 + q + 1) := by { ring; };
+
+proof examples.grh_2026_vacuum_elemdiv.defect_gl2_borel_size (q: R)
+    |- ((q - 1) * ((q - 1) * q)) * (q + 1) = (q - 1) * (q * (q^2 - 1)) := by { ring; };
+
+proof examples.grh_2026_vacuum_elemdiv.defect_gl3_borel_size (q: R)
+    |- ((q - 1) * ((q - 1) * q) * ((q - 1) * q^2)) * ((q + 1) * (q^2 + q + 1))
+       = (q - 1) * (q * (q^2 - 1)) * (q^2 * (q^3 - 1)) := by { ring; };

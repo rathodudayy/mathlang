@@ -45,6 +45,7 @@
         <ul id="site-menu" class="site-menu" popover="auto">
           <li><a href="#verifier" data-nav="verifier" aria-current="page">Proof Explorer</a></li>
           <li><a href="#visuals" data-nav="visuals">Visual Proofs</a></li>
+          <li><a href="#audit" data-nav="audit">Audit / Spine</a></li>
           <li><a href="#playground" data-nav="playground">Math Lab</a></li>
           <li><a href="#guide" data-nav="guide">How It Works</a></li>
           <li><a href="https://github.com/rathodudayy/mathlang" target="_blank" rel="noopener">GitHub</a></li>
@@ -116,10 +117,10 @@
           </div>
 
           <div id="cert-panel-file" role="tabpanel" aria-labelledby="cert-tab-file">
-            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop .mspb and .mpb files here or click to choose">
-              <input id="file-input" type="file" multiple accept=".mspb,.mpb" hidden>
-              <p id="drop-label">Drop a matching <code>.mspb</code> spec + <code>.mpb</code> proof pair here, or click to select files.</p>
-              <p class="muted small">Tip: generate pairs locally with <code>math notebook bundle file.mnb -o out/</code> or <code>math import-mm</code>.</p>
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop .mspb, .mpb, and optional .spine.json or reviews.lock.json files here or click to choose">
+              <input id="file-input" type="file" multiple accept=".mspb,.mpb,.json" hidden>
+              <p id="drop-label">Drop a matching <code>.mspb</code> spec + <code>.mpb</code> proof pair here (optionally with <code>.spine.json</code> and <code>reviews.lock.json</code>), or click to select files.</p>
+              <p class="muted small">Tip: generate locally with <code>math spine file.math --spec file.mspec -o proof.spine.json</code> or <code>math notebook bundle file.mnb -o out/</code>.</p>
             </div>
           </div>
 
@@ -208,6 +209,36 @@
 
       <div class="container">
         <div id="visuals-grid" class="visuals-stack"></div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1C: AUDIT / SPINE ==================== -->
+    <div id="view-audit" class="view-section" hidden>
+      <section class="hero">
+        <div class="container">
+          <div class="hero-eyebrow">
+            <span class="badge badge-neutral">Two-Layer Review Cone</span>
+            <span class="badge badge-accept">Mechanical .mpb Goal Decoder</span>
+          </div>
+          <h1 id="audit-h1" tabindex="-1">Review Cone &amp; Proof Spine Auditor</h1>
+          <p class="subtitle">
+            Inspect what a human reviewer actually needs to trust: the <strong>mechanically decoded goal</strong> extracted straight from verified <code>.mspb</code>/<code>.mpb</code> bytes, exact axioms and definitions, and compiler-extracted <code>@idea</code> milestones.
+            Use <strong>Tamper Proof Byte</strong> or <strong>Simulate Spec/Idea Drift</strong> to verify fail-closed revocation live.
+          </p>
+          <div id="audit-quick-picks" class="filters spacer-top" role="group" aria-label="Featured audit bundles"></div>
+          <div class="audit-toolbar spacer-top">
+            <label for="audit-bundle-select" class="field-label-inline">Bundle</label>
+            <select id="audit-bundle-select" class="select-input audit-select"></select>
+            <button id="audit-btn-tamper" class="btn btn-sm" type="button">Tamper Proof Byte</button>
+            <button id="audit-btn-drift" class="btn btn-sm" type="button">Simulate Spec/Idea Drift</button>
+            <button id="audit-btn-restore" class="btn btn-sm btn-primary" type="button" disabled>Restore</button>
+            <span id="audit-live-status" class="mono muted small" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="container">
+        <div id="audit-stage" aria-live="polite"></div>
       </div>
     </div>
 
@@ -424,9 +455,11 @@ node sentinel/sentinel.js --strict</pre>
   </footer>
 
   <script src="./wasm_adapter.js"></script>
+  <script src="./mpb_decoder.js"></script>
   <script src="./prover.js"></script>
   <script src="./playground.js"></script>
   <script src="./visuals.js"></script>
+  <script src="./audit.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

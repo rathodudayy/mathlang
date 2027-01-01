@@ -1,0 +1,235 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "eval_p1_f1",
+  "idea": "",
+  "statement": "eq(add(mul(pow(add(succ(zero), mul(zero, zero)), succ(succ(succ(zero)))), neg(pow(h, succ(succ(zero))))), mul(mul(pow(zero, succ(succ(zero))), add(succ(zero), mul(zero, zero))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), zero), zero)))), neg(pow(h, succ(succ(zero)))))",
+  "spec_hash": "f777c2e77374583947a9cab861b43b0a458ada0704911874b7d432284a593d11",
+  "theorem_hash": "d22d515579950ea7df37576cd45f08f039385670b586460c6a6007bf3d4ce452",
+  "proof_hash": "fec32eb1aecd2e86f0151662facb72ca3a9011790c7800346aef0ad0cb54afb8",
+  "byte_size": 3417,
+  "raw_bytes": 9763,
+  "ops_bytes": 2888,
+  "compression_pct": 65,
+  "direct_axioms": [
+    {
+      "name": "eq_cong_add",
+      "hash": "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5"
+    },
+    {
+      "name": "eq_cong_neg",
+      "hash": "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e"
+    },
+    {
+      "name": "eq_trans",
+      "hash": "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce"
+    },
+    {
+      "name": "r_one_mul",
+      "hash": "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce"
+    },
+    {
+      "name": "r_mul_add_l",
+      "hash": "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4"
+    },
+    {
+      "name": "r_pow_succ",
+      "hash": "82608a37c78d76891ba3e75ecd44f52eb10e45ebc885c0447a5d0b564a7e6961"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661"
+    },
+    {
+      "name": "r_mul_comm",
+      "hash": "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd"
+    },
+    {
+      "name": "eq_cong_mul",
+      "hash": "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584"
+    },
+    {
+      "name": "r_pow_zero",
+      "hash": "9ab363e086a1cef01fb33843eaf80cbbfe224f163863c6150813dc30a0c37888"
+    },
+    {
+      "name": "r_add_neg_r",
+      "hash": "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0"
+    },
+    {
+      "name": "r_add_assoc",
+      "hash": "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127"
+    },
+    {
+      "name": "r_add_zero",
+      "hash": "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0"
+    }
+  ],
+  "direct_deps": [],
+  "definitions": [],
+  "metrics": {
+    "milestone_count": 0,
+    "idea_count": 0,
+    "max_depth": 0,
+    "max_unmilestoned_bytes": 2888,
+    "max_unmilestoned_raw_bytes": 9234,
+    "max_unmilestoned_ops": 1478,
+    "readability_status": "OPAQUE",
+    "readability_reasons": [
+      "single un-milestoned segment emits 2888 op bytes (limit 2048)",
+      "proof emits 2888 op bytes with 0 named milestones"
+    ]
+  },
+  "milestones": [
+    {
+      "kind": "tactic",
+      "name": "",
+      "idea": "",
+      "statement": "eq(add(mul(pow(add(succ(zero), mul(zero, zero)), succ(succ(succ(zero)))), neg(pow(h, succ(succ(zero))))), mul(mul(pow(zero, succ(succ(zero))), add(succ(zero), mul(zero, zero))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), zero), zero)))), neg(pow(h, succ(succ(zero)))))",
+      "tactic": "ring",
+      "line": 214,
+      "depth": 0,
+      "byte_size": 2888,
+      "raw_bytes": 9234,
+      "op_count": 1478,
+      "children": []
+    }
+  ],
+  "step_gas_used": 13164,
+  "transitive_axioms": [
+    "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5",
+    "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e",
+    "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce",
+    "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce",
+    "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4",
+    "82608a37c78d76891ba3e75ecd44f52eb10e45ebc885c0447a5d0b564a7e6961",
+    "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661",
+    "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd",
+    "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584",
+    "9ab363e086a1cef01fb33843eaf80cbbfe224f163863c6150813dc30a0c37888",
+    "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0",
+    "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99",
+    "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127",
+    "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0"
+  ],
+  "trust_tier": "PARAMETRIC (RING)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "examples/jacobian_2026.math",
+  "semantic_surface": {
+    "target_statement": "eq(add(mul(pow(add(succ(zero), mul(zero, zero)), succ(succ(succ(zero)))), neg(pow(h, succ(succ(zero))))), mul(mul(pow(zero, succ(succ(zero))), add(succ(zero), mul(zero, zero))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), zero), zero)))), neg(pow(h, succ(succ(zero)))))",
+    "trust_tier": "PARAMETRIC (RING)",
+    "axioms": [
+      {
+        "name": "eq_cong_add",
+        "hash": "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5"
+      },
+      {
+        "name": "eq_cong_neg",
+        "hash": "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e"
+      },
+      {
+        "name": "eq_trans",
+        "hash": "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce"
+      },
+      {
+        "name": "r_one_mul",
+        "hash": "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce"
+      },
+      {
+        "name": "r_mul_add_l",
+        "hash": "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4"
+      },
+      {
+        "name": "r_pow_succ",
+        "hash": "82608a37c78d76891ba3e75ecd44f52eb10e45ebc885c0447a5d0b564a7e6961"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661"
+      },
+      {
+        "name": "r_mul_comm",
+        "hash": "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd"
+      },
+      {
+        "name": "eq_cong_mul",
+        "hash": "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584"
+      },
+      {
+        "name": "r_pow_zero",
+        "hash": "9ab363e086a1cef01fb33843eaf80cbbfe224f163863c6150813dc30a0c37888"
+      },
+      {
+        "name": "r_add_neg_r",
+        "hash": "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0"
+      },
+      {
+        "name": "r_add_assoc",
+        "hash": "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127"
+      },
+      {
+        "name": "r_add_zero",
+        "hash": "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0"
+      }
+    ],
+    "definitions": [],
+    "statement_dependencies": []
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 13164,
+    "mpb_bytes": 3417,
+    "raw_bytes": 9763,
+    "compression_pct": 65,
+    "hidden_internal_deps": [],
+    "internal_steps_collapsed": 13149,
+    "review_cone_reduction_pct": 99.9
+  },
+  "spine_chunks": [
+    {
+      "id": "chunk_1",
+      "kind": "tactic",
+      "name": "ring",
+      "idea": "",
+      "statement": "eq(add(mul(pow(add(succ(zero), mul(zero, zero)), succ(succ(succ(zero)))), neg(pow(h, succ(succ(zero))))), mul(mul(pow(zero, succ(succ(zero))), add(succ(zero), mul(zero, zero))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), zero), zero)))), neg(pow(h, succ(succ(zero)))))",
+      "tactic": "ring",
+      "line": 214,
+      "byte_size": 2888,
+      "raw_bytes": 9234,
+      "kernel_step_count": 1478,
+      "chunk_theorem_hash": "4f47a9d9b3d2b2207ae3ac0686188be3ece199a5806178c1b8005c83938bb40d"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 1478,
+    "max_chunk_bytes": 2888,
+    "missing_idea_count": 1,
+    "chunk_count": 1,
+    "max_dep_fanout": 14,
+    "review_cone_reduction_pct": 99.9,
+    "reasons": [
+      "chunk 'ring' uses 1478 kernel steps (limit 1200)",
+      "chunk 'ring' emits 2888 B (limit 2048 B)",
+      "max un-milestoned segment is 2888 B (limit 2048 B)",
+      "single un-milestoned segment emits 2888 op bytes (limit 2048)",
+      "proof emits 2888 op bytes with 0 named milestones",
+      "missing top-level @idea explanation"
+    ]
+  },
+  "spine_hash": "710ccd3c4a3b6b81449df3a26e7562033d7bcbe6f4c0a8d8a3f08f14e6dfa098",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

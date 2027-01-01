@@ -1,0 +1,3821 @@
+{
+  "schema": "mathir-blueprint-v0.1",
+  "scope": "grh/src/New/Reduction/ (read-only static extraction; NOT Lean kernel replay)",
+  "policy": {
+    "fake_axioms_added": 0,
+    "sorry_count": 0,
+    "unported_representation": "ISLAND"
+  },
+  "counts": {
+    "total": 382,
+    "NATIVE_PROVED": 13,
+    "CONDITIONAL_SKELETON": 25,
+    "ISLAND": 344
+  },
+  "files": [
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "declarations": 35,
+      "linked": 0,
+      "islands": 35
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "declarations": 40,
+      "linked": 1,
+      "islands": 39
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "declarations": 45,
+      "linked": 5,
+      "islands": 40
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "declarations": 30,
+      "linked": 1,
+      "islands": 29
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "declarations": 42,
+      "linked": 4,
+      "islands": 38
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "declarations": 20,
+      "linked": 5,
+      "islands": 15
+    },
+    {
+      "file": "New/Reduction/IntegralTargetForms.lean",
+      "declarations": 7,
+      "linked": 0,
+      "islands": 7
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "declarations": 15,
+      "linked": 2,
+      "islands": 13
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "declarations": 14,
+      "linked": 5,
+      "islands": 9
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "declarations": 35,
+      "linked": 0,
+      "islands": 35
+    },
+    {
+      "file": "New/Reduction/MainInequality.lean",
+      "declarations": 1,
+      "linked": 1,
+      "islands": 0
+    },
+    {
+      "file": "New/Reduction/OneSidedBound.lean",
+      "declarations": 9,
+      "linked": 4,
+      "islands": 5
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "declarations": 22,
+      "linked": 1,
+      "islands": 21
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "declarations": 30,
+      "linked": 7,
+      "islands": 23
+    },
+    {
+      "file": "New/Reduction/Zeros/Criterion.lean",
+      "declarations": 1,
+      "linked": 1,
+      "islands": 0
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "declarations": 24,
+      "linked": 0,
+      "islands": 24
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "declarations": 12,
+      "linked": 1,
+      "islands": 11
+    }
+  ],
+  "declarations": [
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 50,
+      "kind": "def",
+      "name": "New.Parameters.constantBound",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 58,
+      "kind": "def",
+      "name": "New.Parameters.IsSparse",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 67,
+      "kind": "def",
+      "name": "New.Parameters.logLevelMin",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 77,
+      "kind": "structure",
+      "name": "New.Data",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 172,
+      "kind": "abbrev",
+      "name": "New.Data.x",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 175,
+      "kind": "abbrev",
+      "name": "New.Data.x₁",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 178,
+      "kind": "abbrev",
+      "name": "New.Data.b",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 181,
+      "kind": "def",
+      "name": "New.Data.E",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 188,
+      "kind": "abbrev",
+      "name": "New.Data.q₁",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 191,
+      "kind": "abbrev",
+      "name": "New.Data.f",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 194,
+      "kind": "abbrev",
+      "name": "New.Data.cyclotomicConductor",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 197,
+      "kind": "abbrev",
+      "name": "New.Data.rootDisc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 200,
+      "kind": "def",
+      "name": "New.Data.k",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 203,
+      "kind": "def",
+      "name": "New.Data.t",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 206,
+      "kind": "def",
+      "name": "New.Data.halfGap",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 209,
+      "kind": "def",
+      "name": "New.Data.gap",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 212,
+      "kind": "def",
+      "name": "New.Data.reducedHalfGap",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 215,
+      "kind": "def",
+      "name": "New.Data.a",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 218,
+      "kind": "def",
+      "name": "New.Data.offWeight",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 222,
+      "kind": "abbrev",
+      "name": "New.Data.placeOfInt",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 225,
+      "kind": "def",
+      "name": "New.Data.n",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 230,
+      "kind": "abbrev",
+      "name": "New.Data.posRank",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 235,
+      "kind": "def",
+      "name": "New.Data.M",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 238,
+      "kind": "def",
+      "name": "New.Data.aPlaces",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 243,
+      "kind": "def",
+      "name": "New.Data.shiftedWeight",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 246,
+      "kind": "def",
+      "name": "New.Data.liftWeight",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 251,
+      "kind": "def",
+      "name": "New.Data.primeSum",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 255,
+      "kind": "abbrev",
+      "name": "New.Data.errorUnit",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 259,
+      "kind": "def",
+      "name": "New.Data.jetSize",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 264,
+      "kind": "def",
+      "name": "New.Data.directionAmount",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 277,
+      "kind": "lemma",
+      "name": "New.one_le_rootDiscr",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 284,
+      "kind": "lemma",
+      "name": "New.rootDiscr_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 300,
+      "kind": "lemma",
+      "name": "New.sum_log_div_card_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 313,
+      "kind": "lemma",
+      "name": "New.log_mul_div_two_pi_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/AdmissibleData.lean",
+      "line": 338,
+      "kind": "lemma",
+      "name": "Parameters.logLevelMin_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 59,
+      "kind": "lemma",
+      "name": "New.eq_of_add_mul_eq_of_sum_sq_eq",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_short_enough.behrend_strict_convexity",
+          "theorem_hash": "5b3c4eb9f676"
+        }
+      ],
+      "note": "Exact algebraic identity proving Behrend sphere strict convexity."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 80,
+      "kind": "lemma",
+      "name": "New.exists_three_term_free",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 119,
+      "kind": "lemma",
+      "name": "Parameters.exists_orderOf_placeClass_eq",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 140,
+      "kind": "lemma",
+      "name": "Parameters.placeClass_sq_eq",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 154,
+      "kind": "lemma",
+      "name": "New.modEq_orderOf_of_div_pow_eq",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 167,
+      "kind": "lemma",
+      "name": "Parameters.exists_large_isSparse",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 244,
+      "kind": "lemma",
+      "name": "Parameters.exists_isSparse",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 274,
+      "kind": "lemma",
+      "name": "New.exists_ne_isPrincipal_mul",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 290,
+      "kind": "structure",
+      "name": "Parameters.IsPrincipalLevelPrime",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 300,
+      "kind": "lemma",
+      "name": "Parameters.IsPrincipalLevelPrime.mul_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 310,
+      "kind": "lemma",
+      "name": "Parameters.exists_prime_pair_norm",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 356,
+      "kind": "lemma",
+      "name": "Parameters.exists_mul_star_eq_prime",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 368,
+      "kind": "lemma",
+      "name": "New.exists_isLeast_pow",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 381,
+      "kind": "lemma",
+      "name": "New.exists_isLeast_two_pow_three_pow",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 405,
+      "kind": "lemma",
+      "name": "New.mul_rank_lt_two_pow",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 425,
+      "kind": "lemma",
+      "name": "Parameters.q₂_sq_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 435,
+      "kind": "lemma",
+      "name": "New.log_floor_exp_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 443,
+      "kind": "lemma",
+      "name": "New.exists_isLeast_dvd_and_exp_lt",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 457,
+      "kind": "lemma",
+      "name": "New.pow_mul_exp_le_exp_pow_six",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 467,
+      "kind": "lemma",
+      "name": "New.exists_isLeast_dvd_log_log_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 488,
+      "kind": "lemma",
+      "name": "Parameters.exists_isSparse_of_ranks",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 513,
+      "kind": "lemma",
+      "name": "Parameters.exists_prime_log_mem_Icc_mul_star_eq",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 533,
+      "kind": "lemma",
+      "name": "New.ite_mul_div_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 539,
+      "kind": "lemma",
+      "name": "New.exp_five_mul_log",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 542,
+      "kind": "lemma",
+      "name": "New.rpow_div_six_pow_six",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 552,
+      "kind": "structure",
+      "name": "Parameters.IsAdmissibleData",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 593,
+      "kind": "structure",
+      "name": "Data.HasFields",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 621,
+      "kind": "structure",
+      "name": "Parameters.IsLargeScale",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 647,
+      "kind": "lemma",
+      "name": "Parameters.exists_eventually_isLargeScale",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 681,
+      "kind": "lemma",
+      "name": "Parameters.IsLargeScale.one_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 685,
+      "kind": "lemma",
+      "name": "Parameters.IsLargeScale.hundred_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 689,
+      "kind": "lemma",
+      "name": "Parameters.IsLargeScale.q₂_sq_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 694,
+      "kind": "lemma",
+      "name": "Parameters.IsLargeScale.q₁_mul_d_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 699,
+      "kind": "lemma",
+      "name": "Parameters.IsLargeScale.two_pow_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 705,
+      "kind": "lemma",
+      "name": "Parameters.IsLargeScale.q₁_mul_d_le_exp",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 715,
+      "kind": "lemma",
+      "name": "Parameters.IsLargeScale.exists_isLeast_dvd_log_log_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 734,
+      "kind": "lemma",
+      "name": "Parameters.IsAdmissibleData.exists_hasFields",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 800,
+      "kind": "theorem",
+      "name": "eventually_exists_data_of_isAdmissibleData",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 820,
+      "kind": "lemma",
+      "name": "Parameters.IsLargeScale.exists_isAdmissibleData",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Existence.lean",
+      "line": 898,
+      "kind": "theorem",
+      "name": "eventually_exists_data",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 64,
+      "kind": "structure",
+      "name": "New.Parameters",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 90,
+      "kind": "def",
+      "name": "_root_.New.l₀",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 92,
+      "kind": "lemma",
+      "name": "_root_.New.mul_lt_l₀",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 97,
+      "kind": "lemma",
+      "name": "_root_.New.l₀_le_mul",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 103,
+      "kind": "def",
+      "name": "_root_.New.towerDeg",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 106,
+      "kind": "lemma",
+      "name": "_root_.New.towerDeg_eq",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.tower_deg_rec",
+          "theorem_hash": "1e649000e70f"
+        }
+      ],
+      "note": "Exact multiplicative grouping 3 * (p3 * p2) = (3 * p3) * p2."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 110,
+      "kind": "abbrev",
+      "name": "New.Parameters.q₁",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 112,
+      "kind": "lemma",
+      "name": "New.Parameters.two_dvd_q₀",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 114,
+      "kind": "lemma",
+      "name": "New.Parameters.three_dvd_q₀",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 119,
+      "kind": "lemma",
+      "name": "New.Parameters.dvd_d_add_one_div_four_of_dvd_q₁",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.d_mod_eight_factor",
+          "theorem_hash": "fab72beb06a9"
+        },
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.d_add_one_div_four_even",
+          "theorem_hash": "e666451f5392"
+        }
+      ],
+      "note": "Exact factorizations from d = 8*t + 7."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 136,
+      "kind": "lemma",
+      "name": "New.Parameters.sixty_four_lt_d",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.sixty_four_lt_d_witness",
+          "theorem_hash": "b4a8a2c14c40"
+        }
+      ],
+      "note": "General witness for 2*(d+1) = 2*q_half*(1+v) => 2*(d-(q_half-1)) = 2*q_half*v."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 144,
+      "kind": "lemma",
+      "name": "New.Parameters.chiK_eq_one_of_dvd",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.chiK_jacobi_shift_id",
+          "theorem_hash": "ac6a2c6554eb"
+        }
+      ],
+      "note": "Jacobi numerator shift identity; quadratic reciprocity remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 162,
+      "kind": "lemma",
+      "name": "New.Parameters.thirteen_le_of_chiK_ne_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 171,
+      "kind": "abbrev",
+      "name": "New.Parameters.K",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 175,
+      "kind": "def",
+      "name": "New.Parameters.q₂",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 181,
+      "kind": "lemma",
+      "name": "New.Parameters.q₁_mul_d_dvd_q₂",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.q1_mul_d_dvd_q2_exp",
+          "theorem_hash": "55a036c4cb26"
+        }
+      ],
+      "note": "Exponent identity (s+5)+1 = s+6."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 188,
+      "kind": "lemma",
+      "name": "New.Parameters.coprime_q₁_d",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 195,
+      "kind": "def",
+      "name": "New.Parameters.E",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 204,
+      "kind": "def",
+      "name": "New.Parameters.bigOmega",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 211,
+      "kind": "lemma",
+      "name": "New.Parameters.irreducible_cyclotomic",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 236,
+      "kind": "def",
+      "name": "New.Parameters.toCycloField",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 253,
+      "kind": "lemma",
+      "name": "New.Parameters.algHom_eq_of_mk_eq",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 278,
+      "kind": "def",
+      "name": "New.Parameters.galOfPlace",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 282,
+      "kind": "def",
+      "name": "New.Parameters.placeMulEquiv",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 287,
+      "kind": "def",
+      "name": "New.Parameters.placeOfInt",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 292,
+      "kind": "def",
+      "name": "New.Parameters.placeClass",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 307,
+      "kind": "lemma",
+      "name": "New.Parameters.phi_algebraMap",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 335,
+      "kind": "lemma",
+      "name": "New.Parameters.expand_pow_cyclotomic",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 345,
+      "kind": "lemma",
+      "name": "New.Parameters.expand_towerDeg_cyclotomic",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 353,
+      "kind": "lemma",
+      "name": "New.Parameters.numInfPlaces_E",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 362,
+      "kind": "lemma",
+      "name": "New.Parameters.card_placeClass_eq_one_eq_towerDeg",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 371,
+      "kind": "lemma",
+      "name": "New.Parameters.isPrimitiveRoot_zeta",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 377,
+      "kind": "lemma",
+      "name": "New.Parameters.phi_mul",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 381,
+      "kind": "lemma",
+      "name": "New.Parameters.star_zeta",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 389,
+      "kind": "lemma",
+      "name": "New.Parameters.galOfPlace_zeta",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 393,
+      "kind": "lemma",
+      "name": "New.Parameters.two_pow_dvd_q₁",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 398,
+      "kind": "lemma",
+      "name": "New.Parameters.placeOfInt_pow",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 406,
+      "kind": "lemma",
+      "name": "New.Parameters.placeMulEquiv_placeOfInt",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 418,
+      "kind": "lemma",
+      "name": "New.Parameters.placeClass_placeOfInt",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 424,
+      "kind": "lemma",
+      "name": "New.Parameters.galOfPlace_placeOfInt_zeta",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 436,
+      "kind": "lemma",
+      "name": "New.Parameters.d_pow_ne_neg_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 458,
+      "kind": "lemma",
+      "name": "New.Parameters.placeClass_placeOfInt_eq_neg_one_iff",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 482,
+      "kind": "lemma",
+      "name": "New.Parameters.exists_zeta_pow_eq",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 507,
+      "kind": "lemma",
+      "name": "New.Parameters.norm_zeta_eq_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/FieldsAndPlaces.lean",
+      "line": 514,
+      "kind": "lemma",
+      "name": "New.Parameters.prod_phi_eq_norm",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 57,
+      "kind": "lemma",
+      "name": "New.Data.weight_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 69,
+      "kind": "lemma",
+      "name": "New.Data.weight_le_b",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 73,
+      "kind": "lemma",
+      "name": "New.Data.weight_add_x_pow_le_two_mul_b",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 79,
+      "kind": "lemma",
+      "name": "New.Data.weight_le_liftWeight_sub",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 88,
+      "kind": "lemma",
+      "name": "New.Data.shiftedWeight_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 97,
+      "kind": "lemma",
+      "name": "New.Data.log_shiftedWeight_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 109,
+      "kind": "lemma",
+      "name": "New.Data.liftWeight_le_weight_add",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 114,
+      "kind": "lemma",
+      "name": "New.Data.liftWeight_le_two_mul_b",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 131,
+      "kind": "lemma",
+      "name": "New.Data.log_liftWeight_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 160,
+      "kind": "def",
+      "name": "New.Data.targetParameter",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 170,
+      "kind": "lemma",
+      "name": "New.Data.targetParameter_eq",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 198,
+      "kind": "def",
+      "name": "New.Data.logLevelTarget",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 204,
+      "kind": "lemma",
+      "name": "New.Data.logLevelTarget_eq_logLevelMin",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 212,
+      "kind": "lemma",
+      "name": "New.Data.logLevelTarget_mem_Icc",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_short_enough.log_level_min_upper_slack",
+          "theorem_hash": "314193489e68"
+        },
+        {
+          "alias": "examples.grh_2026_short_enough.log_N_upper_30",
+          "theorem_hash": "2659db899ca2"
+        }
+      ],
+      "note": "Upper coefficient bounds 24 * m * lb and 30 * m * lb."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 222,
+      "kind": "lemma",
+      "name": "New.Data.N_modEq_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 228,
+      "kind": "lemma",
+      "name": "New.Data.log_N_mem_Icc_logLevelTarget",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 234,
+      "kind": "lemma",
+      "name": "New.Data.log_N_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 260,
+      "kind": "structure",
+      "name": "New.Data.TameChar",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 277,
+      "kind": "abbrev",
+      "name": "TameChar.normQ",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 281,
+      "kind": "structure",
+      "name": "New.Data.Twist",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 301,
+      "kind": "abbrev",
+      "name": "TameChar.one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 308,
+      "kind": "def",
+      "name": "New.Data.untwistedLiftChar",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 318,
+      "kind": "lemma",
+      "name": "New.Data.untwistedLiftChar_hasWeight",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 332,
+      "kind": "def",
+      "name": "New.Data.liftChar",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 336,
+      "kind": "def",
+      "name": "New.Data.liftTamePart",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 349,
+      "kind": "abbrev",
+      "name": "New.Data.LiftIndex",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 361,
+      "kind": "def",
+      "name": "TameChar.pow",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 372,
+      "kind": "structure",
+      "name": "New.Data.MFoldTwist",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 378,
+      "kind": "abbrev",
+      "name": "New.Data.chainChar",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/LevelAndTwists.lean",
+      "line": 387,
+      "kind": "def",
+      "name": "MFoldTwist.powTwist",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 49,
+      "kind": "class",
+      "name": "New.Data.HasLogBound",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 56,
+      "kind": "lemma",
+      "name": "New.Data.le_constantBound",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.magnitudes_const_bound_ge_d",
+          "theorem_hash": "004daeab7a5b"
+        }
+      ],
+      "note": "Exact nonnegative-slack decomposition of constantBound."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 77,
+      "kind": "lemma",
+      "name": "New.Data.scale_inequalities",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 87,
+      "kind": "lemma",
+      "name": "New.Data.cast_a",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 92,
+      "kind": "lemma",
+      "name": "New.Data.q₁_mul_natX₁_dvd_a",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 96,
+      "kind": "lemma",
+      "name": "New.Data.cast_offWeight",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 101,
+      "kind": "lemma",
+      "name": "New.Data.cast_natB",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 106,
+      "kind": "lemma",
+      "name": "New.Data.weight_eq_ite",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.magnitudes_weight_choice_zero",
+          "theorem_hash": "16020b7a4e42"
+        }
+      ],
+      "note": "Zero-case polynomial encoding of w = nb choice."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 112,
+      "kind": "lemma",
+      "name": "New.Data.cast_weight",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 120,
+      "kind": "lemma",
+      "name": "New.Data.weight_le_natB_add_offWeight",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 127,
+      "kind": "lemma",
+      "name": "New.Data.q₁_dvd_weight",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 137,
+      "kind": "lemma",
+      "name": "New.Data.liftWeight_eq",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.magnitudes_lift_weight_eq",
+          "theorem_hash": "8e7e8e585645"
+        }
+      ],
+      "note": "Exact shifted weight identity kappa + j*(2*hg) + hg = kappa + (2*j+1)*hg."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 144,
+      "kind": "lemma",
+      "name": "New.Data.levelPrime_modEq_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 149,
+      "kind": "lemma",
+      "name": "New.Data.dvd_levelPrime_sub_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 153,
+      "kind": "lemma",
+      "name": "New.Data.r_odd",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 159,
+      "kind": "lemma",
+      "name": "New.Data.m_even",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 169,
+      "kind": "abbrev",
+      "name": "New.Data.HasLogUpper",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 172,
+      "kind": "abbrev",
+      "name": "New.Data.HasLogLower",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 175,
+      "kind": "lemma",
+      "name": "New.Data.hasLogUpper_iff",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 179,
+      "kind": "lemma",
+      "name": "New.Data.hasLogLower_iff",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 183,
+      "kind": "lemma",
+      "name": "HasLogBound.pos",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 193,
+      "kind": "lemma",
+      "name": "HasLogBound.of_mem_Icc",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.magnitudes_mem_icc_upper",
+          "theorem_hash": "ef34686670d8"
+        },
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.magnitudes_pow_exp",
+          "theorem_hash": "5ed731553f19"
+        },
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.magnitudes_sqrt_exp",
+          "theorem_hash": "e5584ce573cb"
+        },
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.magnitudes_mul_exp",
+          "theorem_hash": "1d4f7f1bd94f"
+        }
+      ],
+      "note": "Exponent-slack propagation rules for HasLogBound."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 208,
+      "kind": "lemma",
+      "name": "HasLogBound.of_lower_of_upper",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 341,
+      "kind": "lemma",
+      "name": "New.Data.hasLogUpper_of_abs_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 346,
+      "kind": "lemma",
+      "name": "New.Data.hasLogUpper_of_le_of_nonneg",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 377,
+      "kind": "lemma",
+      "name": "New.Data.hasLogUpper_of_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 381,
+      "kind": "lemma",
+      "name": "New.Data.hasLogLower_of_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 398,
+      "kind": "lemma",
+      "name": "New.Data.lt_of_hasLogBound",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 405,
+      "kind": "lemma",
+      "name": "New.Data.le_of_hasLogBound",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 408,
+      "kind": "lemma",
+      "name": "New.Data.nat_lt_of_hasLogBound",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 411,
+      "kind": "lemma",
+      "name": "New.Data.nat_le_of_hasLogBound",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 436,
+      "kind": "lemma",
+      "name": "New.Data.ten_thousand_le_m",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 440,
+      "kind": "lemma",
+      "name": "New.Data.r_add_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 445,
+      "kind": "lemma",
+      "name": "New.Data.k_le_r",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 508,
+      "kind": "lemma",
+      "name": "New.Data.M_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 572,
+      "kind": "lemma",
+      "name": "New.Data.hundred_mul_m_le_k",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 576,
+      "kind": "lemma",
+      "name": "New.Data.k_pos",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 581,
+      "kind": "lemma",
+      "name": "New.Data.n_mono",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 586,
+      "kind": "lemma",
+      "name": "New.Data.k_even",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 593,
+      "kind": "lemma",
+      "name": "New.Data.t_odd",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 596,
+      "kind": "lemma",
+      "name": "New.Data.r_add_six_le_t",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Magnitudes.lean",
+      "line": 605,
+      "kind": "lemma",
+      "name": "New.Data.k_add_t_add_one_le_halfGap",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 46,
+      "kind": "lemma",
+      "name": "New.Data.x_pow_le_x₁",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 52,
+      "kind": "lemma",
+      "name": "New.Data.x₁_pow_le_b",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 58,
+      "kind": "lemma",
+      "name": "New.Data.logX₁_pow_le_logB",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 63,
+      "kind": "lemma",
+      "name": "New.Data.logB_pow_le_x",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 69,
+      "kind": "lemma",
+      "name": "New.Data.m_sq_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 80,
+      "kind": "lemma",
+      "name": "New.Data.towerExp_ne_zero",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 87,
+      "kind": "lemma",
+      "name": "New.Data.x₁_pow_le_sqrt_b",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 103,
+      "kind": "lemma",
+      "name": "New.Data.r_le_two_mul_k",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_scales.r_le_two_mul_k_witness",
+          "theorem_hash": "d3cb8e7e81fe"
+        }
+      ],
+      "note": "Peano witness with explicit slack."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 108,
+      "kind": "lemma",
+      "name": "New.Data.m_pow_eq_two_pow_towerExp",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_scales.m_pow_22_of_sq_chain",
+          "theorem_hash": "e4f2f7292b16"
+        }
+      ],
+      "note": "Fixed-power step; general pow_mul requires sb_pow in std/core/nat.mspec (documented gap)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 116,
+      "kind": "lemma",
+      "name": "New.Data.m_pow_le_two_pow_l₀",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 125,
+      "kind": "lemma",
+      "name": "New.Data.f_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 135,
+      "kind": "lemma",
+      "name": "New.Data.f_even",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_scales.f_even_witness",
+          "theorem_hash": "b2fdb49b474e"
+        }
+      ],
+      "note": "Peano existential evenness witness."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 141,
+      "kind": "lemma",
+      "name": "New.Data.q₁_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 146,
+      "kind": "lemma",
+      "name": "New.Data.q₂_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 161,
+      "kind": "lemma",
+      "name": "New.Data.log_classNumber_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 182,
+      "kind": "lemma",
+      "name": "New.Data.a_div_x₁_mem_Icc",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_scales.a_div_x1_lower_log",
+          "theorem_hash": "2195fab096b1"
+        },
+        {
+          "alias": "examples.grh_2026_scales.a_div_x1_upper_log",
+          "theorem_hash": "f4de7fe6775d"
+        },
+        {
+          "alias": "examples.grh_2026_short_enough.a_div_x1_lower_exp",
+          "theorem_hash": "2018739332b0"
+        },
+        {
+          "alias": "examples.grh_2026_short_enough.a_div_x1_upper_exp",
+          "theorem_hash": "5d788cd5e169"
+        }
+      ],
+      "note": "Exact scale-exponent algebra in both Nat and Ring."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 206,
+      "kind": "lemma",
+      "name": "New.Data.levelPrime_mem_Ioo",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 213,
+      "kind": "lemma",
+      "name": "New.Data.bigOmega_le_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 219,
+      "kind": "lemma",
+      "name": "New.Data.log_M_div_bigOmega_mem_Icc",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_scales.log_M_div_omega_lower_log",
+          "theorem_hash": "124c8db320dc"
+        },
+        {
+          "alias": "examples.grh_2026_short_enough.log_M_div_omega_exp",
+          "theorem_hash": "221e07e14375"
+        }
+      ],
+      "note": "Exact exponent bounds with slack variables."
+    },
+    {
+      "file": "New/Reduction/Data/Sizes.lean",
+      "line": 232,
+      "kind": "lemma",
+      "name": "New.Data.abs_log_M_mul_rootDisc_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/IntegralTargetForms.lean",
+      "line": 38,
+      "kind": "lemma",
+      "name": "New.Data.levelOf_lastResidueLevel_le_chosenLevel",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/IntegralTargetForms.lean",
+      "line": 50,
+      "kind": "lemma",
+      "name": "New.Data.classAut_lastResidueLevel_eq_bot",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/IntegralTargetForms.lean",
+      "line": 64,
+      "kind": "def",
+      "name": "New.Data.targetLattice",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/IntegralTargetForms.lean",
+      "line": 90,
+      "kind": "lemma",
+      "name": "New.Data.mem_integralVectors_targetLattice",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/IntegralTargetForms.lean",
+      "line": 102,
+      "kind": "lemma",
+      "name": "New.Data.normSqAt_targetLattice",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/IntegralTargetForms.lean",
+      "line": 108,
+      "kind": "lemma",
+      "name": "New.Data.volume_targetLattice",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/IntegralTargetForms.lean",
+      "line": 113,
+      "kind": "lemma",
+      "name": "New.Data.injective_lift_targetLattice",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 34,
+      "kind": "def",
+      "name": "New.ColengthDvd",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 39,
+      "kind": "lemma",
+      "name": "ColengthDvd.of_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 42,
+      "kind": "lemma",
+      "name": "ColengthDvd.of_dvd",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 49,
+      "kind": "lemma",
+      "name": "ColengthDvd.trans",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_engines.colength_mat2_det_mul",
+          "theorem_hash": "6c4dcce98f4a"
+        },
+        {
+          "alias": "examples.grh_2026_determinant_seesaw.colength_mat2_assoc_00",
+          "theorem_hash": "0f8c5bf2cad0"
+        }
+      ],
+      "note": "2x2 matrix multiplicativity and associativity core; general n x n over Fin n remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 64,
+      "kind": "lemma",
+      "name": "ColengthDvd.comap",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 74,
+      "kind": "lemma",
+      "name": "ColengthDvd.map",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 91,
+      "kind": "lemma",
+      "name": "ColengthDvd.comp",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 104,
+      "kind": "def",
+      "name": "New.IsOntoUpToColength",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 112,
+      "kind": "lemma",
+      "name": "IsOntoUpToColength.prod",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 131,
+      "kind": "lemma",
+      "name": "New.colengthDvd_inf_comap_span",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 160,
+      "kind": "lemma",
+      "name": "ColengthDvd.of_det_dvd",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_determinant_seesaw.colength_mat2_snf_det",
+          "theorem_hash": "3bddaacda12a"
+        }
+      ],
+      "note": "2x2 Smith normal form determinant factorization."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 189,
+      "kind": "lemma",
+      "name": "New.colengthDvd_top_smul_top",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 199,
+      "kind": "lemma",
+      "name": "New.colengthDvd_sup_span",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 216,
+      "kind": "lemma",
+      "name": "ColengthDvd.relLength_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Colength.lean",
+      "line": 257,
+      "kind": "lemma",
+      "name": "IsOntoUpToColength.exists_relLength_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 30,
+      "kind": "structure",
+      "name": "New.PrimePadicIso",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 41,
+      "kind": "def",
+      "name": "New.HeightLe",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 53,
+      "kind": "lemma",
+      "name": "New.log_product_formula",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_lattices.height_product_formula_cancel",
+          "theorem_hash": "7f75d0a19383"
+        },
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.height_prod_formula_term",
+          "theorem_hash": "ece9b7ddd6f8"
+        }
+      ],
+      "note": "Term-wise log-valuation cancellation; prime factorization over range M remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 77,
+      "kind": "lemma",
+      "name": "HeightLe.mono",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.height_mono_slack",
+          "theorem_hash": "d0b15aa8a3a8"
+        }
+      ],
+      "note": "Slack monotonicity of height sum."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 88,
+      "kind": "lemma",
+      "name": "HeightLe.rpow_mul",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.height_rpow_cancel",
+          "theorem_hash": "4d4b20d6b4a2"
+        }
+      ],
+      "note": "Cleared rational exponent identity."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 107,
+      "kind": "lemma",
+      "name": "HeightLe.of_mul_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 125,
+      "kind": "lemma",
+      "name": "HeightLe.of_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 134,
+      "kind": "lemma",
+      "name": "HeightLe.inv_const",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 141,
+      "kind": "lemma",
+      "name": "HeightLe.mul",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_lattices.height_mul_add",
+          "theorem_hash": "faa9dea016ad"
+        },
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.height_mul_sum_bound",
+          "theorem_hash": "d325aecc5977"
+        }
+      ],
+      "note": "Additivity of height slacks under pointwise product."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 159,
+      "kind": "lemma",
+      "name": "HeightLe.prod",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 169,
+      "kind": "lemma",
+      "name": "HeightLe.pow",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 175,
+      "kind": "lemma",
+      "name": "HeightLe.norm_algebraMap_norm_gen_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 191,
+      "kind": "lemma",
+      "name": "HeightLe.nonneg_of_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/Heights.lean",
+      "line": 225,
+      "kind": "lemma",
+      "name": "HeightLe.neg_le_of_norm_map_le",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_fields_heights_magnitudes.height_neg_le_from_one",
+          "theorem_hash": "61bc53a88253"
+        }
+      ],
+      "note": "Implication from height of constant 1; product formula for number field norms remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 52,
+      "kind": "abbrev",
+      "name": "PrimePadicIso.conj",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 55,
+      "kind": "abbrev",
+      "name": "PrimePadicIso.place",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 58,
+      "kind": "abbrev",
+      "name": "PrimePadicIso.integers",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 60,
+      "kind": "lemma",
+      "name": "PrimePadicIso.conj_snd_apply",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 63,
+      "kind": "lemma",
+      "name": "PrimePadicIso.norm_place",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 67,
+      "kind": "lemma",
+      "name": "PrimePadicIso.inv_pow_le_norm_of_dvd",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 75,
+      "kind": "structure",
+      "name": "PrimePadicIso.Carries",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 86,
+      "kind": "lemma",
+      "name": "Carries.fromBlocks",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 103,
+      "kind": "abbrev",
+      "name": "conjAut",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 109,
+      "kind": "structure",
+      "name": "TwistedLattice",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 146,
+      "kind": "def",
+      "name": "TwistedLattice.integralVectors",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 150,
+      "kind": "lemma",
+      "name": "TwistedLattice.mem_integralVectors",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 159,
+      "kind": "def",
+      "name": "TwistedLattice.IndexLe",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 168,
+      "kind": "lemma",
+      "name": "IndexLe.mono",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 174,
+      "kind": "lemma",
+      "name": "IndexLe.of_comp_equiv",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 188,
+      "kind": "lemma",
+      "name": "TwistedLattice.indexLe_of_colengthDvd",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 207,
+      "kind": "lemma",
+      "name": "IndexLe.sumElim",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 220,
+      "kind": "lemma",
+      "name": "TwistedLattice.indexLe_card_mul",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 251,
+      "kind": "lemma",
+      "name": "TwistedLattice.toBlocks₁₁_formGram_sumElim",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 255,
+      "kind": "lemma",
+      "name": "TwistedLattice.toBlocks₂₂_formGram_sumElim",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 265,
+      "kind": "def",
+      "name": "TwistedLattice.conjCoord",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 269,
+      "kind": "def",
+      "name": "TwistedLattice.normSqAt",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 275,
+      "kind": "def",
+      "name": "TwistedLattice.CovolumeLe",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 283,
+      "kind": "lemma",
+      "name": "TwistedLattice.map_inner_lift_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 294,
+      "kind": "lemma",
+      "name": "CovolumeLe.norm_map_det_gram_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 317,
+      "kind": "lemma",
+      "name": "TwistedLattice.covolumeLe_of_normSqAt_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 330,
+      "kind": "lemma",
+      "name": "CovolumeLe.sumElim",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 353,
+      "kind": "def",
+      "name": "TwistedLattice.volume",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 359,
+      "kind": "lemma",
+      "name": "TwistedLattice.volume_eq_det_adjoint_comp",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 363,
+      "kind": "lemma",
+      "name": "TwistedLattice.volume_ne_zero",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 375,
+      "kind": "lemma",
+      "name": "TwistedLattice.norm_det_mul_det_gram_le_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 388,
+      "kind": "lemma",
+      "name": "TwistedLattice.exists_matrix_elim_mem_lattice",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 412,
+      "kind": "lemma",
+      "name": "TwistedLattice.norm_pow_mul_det_gram_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 450,
+      "kind": "lemma",
+      "name": "TwistedLattice.heightLe_pow_mul_det_gram",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Lattices/TwistedLattice.lean",
+      "line": 477,
+      "kind": "theorem",
+      "name": "TwistedLattice.covolume_add_index_nonneg",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/MainInequality.lean",
+      "line": 87,
+      "kind": "theorem",
+      "name": "New.star_inequality",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_reduction.star_cancel_exact",
+          "theorem_hash": "3748332e5911"
+        },
+        {
+          "alias": "examples.grh_2026_reduction.star_half_step",
+          "theorem_hash": "6b4067f5058c"
+        },
+        {
+          "alias": "examples.grh_2026_reduction.error_table_exact",
+          "theorem_hash": "7669406dc555"
+        },
+        {
+          "alias": "examples.grh_2026_short_enough.star_compact_error_sum",
+          "theorem_hash": "20221945d349"
+        }
+      ],
+      "note": "Theorems A, B, and C enter as explicit theorem hypotheses with slack variables."
+    },
+    {
+      "file": "New/Reduction/OneSidedBound.lean",
+      "line": 33,
+      "kind": "lemma",
+      "name": "Data.primeRemainder_le",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_reduction.one_sided_bound_alg",
+          "theorem_hash": "9d299748bf48"
+        }
+      ],
+      "note": "Cleared-denominator identity for R_{q0}(x) bound."
+    },
+    {
+      "file": "New/Reduction/OneSidedBound.lean",
+      "line": 74,
+      "kind": "lemma",
+      "name": "New.eventually_exists_data_scales",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/OneSidedBound.lean",
+      "line": 95,
+      "kind": "lemma",
+      "name": "New.eventually_abs_primeRemainder_exp_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/OneSidedBound.lean",
+      "line": 125,
+      "kind": "lemma",
+      "name": "New.eventually_primeRemainder_natCast_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/OneSidedBound.lean",
+      "line": 159,
+      "kind": "lemma",
+      "name": "New.primeRemainder_sub_primeRemainder_floor_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/OneSidedBound.lean",
+      "line": 170,
+      "kind": "lemma",
+      "name": "New.natFloor_rpow_le_two_mul_rpow",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/OneSidedBound.lean",
+      "line": 185,
+      "kind": "lemma",
+      "name": "New.dvd_two_mul_succ_and_not_dvd_succ",
+      "status": "NATIVE_PROVED",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_scales.d_add_one_mod8",
+          "theorem_hash": "cc71c33d54fd"
+        }
+      ],
+      "note": "Exact Peano modular divisibility identity."
+    },
+    {
+      "file": "New/Reduction/OneSidedBound.lean",
+      "line": 200,
+      "kind": "theorem",
+      "name": "New.eventually_primeRemainder_le_rpow",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_reduction.one_sided_exp_doubled",
+          "theorem_hash": "6f6720afd3c7"
+        },
+        {
+          "alias": "examples.grh_2026_short_enough.one_sided_thick_cancel",
+          "theorem_hash": "b5e69b5dbc4a"
+        }
+      ],
+      "note": "Algebraic clearing and exponent doubling; Laplace window selection remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/OneSidedBound.lean",
+      "line": 239,
+      "kind": "theorem",
+      "name": "New.grh",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_short_enough.grh_eps_51_upper",
+          "theorem_hash": "235e1130be6c"
+        },
+        {
+          "alias": "examples.grh_2026_short_enough.grh_eps_51_beta_gap",
+          "theorem_hash": "39cdaacab1f0"
+        }
+      ],
+      "note": "Exact eps = (min(re,1) - 1/2) / 51 arithmetic; analytic inputs remain ISLAND."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 38,
+      "kind": "lemma",
+      "name": "New.lambdaKResidueClass_eq_ite",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 45,
+      "kind": "lemma",
+      "name": "New.sum_lambdaKResidueClass_mul_posPart",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 62,
+      "kind": "def",
+      "name": "Data.mainAmount",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 68,
+      "kind": "def",
+      "name": "Data.mainPrimeSum",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 73,
+      "kind": "def",
+      "name": "Data.totalRemainder",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 79,
+      "kind": "lemma",
+      "name": "Data.card_aPlaces",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 83,
+      "kind": "lemma",
+      "name": "Data.f_eq_card_aPlaces_mul",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 89,
+      "kind": "lemma",
+      "name": "Data.mem_aPlaces_iff_of_mul_mem_bPlaces",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 101,
+      "kind": "lemma",
+      "name": "Data.card_filter_mem_bPlaces",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 114,
+      "kind": "lemma",
+      "name": "Data.sum_aPlaces_lambdaKResidueClass_mul_posPart",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 135,
+      "kind": "lemma",
+      "name": "Data.sum_aPlaces_primeSum",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 153,
+      "kind": "lemma",
+      "name": "Data.sum_log_weight",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 165,
+      "kind": "lemma",
+      "name": "Data.card_aPlaces_mul_mainPrimeSum",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 177,
+      "kind": "lemma",
+      "name": "Data.totalRemainder_eq",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_reduction.one_sided_total_rem_eq",
+          "theorem_hash": "f09c5e11a13f"
+        }
+      ],
+      "note": "Cleared-denominator rearrangement."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 187,
+      "kind": "lemma",
+      "name": "Data.lambdaKResidueClass_mul_posPart_le_ite",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 206,
+      "kind": "lemma",
+      "name": "Data.primeSum_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 223,
+      "kind": "lemma",
+      "name": "Data.primeSum_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 235,
+      "kind": "lemma",
+      "name": "Data.jetSize_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 253,
+      "kind": "lemma",
+      "name": "Data.jetSize_sub_primeSum_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 267,
+      "kind": "lemma",
+      "name": "Data.directionAmount_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 289,
+      "kind": "lemma",
+      "name": "Data.le_mainAmount",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/PrimeSums.lean",
+      "line": 295,
+      "kind": "lemma",
+      "name": "Data.mainAmount_nonneg",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 41,
+      "kind": "def",
+      "name": "New.Data.divisibilityError",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 43,
+      "kind": "lemma",
+      "name": "New.Data.divisibilityError_nonneg",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 49,
+      "kind": "lemma",
+      "name": "New.Data.divisibilityError_eq_zero",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 56,
+      "kind": "lemma",
+      "name": "New.Data.sum_divisibilityError_mul_log_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 74,
+      "kind": "lemma",
+      "name": "New.Data.exists_colengthDvd_gaugeLe_divisibilityError",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 89,
+      "kind": "def",
+      "name": "New.Data.gainExponent",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 93,
+      "kind": "def",
+      "name": "New.Data.invGainFactor",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 98,
+      "kind": "lemma",
+      "name": "New.Data.prime_of_mem_smallNonsplitPrimes_union",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 106,
+      "kind": "lemma",
+      "name": "New.Data.invGainFactor_pos",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 112,
+      "kind": "lemma",
+      "name": "New.Data.sum_log_smallNonsplitPrimes_union_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 127,
+      "kind": "lemma",
+      "name": "New.Data.log_invGainFactor_le",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_short_enough.log_inv_gain_factor_term",
+          "theorem_hash": "23f85e014a37"
+        }
+      ],
+      "note": "Per-term inequality with slack; finite summation over primes remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 153,
+      "kind": "lemma",
+      "name": "New.Data.norm_invGainFactor",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 170,
+      "kind": "def",
+      "name": "New.Data.seesawConst",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 174,
+      "kind": "def",
+      "name": "New.Data.scaledInclusion",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 180,
+      "kind": "abbrev",
+      "name": "New.Data.projectedPoincare",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 185,
+      "kind": "def",
+      "name": "New.Data.normalizedPoincare",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 191,
+      "kind": "lemma",
+      "name": "New.Data.coe_normalizedPoincare",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 208,
+      "kind": "def",
+      "name": "New.Data.integralRamified",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 217,
+      "kind": "lemma",
+      "name": "New.Data.exists_lowerChain_poincare_eq",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_determinant_seesaw.seesaw_period_factor_cancel",
+          "theorem_hash": "993e24a74d33"
+        }
+      ],
+      "note": "Scalar seesawConst^-1 cancellation; adelic seesaw unfolding remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 231,
+      "kind": "lemma",
+      "name": "New.Data.normSqAt_normalizedPoincare",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 254,
+      "kind": "theorem",
+      "name": "New.Data.span_short_integralRamified_eq_top",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_short_enough.span_short_gain_cancel",
+          "theorem_hash": "5007b3f60db2"
+        }
+      ],
+      "note": "Algebraic cancellation of 2 * gainSum; analytic short-form spanning remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 290,
+      "kind": "lemma",
+      "name": "New.Data.finrank_sourceForm_le_two_mul",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_short_enough.finrank_source_half",
+          "theorem_hash": "b645433b3505"
+        }
+      ],
+      "note": "Half-codimension slack form."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 304,
+      "kind": "lemma",
+      "name": "New.Data.normalizedPoincare_mem_integralVectors",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 342,
+      "kind": "lemma",
+      "name": "New.Data.indexLe_of_mem_image_normalizedPoincare",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_short_enough.index_le_two_mul_src",
+          "theorem_hash": "0201504b0215"
+        }
+      ],
+      "note": "Factor-2 index bound algebra; p-adic colength submodule construction remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 373,
+      "kind": "theorem",
+      "name": "New.Data.indexLe_normalizedPoincare",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 386,
+      "kind": "lemma",
+      "name": "New.Data.range_normalizedPoincare",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 393,
+      "kind": "lemma",
+      "name": "New.Data.five_halves_mul_one_add_log_le",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_short_enough.theorem_b_eps_cancel",
+          "theorem_hash": "ad432a3ed026"
+        },
+        {
+          "alias": "examples.grh_2026_short_enough.theorem_b_log_arg_slack",
+          "theorem_hash": "fa1e0174e8ed"
+        }
+      ],
+      "note": "Cleared-denominator log argument bound; log monotonicity remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 403,
+      "kind": "lemma",
+      "name": "New.Data.targetDim_pos",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 410,
+      "kind": "theorem",
+      "name": "New.Data.exists_le_finrank_iSup_range_normalizedPoincare",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_short_enough.theorem_b_span_share",
+          "theorem_hash": "c88ef5c673bd"
+        }
+      ],
+      "note": "Share subtraction 1 - 2/b^2 - 2/b^2 = 1 - 4/b^2; second-moment spanning remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/ShortAndEnough.lean",
+      "line": 448,
+      "kind": "theorem",
+      "name": "New.Data.enough_forms",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/Criterion.lean",
+      "line": 37,
+      "kind": "theorem",
+      "name": "New.LFunction_ne_zero_of_primeRemainder_le",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_engines.zeros_strip_quad_id",
+          "theorem_hash": "481887beb630"
+        }
+      ],
+      "note": "Strip positivity identity 4*x*(1-x) + (2*x-1)^2 = 1; Landau lemma remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 45,
+      "kind": "def",
+      "name": "New.lambdaKResidueClass",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 49,
+      "kind": "def",
+      "name": "New.lambdaKSum",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 56,
+      "kind": "def",
+      "name": "New.logDerivMean",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 65,
+      "kind": "def",
+      "name": "New.primeRemainder",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 70,
+      "kind": "lemma",
+      "name": "New.one_sub_chiK_mem_Icc",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 76,
+      "kind": "lemma",
+      "name": "New.lambdaKResidueClass_nonneg",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 83,
+      "kind": "lemma",
+      "name": "New.lambdaKResidueClass_le_two_mul_vonMangoldt",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 89,
+      "kind": "lemma",
+      "name": "New.lambdaKResidueClass_le_two_mul",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 96,
+      "kind": "lemma",
+      "name": "New.sum_vonMangoldt_div_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 117,
+      "kind": "lemma",
+      "name": "New.lambdaKResidueClass_nonneg_and_abs_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 127,
+      "kind": "lemma",
+      "name": "New.abs_lambdaKSum_exp_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 151,
+      "kind": "lemma",
+      "name": "New.re_logDerivMean_one_eq_add_re_logDeriv",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 166,
+      "kind": "lemma",
+      "name": "New.re_logDerivMean_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 172,
+      "kind": "lemma",
+      "name": "New.analyticAt_logDerivMean_of_one_le_re",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 178,
+      "kind": "lemma",
+      "name": "New.abs_primeRemainder_exp_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 198,
+      "kind": "lemma",
+      "name": "New.primeRemainder_eq_sum_posPart",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 215,
+      "kind": "lemma",
+      "name": "New.primeRemainder_eq_sum",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 230,
+      "kind": "lemma",
+      "name": "New.LSeries_lambdaKResidueClass",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 263,
+      "kind": "lemma",
+      "name": "New.LSeries_lambdaKResidueClass_eq_add_logDerivMean",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 293,
+      "kind": "lemma",
+      "name": "New.integral_primeRemainder",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 335,
+      "kind": "lemma",
+      "name": "New.ofReal_re_logDerivMean_one",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 363,
+      "kind": "lemma",
+      "name": "New.tendsto_sub_mul_logDerivMean",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 387,
+      "kind": "lemma",
+      "name": "New.tendsto_logDerivMean_residue",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeError.lean",
+      "line": 414,
+      "kind": "lemma",
+      "name": "New.isPolar_primeRemainder",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 39,
+      "kind": "lemma",
+      "name": "New.sum_Icc_vonMangoldt_le_six_mul",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 48,
+      "kind": "def",
+      "name": "New.countError",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 53,
+      "kind": "lemma",
+      "name": "New.abs_countError_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 66,
+      "kind": "lemma",
+      "name": "New.intervalIntegrable_countError_div_sq",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 80,
+      "kind": "lemma",
+      "name": "New.primeRemainder_eq_integral_countError_sub",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 116,
+      "kind": "lemma",
+      "name": "New.abs_primeRemainder_sub_le",
+      "status": "CONDITIONAL_SKELETON",
+      "mathlang_refs": [
+        {
+          "alias": "examples.grh_2026_engines.prime_rem_kernel_step",
+          "theorem_hash": "fb033a8f9995"
+        }
+      ],
+      "note": "Kernel difference numerator identity; integral bound remains ISLAND."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 137,
+      "kind": "lemma",
+      "name": "New.abs_primeRemainder_exp_sub_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 152,
+      "kind": "lemma",
+      "name": "New.analyticAt_logDerivMean",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 162,
+      "kind": "lemma",
+      "name": "New.norm_logDerivMean_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 178,
+      "kind": "lemma",
+      "name": "New.eventually_norm_logDerivMean_div_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 217,
+      "kind": "theorem",
+      "name": "New.eventually_abs_primeRemainder_le",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    },
+    {
+      "file": "New/Reduction/Zeros/PrimeNumberTheorem.lean",
+      "line": 233,
+      "kind": "theorem",
+      "name": "New.tendsto_primeRemainder",
+      "status": "ISLAND",
+      "mathlang_refs": [],
+      "note": "Unported Lean declaration (explicit ISLAND; zero fake axioms)."
+    }
+  ]
+}

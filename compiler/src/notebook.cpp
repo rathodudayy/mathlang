@@ -1543,15 +1543,20 @@ int cmd_verify_bundle(const std::string& bundle_dir, bool as_json, const std::st
         }
         bool ok_one = (rc == 0 && verdict == "ACCEPT" && hash_ok && rcpt_ok);
         if (!ok_one) all_ok = false;
+        std::string lock_file = fs::exists(bdir / "reviews.lock.json") ? (bdir / "reviews.lock.json").string() : "";
+        ReviewStatus rv = resolve_review_status(sh, th, ph, t.name, lock_file);
         std::string err = ok_one ? "" : (!hash_ok ? "hash mismatch vs manifest.json" : (!rcpt_ok ? "receipt tampered or missing" : "kernel REJECT"));
         results.push_back("{\"name\":\"" + nb_json_esc(t.name) + "\",\"verdict\":\"" + (ok_one ? "ACCEPT" : "REJECT") +
                           "\",\"kernel_c11\":\"" + nb_json_esc(kc) + "\",\"kernel_rust\":\"" + nb_json_esc(kr) +
                           "\",\"trust_tier\":\"" + nb_json_esc(trust_tier) +
+                          "\",\"review_state\":\"" + nb_json_esc(rv.state) +
+                          "\",\"demoted_from\":\"" + nb_json_esc(rv.demoted_from) +
                           "\",\"theorem_hash\":\"" + th + "\",\"error\":\"" + nb_json_esc(err) + "\"}");
         if (!as_json) {
             if (ok_one) {
                 std::cout << "DUAL-VERIFIED " << t.name << " | C11: " << kc << " | Rust: " << kr
                           << " | trust=" << trust_tier
+                          << " | review=" << rv.state
                           << " | thm=" << th.substr(0, 12) << "\n";
             } else {
                 std::cout << "REJECT " << t.name << " | " << err << "\n";

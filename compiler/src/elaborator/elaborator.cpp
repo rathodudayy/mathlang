@@ -1,7 +1,10 @@
 #include "mathlang.hpp"
+#include "bigint.hpp"
 #include "sha256.hpp"
 #include <algorithm>
+#include <cstdio>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <set>
 #include <unordered_map>
@@ -88,6 +91,39 @@ struct ProofIR {
     std::vector<uint8_t> raw;
 };
 
+struct SpineNode {
+    std::string kind; // "step" | "have" | "calc" | "calc_step" | "induction" | "branch" | "tactic"
+    std::string name;
+    std::string idea;
+    std::string statement;
+    std::string tactic;
+    int line = 0;
+    int depth = 0;
+    size_t ir_start = 0;
+    size_t ir_end = 0;
+    size_t byte_size = 0;
+    size_t raw_bytes = 0;
+    size_t op_count = 0;
+    std::vector<SpineNode> children;
+};
+
+static std::string el_json_esc(const std::string& s) {
+    std::string o; o.reserve(s.size() + 4);
+    for (unsigned char c : s) {
+        switch (c) {
+        case '"': o += "\\\""; break;
+        case '\\': o += "\\\\"; break;
+        case '\n': o += "\\n"; break;
+        case '\r': o += "\\r"; break;
+        case '\t': o += "\\t"; break;
+        default:
+            if (c < 0x20) { char b[8]; std::snprintf(b, sizeof(b), "\\u%04x", c); o += b; }
+            else o.push_back(char(c));
+        }
+    }
+    return o;
+}
+
 class Elaborator {
 public:
     Elaborator(const Program& spec, const CompiledSpec& cs, const ProofDeclStub& proof)
@@ -130,8 +166,22 @@ public:
         if (spec_goal != proof_goal)
             throw CompileError("proof statement does not match target theorem '" + target_name_ + "' in spec", proof_.loc);
 
-        if (proof_.is_by_block) prove_goal_with_tactics(spec_goal, proof_.tactics);
-        else prove_by_exact_expr(spec_goal, proof_.proof_expr);
+        collect_defs_in_expr(spec_goal);
+        std::vector<SpineNode> spine_roots;
+        if (proof_.is_by_block) prove_goal_with_tactics(spec_goal, proof_.tactics, &spine_roots, 0);
+        else {
+            SpineNode sn;
+            sn.kind = "tactic";
+            sn.tactic = "exact";
+            sn.statement = show_enode(spec_goal);
+            sn.line = proof_.loc.line;
+            sn.depth = 0;
+            sn.ir_start = ir_.size();
+            prove_by_exact_expr(spec_goal, proof_.proof_expr);
+            sn.ir_end = ir_.size();
+            spine_roots.push_back(std::move(sn));
+        }
+        size_t pre_end_ir = ir_.size();
         emit_raw(OP_END_PROOF);
 
         // Compute raw (uncompressed) stream size for comparison
@@ -199,28 +249,42 @@ public:
         std::vector<uint8_t> ops;
         std::vector<uint32_t> slot_of(nodes.size(), UINT32_MAX);
         uint32_t next_slot = 0, store_cnt = 0, load_cnt = 0;
+        size_t emitted_op_cnt = 0;
         std::function<void(uint32_t)> emit_dag = [&](uint32_t nid) {
             if (slot_of[nid] != UINT32_MAX) {
-                ops.push_back(OP_LOAD_EXPR); put_uvar(ops, slot_of[nid]); load_cnt++; return;
+                ops.push_back(OP_LOAD_EXPR); put_uvar(ops, slot_of[nid]); load_cnt++; emitted_op_cnt++; return;
             }
             const auto& n = nodes[nid];
             if (!n.is_var) {
                 for (uint32_t a : n.args) emit_dag(a);
-                ops.push_back(OP_PUSH_TERM); put_uvar(ops, n.id);
+                ops.push_back(OP_PUSH_TERM); put_uvar(ops, n.id); emitted_op_cnt++;
             } else {
-                ops.push_back(OP_PUSH_VAR); put_uvar(ops, n.id);
+                ops.push_back(OP_PUSH_VAR); put_uvar(ops, n.id); emitted_op_cnt++;
             }
             if (should_cache[nid]) {
                 uint32_t sl = next_slot++;
                 slot_of[nid] = sl;
                 // STORE + immediate LOAD guarantees slot is marked used even if parent caching collapses later uses!
-                ops.push_back(OP_STORE_EXPR); store_cnt++;
-                ops.push_back(OP_LOAD_EXPR); put_uvar(ops, sl); load_cnt++;
+                ops.push_back(OP_STORE_EXPR); store_cnt++; emitted_op_cnt++;
+                ops.push_back(OP_LOAD_EXPR); put_uvar(ops, sl); load_cnt++; emitted_op_cnt++;
             }
         };
+        std::vector<size_t> cum_bytes(ir_.size() + 1, 0);
+        std::vector<size_t> cum_raw(ir_.size() + 1, 0);
+        std::vector<size_t> cum_ops(ir_.size() + 1, 0);
         for (size_t i = 0; i < ir_.size(); i++) {
-            if (ir_[i].is_expr) emit_dag(ir_roots[i]);
-            else ops.insert(ops.end(), ir_[i].raw.begin(), ir_[i].raw.end());
+            size_t rdelta = 0;
+            if (ir_[i].is_expr) {
+                rdelta = node_cost[ir_roots[i]];
+                emit_dag(ir_roots[i]);
+            } else {
+                rdelta = ir_[i].raw.size();
+                ops.insert(ops.end(), ir_[i].raw.begin(), ir_[i].raw.end());
+                emitted_op_cnt++;
+            }
+            cum_bytes[i + 1] = ops.size();
+            cum_raw[i + 1] = cum_raw[i] + rdelta;
+            cum_ops[i + 1] = emitted_op_cnt;
         }
 
         // Pack canonical MPB1
@@ -247,16 +311,88 @@ public:
         mpb.insert(mpb.end(), body.begin(), body.end());
 
         Sha256 psh; psh.update_tag("PROF"); psh.update(mpb.data(), mpb.size());
+        std::string proof_hex = Sha256::to_hex(psh.finalize());
+        size_t full_bytes = mpb.size();
+        size_t raw_full = 76 + body.size() - ops.size() + raw_ops_size;
+        size_t ops_body_bytes = cum_bytes[pre_end_ir];
+
+        // Compute Proof Spine metrics & anti-slop lint (Layer 1 metadata only)
+        size_t milestone_cnt = 0;
+        size_t idea_cnt = proof_.idea.empty() ? 0 : 1;
+        if (!tgt_stmt->meta.idea.empty()) idea_cnt++;
+        int max_depth = 0;
+        size_t max_unm_bytes = 0;
+        size_t max_unm_raw = 0;
+        size_t max_unm_ops = 0;
+        std::function<void(SpineNode&)> fill_spine = [&](SpineNode& n) {
+            if (n.ir_end > ir_.size()) n.ir_end = ir_.size();
+            if (n.ir_start > n.ir_end) n.ir_start = n.ir_end;
+            n.byte_size = cum_bytes[n.ir_end] - cum_bytes[n.ir_start];
+            n.raw_bytes = cum_raw[n.ir_end] - cum_raw[n.ir_start];
+            n.op_count = cum_ops[n.ir_end] - cum_ops[n.ir_start];
+            if (n.depth > max_depth) max_depth = n.depth;
+            if (!n.idea.empty()) idea_cnt++;
+            if (n.kind == "step" || n.kind == "have" || n.kind == "calc_step" || n.kind == "branch") milestone_cnt++;
+            size_t ch_b = 0, ch_r = 0, ch_o = 0;
+            for (auto& ch : n.children) {
+                fill_spine(ch);
+                ch_b += ch.byte_size;
+                ch_r += ch.raw_bytes;
+                ch_o += ch.op_count;
+            }
+            if (n.children.empty()) {
+                if (n.byte_size > max_unm_bytes) max_unm_bytes = n.byte_size;
+                if (n.raw_bytes > max_unm_raw) max_unm_raw = n.raw_bytes;
+                if (n.op_count > max_unm_ops) max_unm_ops = n.op_count;
+            } else {
+                size_t own_b = (n.byte_size > ch_b) ? (n.byte_size - ch_b) : 0;
+                size_t own_r = (n.raw_bytes > ch_r) ? (n.raw_bytes - ch_r) : 0;
+                size_t own_o = (n.op_count > ch_o) ? (n.op_count - ch_o) : 0;
+                if (own_b > max_unm_bytes) max_unm_bytes = own_b;
+                if (own_r > max_unm_raw) max_unm_raw = own_r;
+                if (own_o > max_unm_ops) max_unm_ops = own_o;
+            }
+        };
+        for (auto& rn : spine_roots) fill_spine(rn);
+
+        std::vector<std::string> reasons;
+        if (max_unm_bytes > 2048) {
+            reasons.push_back("single un-milestoned segment emits " + std::to_string(max_unm_bytes) + " op bytes (limit 2048)");
+        }
+        if (ops_body_bytes > 1024 && milestone_cnt == 0) {
+            reasons.push_back("proof emits " + std::to_string(ops_body_bytes) + " op bytes with 0 named milestones");
+        }
+        if (max_depth > 8) {
+            reasons.push_back("tactic nesting depth " + std::to_string(max_depth) + " exceeds limit 8");
+        }
+        std::string read_status = reasons.empty() ? "REVIEWABLE" : "OPAQUE";
+
+        double comp_pct = 0.0;
+        if (raw_full > 0 && full_bytes <= raw_full) {
+            comp_pct = double((raw_full - full_bytes) * 1000ULL / raw_full) / 10.0;
+        }
+        std::string thm_idea = !proof_.idea.empty() ? proof_.idea : tgt_stmt->meta.idea;
+        std::string sp_json = serialize_spine(
+            target_name_, thm_idea, show_enode(spec_goal),
+            cs_.spec_hash_hex, Sha256::to_hex(thm_hash), proof_hex,
+            full_bytes, raw_full, ops_body_bytes, comp_pct,
+            dep_list, ax_list,
+            milestone_cnt, idea_cnt, max_depth,
+            max_unm_bytes, max_unm_raw, max_unm_ops,
+            read_status, reasons, spine_roots);
+
         ElaboratedProof ep;
         ep.thm_name = target_name_;
         ep.msp1_bytes = cs_.msp1_bytes;
-        ep.raw_proof_bytes_no_dag = 76 + body.size() - ops.size() + raw_ops_size;
+        ep.raw_proof_bytes_no_dag = raw_full;
         ep.mpb1_bytes = std::move(mpb);
         ep.spec_hash_hex = cs_.spec_hash_hex;
         ep.theorem_hash_hex = Sha256::to_hex(thm_hash);
-        ep.proof_hash_hex = Sha256::to_hex(psh.finalize());
+        ep.proof_hash_hex = std::move(proof_hex);
         ep.store_expr_count = store_cnt;
         ep.load_expr_count = load_cnt;
+        ep.spine_json = std::move(sp_json);
+        ep.readability_status = std::move(read_status);
         return ep;
     }
 
@@ -295,7 +431,162 @@ private:
 
     std::vector<ProofIR> ir_;
     std::set<std::array<uint8_t, 32>> used_deps_, used_axioms_;
+    std::set<std::string> used_defs_;
     uint32_t next_proof_slot_ = 0;
+
+    void collect_defs_in_expr(const ENode& n) {
+        if (n.is_var) return;
+        auto dit = defs_by_idx_.find(n.id);
+        if (dit != defs_by_idx_.end()) used_defs_.insert(dit->second->name);
+        for (const auto& ch : n.args) collect_defs_in_expr(ch);
+    }
+
+    static std::string tactic_kind_label(const TacticStep& t) {
+        switch (t.kind) {
+        case TacticStep::Exact: return "exact";
+        case TacticStep::Apply: return t.name.empty() ? "apply" : ("apply " + t.name);
+        case TacticStep::Have: return t.is_step ? ("step " + t.name) : ("have " + t.name);
+        case TacticStep::Unfold: return "unfold " + t.name;
+        case TacticStep::Refl: return "refl";
+        case TacticStep::Symm: return "symm";
+        case TacticStep::Trans: return "trans";
+        case TacticStep::Cong: return "cong";
+        case TacticStep::Rw: return (t.reverse ? "rw <- " : "rw ") + t.name;
+        case TacticStep::Calc: return "calc (" + std::to_string(t.calc_steps.size()) + " steps)";
+        case TacticStep::Ring: return "ring";
+        case TacticStep::NatRing: return "nat_ring";
+        case TacticStep::NatBin: return "nat_bin";
+        case TacticStep::AcRefl: return "ac_refl";
+        case TacticStep::Induction: return "induction " + t.name;
+        case TacticStep::DecideFinite: return "decide_finite";
+        case TacticStep::Linarith: return "linarith";
+        case TacticStep::OrderedRing: return "ordered_ring";
+        case TacticStep::FieldSimp: return "field_simp";
+        }
+        return "tactic";
+    }
+
+    static std::string summarize_tactics(const std::vector<TacticPtr>& tacs) {
+        if (tacs.empty()) return "";
+        if (tacs.size() == 1) return tactic_kind_label(*tacs[0]);
+        return tactic_kind_label(*tacs[0]) + "; ... (" + std::to_string(tacs.size()) + " tactics)";
+    }
+
+    static void dump_spine_node(std::string& o, const SpineNode& n, int indent) {
+        std::string pad(size_t(indent), ' ');
+        o += pad + "{\n";
+        o += pad + "  \"kind\": \"" + el_json_esc(n.kind) + "\",\n";
+        o += pad + "  \"name\": \"" + el_json_esc(n.name) + "\",\n";
+        o += pad + "  \"idea\": \"" + el_json_esc(n.idea) + "\",\n";
+        o += pad + "  \"statement\": \"" + el_json_esc(n.statement) + "\",\n";
+        o += pad + "  \"tactic\": \"" + el_json_esc(n.tactic) + "\",\n";
+        o += pad + "  \"line\": " + std::to_string(n.line) + ",\n";
+        o += pad + "  \"depth\": " + std::to_string(n.depth) + ",\n";
+        o += pad + "  \"byte_size\": " + std::to_string(n.byte_size) + ",\n";
+        o += pad + "  \"raw_bytes\": " + std::to_string(n.raw_bytes) + ",\n";
+        o += pad + "  \"op_count\": " + std::to_string(n.op_count) + ",\n";
+        o += pad + "  \"children\": [";
+        if (!n.children.empty()) {
+            o += "\n";
+            for (size_t i = 0; i < n.children.size(); i++) {
+                if (i) o += ",\n";
+                dump_spine_node(o, n.children[i], indent + 4);
+            }
+            o += "\n" + pad + "  ";
+        }
+        o += "]\n" + pad + "}";
+    }
+
+    std::string serialize_spine(
+        const std::string& thm_name,
+        const std::string& idea,
+        const std::string& statement,
+        const std::string& spec_hex,
+        const std::string& thm_hex,
+        const std::string& proof_hex,
+        size_t byte_size,
+        size_t raw_bytes,
+        size_t ops_bytes,
+        double comp_pct,
+        const std::vector<std::array<uint8_t, 32>>& dep_list,
+        const std::vector<std::array<uint8_t, 32>>& ax_list,
+        size_t milestone_cnt,
+        size_t idea_cnt,
+        int max_depth,
+        size_t max_unm_bytes,
+        size_t max_unm_raw,
+        size_t max_unm_ops,
+        const std::string& read_status,
+        const std::vector<std::string>& reasons,
+        const std::vector<SpineNode>& roots) const {
+        std::string o;
+        o += "{\n";
+        o += "  \"schema\": \"mathlang-spine-v1\",\n";
+        o += "  \"theorem_name\": \"" + el_json_esc(thm_name) + "\",\n";
+        o += "  \"idea\": \"" + el_json_esc(idea) + "\",\n";
+        o += "  \"statement\": \"" + el_json_esc(statement) + "\",\n";
+        o += "  \"spec_hash\": \"" + spec_hex + "\",\n";
+        o += "  \"theorem_hash\": \"" + thm_hex + "\",\n";
+        o += "  \"proof_hash\": \"" + proof_hex + "\",\n";
+        o += "  \"byte_size\": " + std::to_string(byte_size) + ",\n";
+        o += "  \"raw_bytes\": " + std::to_string(raw_bytes) + ",\n";
+        o += "  \"ops_bytes\": " + std::to_string(ops_bytes) + ",\n";
+        char pct_buf[32]; std::snprintf(pct_buf, sizeof(pct_buf), "%.1f", comp_pct);
+        o += "  \"compression_pct\": " + std::string(pct_buf) + ",\n";
+        o += "  \"direct_axioms\": [";
+        for (size_t i = 0; i < ax_list.size(); i++) {
+            if (i) o += ", ";
+            std::string hx = Sha256::to_hex(ax_list[i]);
+            std::string nm;
+            for (const auto& [k, si] : stmts_) if (si.is_axiom && si.hash == ax_list[i]) { nm = k; break; }
+            o += "{\"name\": \"" + el_json_esc(nm) + "\", \"hash\": \"" + hx + "\"}";
+        }
+        o += "],\n";
+        o += "  \"direct_deps\": [";
+        for (size_t i = 0; i < dep_list.size(); i++) {
+            if (i) o += ", ";
+            std::string hx = Sha256::to_hex(dep_list[i]);
+            std::string nm;
+            for (const auto& [k, si] : stmts_) if (!si.is_axiom && si.hash == dep_list[i]) { nm = k; break; }
+            o += "{\"name\": \"" + el_json_esc(nm) + "\", \"hash\": \"" + hx + "\"}";
+        }
+        o += "],\n";
+        o += "  \"definitions\": [";
+        bool first_def = true;
+        for (const auto& dn : used_defs_) {
+            if (!first_def) o += ", ";
+            first_def = false;
+            std::string d_idea;
+            for (const auto& sd : spec_.defs) if (sd.name == dn) { d_idea = sd.meta.idea; break; }
+            o += "{\"name\": \"" + el_json_esc(dn) + "\", \"idea\": \"" + el_json_esc(d_idea) + "\"}";
+        }
+        o += "],\n";
+        o += "  \"metrics\": {\n";
+        o += "    \"milestone_count\": " + std::to_string(milestone_cnt) + ",\n";
+        o += "    \"idea_count\": " + std::to_string(idea_cnt) + ",\n";
+        o += "    \"max_depth\": " + std::to_string(max_depth) + ",\n";
+        o += "    \"max_unmilestoned_bytes\": " + std::to_string(max_unm_bytes) + ",\n";
+        o += "    \"max_unmilestoned_raw_bytes\": " + std::to_string(max_unm_raw) + ",\n";
+        o += "    \"max_unmilestoned_ops\": " + std::to_string(max_unm_ops) + ",\n";
+        o += "    \"readability_status\": \"" + el_json_esc(read_status) + "\",\n";
+        o += "    \"readability_reasons\": [";
+        for (size_t i = 0; i < reasons.size(); i++) {
+            if (i) o += ", ";
+            o += "\"" + el_json_esc(reasons[i]) + "\"";
+        }
+        o += "]\n  },\n";
+        o += "  \"milestones\": [";
+        if (!roots.empty()) {
+            o += "\n";
+            for (size_t i = 0; i < roots.size(); i++) {
+                if (i) o += ",\n";
+                dump_spine_node(o, roots[i], 4);
+            }
+            o += "\n  ";
+        }
+        o += "]\n}\n";
+        return o;
+    }
 
     void emit_raw(uint8_t op) { ProofIR p; p.raw = {op}; ir_.push_back(std::move(p)); }
     void emit_raw_uvar(uint8_t op, uint64_t a) { ProofIR p; p.raw = {op}; put_uvar(p.raw, a); ir_.push_back(std::move(p)); }
@@ -683,7 +974,8 @@ private:
         return mk_app(n.id, std::move(a));
     }
 
-    void prove_calc(const ENode& goal, const std::vector<CalcStep>& steps, SrcLoc loc) {
+    void prove_calc(const ENode& goal, const std::vector<CalcStep>& steps, SrcLoc loc,
+                    std::vector<SpineNode>* out_spine = nullptr, int depth = 0) {
         if (steps.empty()) throw CompileError("empty calc block", loc);
         if (goal.is_var || goal.id != eq_term_idx_) throw CompileError("calc block requires an equality goal", loc);
         if (!eq_trans_ && steps.size() > 1) throw CompileError("multi-step calc requires eq_trans in spec", loc);
@@ -696,15 +988,32 @@ private:
         for (size_t i = 0; i < steps.size(); i++) {
             ENode step_lhs = (i == 0) ? cur_lhs : prev_rhs;
             ENode step_rhs = lower_expr(steps[i].rhs, var_env_);
-            prove_goal_with_tactics(mk_app(eq_term_idx_, {step_lhs, step_rhs}), steps[i].tactic);
-            if (i > 0) emit_apply_stmt(*eq_trans_, {cur_lhs, prev_rhs, step_rhs});
+            if (out_spine) {
+                SpineNode cs_node;
+                cs_node.kind = "calc_step";
+                cs_node.name = "step_" + std::to_string(i + 1);
+                cs_node.idea = steps[i].idea;
+                cs_node.statement = show_enode(step_lhs) + " = " + show_enode(step_rhs);
+                cs_node.tactic = summarize_tactics(steps[i].tactic);
+                cs_node.line = steps[i].loc.line;
+                cs_node.depth = depth;
+                cs_node.ir_start = ir_.size();
+                prove_goal_with_tactics(mk_app(eq_term_idx_, {step_lhs, step_rhs}), steps[i].tactic, &cs_node.children, depth + 1);
+                if (i > 0) emit_apply_stmt(*eq_trans_, {cur_lhs, prev_rhs, step_rhs});
+                cs_node.ir_end = ir_.size();
+                out_spine->push_back(std::move(cs_node));
+            } else {
+                prove_goal_with_tactics(mk_app(eq_term_idx_, {step_lhs, step_rhs}), steps[i].tactic, nullptr, depth + 1);
+                if (i > 0) emit_apply_stmt(*eq_trans_, {cur_lhs, prev_rhs, step_rhs});
+            }
             prev_rhs = step_rhs;
         }
         if (!cast_proof_to(mk_app(eq_term_idx_, {cur_lhs, prev_rhs}), goal))
             throw CompileError("calc ended at " + show_enode(prev_rhs) + " instead of goal RHS " + show_enode(goal.args[1]), loc);
     }
 
-    void prove_goal_with_tactics(const ENode& original_goal, const std::vector<TacticPtr>& tactics) {
+    void prove_goal_with_tactics(const ENode& original_goal, const std::vector<TacticPtr>& tactics,
+                                 std::vector<SpineNode>* out_spine = nullptr, int depth = 0) {
         ENode goal = original_goal;
         struct Wrap {
             enum Kind { DefCast, Symm } kind;
@@ -719,16 +1028,34 @@ private:
         for (size_t ti = 0; ti < tactics.size(); ti++) {
             const auto& t = tactics[ti];
             if (closed) throw CompileError("unreachable tactic after goal was already closed", t->loc);
+            SpineNode sn;
+            bool record_sn = (out_spine != nullptr);
+            if (record_sn) {
+                sn.line = t->loc.line;
+                sn.depth = depth;
+                sn.idea = t->idea;
+                sn.statement = show_enode(goal);
+                sn.tactic = tactic_kind_label(*t);
+                sn.ir_start = ir_.size();
+            }
             switch (t->kind) {
             case TacticStep::Have: {
                 ENode hgoal = lower_expr(t->expr, var_env_);
-                prove_goal_with_tactics(hgoal, t->sub);
+                if (record_sn) {
+                    sn.kind = t->is_step ? "step" : "have";
+                    sn.name = t->name;
+                    sn.statement = show_enode(hgoal);
+                    sn.tactic = summarize_tactics(t->sub);
+                }
+                prove_goal_with_tactics(hgoal, t->sub, record_sn ? &sn.children : nullptr, depth + 1);
                 uint32_t slot = next_proof_slot_++;
                 emit_raw(OP_STORE_PROOF);
                 have_map_[t->name] = {slot, hgoal};
                 break;
             }
             case TacticStep::Unfold: {
+                if (record_sn) { sn.kind = "tactic"; sn.name = t->name; }
+                used_defs_.insert(t->name);
                 std::vector<uint32_t> dvs;
                 std::map<std::string, std::vector<uint32_t>> dmap;
                 auto tit = cs_.term_idx.find(t->name);
@@ -751,12 +1078,14 @@ private:
                 break;
             }
             case TacticStep::Refl: {
+                if (record_sn) sn.kind = "tactic";
                 if (!try_prove_def_eq(goal, pending_unfolds))
                     throw CompileError("refl failed: " + show_enode(goal) + " is not reflexively/definitionally equal", t->loc);
                 closed = true;
                 break;
             }
             case TacticStep::Symm: {
+                if (record_sn) sn.kind = "tactic";
                 if (!eq_symm_ || goal.is_var || goal.id != eq_term_idx_)
                     throw CompileError("symm requires eq_symm and an equality goal", t->loc);
                 ENode flipped = mk_app(eq_term_idx_, {goal.args[1], goal.args[0]});
@@ -765,21 +1094,22 @@ private:
                 break;
             }
             case TacticStep::Trans: {
+                if (record_sn) sn.kind = "tactic";
                 if (!eq_trans_ || goal.is_var || goal.id != eq_term_idx_)
                     throw CompileError("trans requires eq_trans and an equality goal", t->loc);
                 ENode mid = lower_expr(t->expr, var_env_);
                 ENode g1 = mk_app(eq_term_idx_, {goal.args[0], mid});
                 ENode g2 = mk_app(eq_term_idx_, {mid, goal.args[1]});
                 if (!t->sub.empty()) {
-                    prove_goal_with_tactics(g1, t->sub);
+                    prove_goal_with_tactics(g1, t->sub, record_sn ? &sn.children : nullptr, depth + 1);
                     std::vector<TacticPtr> rest(tactics.begin() + long(ti) + 1, tactics.end());
-                    prove_goal_with_tactics(g2, rest);
+                    prove_goal_with_tactics(g2, rest, record_sn ? &sn.children : nullptr, depth + 1);
                 } else {
                     if (ti + 2 >= tactics.size())
                         throw CompileError("trans requires sub-proofs for both halves (or use 'trans mid by { ... };')", t->loc);
-                    prove_goal_with_tactics(g1, {tactics[ti + 1]});
+                    prove_goal_with_tactics(g1, {tactics[ti + 1]}, record_sn ? &sn.children : nullptr, depth + 1);
                     std::vector<TacticPtr> rest(tactics.begin() + long(ti) + 2, tactics.end());
-                    prove_goal_with_tactics(g2, rest);
+                    prove_goal_with_tactics(g2, rest, record_sn ? &sn.children : nullptr, depth + 1);
                 }
                 emit_apply_stmt(*eq_trans_, {goal.args[0], mid, goal.args[1]});
                 closed = true;
@@ -787,6 +1117,7 @@ private:
                 break;
             }
             case TacticStep::Cong: {
+                if (record_sn) sn.kind = "tactic";
                 if (goal.is_var || goal.id != eq_term_idx_)
                     throw CompileError("cong requires an equality goal", t->loc);
                 const ENode& l = goal.args[0], &r = goal.args[1];
@@ -799,22 +1130,22 @@ private:
                 if (!matched) throw CompileError("no congruence lemma in spec for head '" + term_name_[l.id] + "'", t->loc);
                 std::vector<TacticPtr> rest(tactics.begin() + long(ti) + 1, tactics.end());
                 if (l.args.size() == 1) {
-                    prove_goal_with_tactics(mk_app(eq_term_idx_, {l.args[0], r.args[0]}), rest);
+                    prove_goal_with_tactics(mk_app(eq_term_idx_, {l.args[0], r.args[0]}), rest, record_sn ? &sn.children : nullptr, depth + 1);
                     emit_apply_stmt(*matched, {l.args[0], r.args[0]});
                 } else if (l.args.size() == 2) {
                     ENode g0 = mk_app(eq_term_idx_, {l.args[0], r.args[0]});
                     ENode g1 = mk_app(eq_term_idx_, {l.args[1], r.args[1]});
                     if (l.args[1] == r.args[1]) {
-                        prove_goal_with_tactics(g0, rest);
+                        prove_goal_with_tactics(g0, rest, record_sn ? &sn.children : nullptr, depth + 1);
                         emit_apply_stmt(*eq_refl_, {l.args[1]});
                     } else if (l.args[0] == r.args[0]) {
                         emit_apply_stmt(*eq_refl_, {l.args[0]});
-                        prove_goal_with_tactics(g1, rest);
+                        prove_goal_with_tactics(g1, rest, record_sn ? &sn.children : nullptr, depth + 1);
                     } else {
                         if (rest.size() < 2) throw CompileError("cong on two differing args expects two sub-tactics", t->loc);
-                        prove_goal_with_tactics(g0, {rest[0]});
+                        prove_goal_with_tactics(g0, {rest[0]}, record_sn ? &sn.children : nullptr, depth + 1);
                         std::vector<TacticPtr> r2(rest.begin() + 1, rest.end());
-                        prove_goal_with_tactics(g1, r2);
+                        prove_goal_with_tactics(g1, r2, record_sn ? &sn.children : nullptr, depth + 1);
                     }
                     emit_apply_stmt(*matched, {l.args[0], r.args[0], l.args[1], r.args[1]});
                 } else {
@@ -825,47 +1156,74 @@ private:
                 break;
             }
             case TacticStep::Apply:
+                if (record_sn) { sn.kind = "tactic"; sn.name = t->name; }
                 apply_named_lemma(goal, t->name, t->args, t->using_hyps, t->loc);
                 closed = true;
                 break;
             case TacticStep::Exact:
+                if (record_sn) sn.kind = "tactic";
                 prove_by_exact_expr(goal, t->expr);
                 closed = true;
                 break;
             case TacticStep::Rw:
+                if (record_sn) { sn.kind = "tactic"; sn.name = t->name; }
                 if (goal.is_var || goal.id != eq_term_idx_) throw CompileError("rw requires an equality goal", t->loc);
                 if (!try_prove_rw_eq(goal.args[0], goal.args[1], t->name, t->reverse, t->args, t->loc))
                     throw CompileError("rw '" + t->name + "' failed to rewrite " + show_enode(goal.args[0]) + " to " + show_enode(goal.args[1]), t->loc);
                 closed = true;
                 break;
             case TacticStep::Calc:
-                prove_calc(goal, t->calc_steps, t->loc);
+                if (record_sn) sn.kind = "calc";
+                prove_calc(goal, t->calc_steps, t->loc, record_sn ? &sn.children : nullptr, depth + 1);
                 closed = true;
                 break;
             case TacticStep::Ring:
             case TacticStep::NatRing:
             case TacticStep::AcRefl:
+                if (record_sn) sn.kind = "tactic";
                 if (goal.is_var || goal.id != eq_term_idx_)
                     throw CompileError("ring/nat_ring/ac_refl requires an equality goal", t->loc);
                 prove_ring_eq(goal, t->kind, pending_unfolds, t->loc);
                 closed = true;
                 break;
             case TacticStep::NatBin:
+                if (record_sn) sn.kind = "tactic";
                 if (goal.is_var || goal.id != eq_term_idx_)
                     throw CompileError("nat_bin requires an equality goal", t->loc);
                 prove_nat_bin_eq(goal, t->loc);
                 closed = true;
                 break;
             case TacticStep::Induction:
+                if (record_sn) { sn.kind = "induction"; sn.name = t->name; }
                 if (goal.is_var || goal.id != eq_term_idx_)
                     throw CompileError("induction requires an equality goal", t->loc);
-                prove_induction(goal, t->name, t->dummies, t->sub, t->sub2, t->loc);
+                prove_induction(goal, t->name, t->dummies, t->sub, t->sub2, t->loc, record_sn ? &sn.children : nullptr, depth + 1);
                 closed = true;
                 break;
             case TacticStep::DecideFinite:
+                if (record_sn) sn.kind = "tactic";
                 prove_decide_finite(goal, t->loc);
                 closed = true;
                 break;
+            case TacticStep::Linarith:
+                if (record_sn) sn.kind = "tactic";
+                prove_linarith(goal, t->loc);
+                closed = true;
+                break;
+            case TacticStep::OrderedRing:
+                if (record_sn) sn.kind = "tactic";
+                prove_ordered_ring(goal, t->loc);
+                closed = true;
+                break;
+            case TacticStep::FieldSimp:
+                if (record_sn) sn.kind = "tactic";
+                prove_field_simp(goal, t->loc);
+                closed = true;
+                break;
+            }
+            if (record_sn) {
+                sn.ir_end = ir_.size();
+                out_spine->push_back(std::move(sn));
             }
         }
         if (!closed) throw CompileError("proof ended with unsolved goal: " + show_enode(goal), proof_.loc);
@@ -1119,7 +1477,8 @@ private:
     void prove_induction(const ENode& goal, const std::string& var_name,
                          const std::vector<std::string>& dummies,
                          const std::vector<TacticPtr>& base_tacs,
-                         const std::vector<TacticPtr>& step_tacs, SrcLoc loc) {
+                         const std::vector<TacticPtr>& step_tacs, SrcLoc loc,
+                         std::vector<SpineNode>* out_spine = nullptr, int depth = 0) {
         const StmtInfo* ind = find_stmt("nat_ind_eq");
         if (!ind || !eq_refl_ || !eq_symm_ || !eq_trans_)
             throw CompileError("induction requires nat_ind_eq, eq_refl, eq_symm, eq_trans in spec", loc);
@@ -1148,7 +1507,14 @@ private:
         ENode bl_sb = mk_app(sb_id, {k_node, z, lhs_k});
         ENode br_sb = mk_app(sb_id, {k_node, z, rhs_k});
         emit_sb_reduce("sb_nat", z, k_id, lhs_k, loc);
-        prove_goal_with_tactics(mk_app(eq_term_idx_, {bl_sub, br_sub}), base_tacs);
+        if (out_spine) {
+            SpineNode bn; bn.kind = "branch"; bn.name = "base"; bn.statement = show_enode(mk_app(eq_term_idx_, {bl_sub, br_sub}));
+            bn.tactic = summarize_tactics(base_tacs); bn.line = loc.line; bn.depth = depth; bn.ir_start = ir_.size();
+            prove_goal_with_tactics(mk_app(eq_term_idx_, {bl_sub, br_sub}), base_tacs, &bn.children, depth + 1);
+            bn.ir_end = ir_.size(); out_spine->push_back(std::move(bn));
+        } else {
+            prove_goal_with_tactics(mk_app(eq_term_idx_, {bl_sub, br_sub}), base_tacs);
+        }
         emit_apply_stmt(*eq_trans_, {bl_sb, bl_sub, br_sub});
         emit_sb_reduce("sb_nat", z, k_id, rhs_k, loc);
         emit_apply_stmt(*eq_symm_, {br_sb, br_sub});
@@ -1162,7 +1528,15 @@ private:
         ENode sr_sb = mk_app(sb_id, {k_node, sk_node, rhs_k});
         emit_sb_reduce("sb_nat", sk_node, k_id, lhs_k, loc);
         lift_const_to_imp(ih_eq, mk_app(eq_term_idx_, {sl_sb, sl_sub}), loc);
-        prove_eq_imp_tactic(ih_eq, ih_name, sl_sub, sr_sub, step_tacs, loc);
+        if (out_spine) {
+            SpineNode stn; stn.kind = "branch"; stn.name = "step " + k_name + " " + ih_name;
+            stn.statement = show_enode(mk_app(eq_term_idx_, {sl_sub, sr_sub}));
+            stn.tactic = summarize_tactics(step_tacs); stn.line = loc.line; stn.depth = depth; stn.ir_start = ir_.size();
+            prove_eq_imp_tactic(ih_eq, ih_name, sl_sub, sr_sub, step_tacs, loc);
+            stn.ir_end = ir_.size(); out_spine->push_back(std::move(stn));
+        } else {
+            prove_eq_imp_tactic(ih_eq, ih_name, sl_sub, sr_sub, step_tacs, loc);
+        }
         chain_eq_imp(ih_eq, sl_sb, sl_sub, sr_sub, loc);
         emit_sb_reduce("sb_nat", sk_node, k_id, rhs_k, loc);
         emit_apply_stmt(*eq_symm_, {sr_sb, sr_sub});
@@ -2656,6 +3030,1521 @@ private:
         }
         bp.pf_symm(R, cr);
         bp.pf_trans(L, cl, R);
+    }
+
+    // =========================================================================
+    // PILLAR 2: `linarith`, `ordered_ring`, `field_simp`
+    // Pure Layer 1 proof emitters over std/algebra/ordered_{ring,field}.mspec.
+    // Every emitted proof is checked by frozen 17-opcode libmathv-c & libmathv-rs.
+    // =========================================================================
+    struct OrderCfg {
+        RingCfg rc;
+        bool has_field = false;
+        uint32_t le_id = UINT32_MAX, lt_id = UINT32_MAX;
+        uint32_t ne_id = UINT32_MAX, inv_id = UINT32_MAX, div_id = UINT32_MAX;
+        const StmtInfo *ord_refl = nullptr, *ord_trans = nullptr, *ord_eq_le = nullptr;
+        const StmtInfo *ord_le_cong = nullptr, *ord_lt_cong = nullptr;
+        const StmtInfo *ord_add_l = nullptr, *ord_mul_nonneg = nullptr;
+        const StmtInfo *ord_zero_lt_one = nullptr, *ord_lt_imp_le = nullptr;
+        const StmtInfo *ord_lt_trans_l = nullptr, *ord_lt_trans_r = nullptr;
+        const StmtInfo *ord_lt_add_l = nullptr, *ord_lt_mul_pos = nullptr;
+        const StmtInfo *ord_le_of_sub_nonneg = nullptr, *ord_sub_nonneg_of_le = nullptr;
+        const StmtInfo *ord_lt_of_pos_sub = nullptr, *ord_pos_sub_of_lt = nullptr;
+        const StmtInfo *ord_sq_nonneg = nullptr;
+        const StmtInfo *f_mul_inv_r = nullptr, *f_div_def = nullptr;
+        const StmtInfo *f_ne_zero_of_pos = nullptr, *f_ne_zero_of_neg = nullptr;
+        const StmtInfo *f_mul_ne_zero = nullptr, *f_inv_pos = nullptr;
+        const StmtInfo *f_inv_ne_zero = nullptr, *f_ne_symm = nullptr;
+    };
+
+    OrderCfg detect_order_cfg(SrcLoc loc) const {
+        OrderCfg oc;
+        oc.rc = detect_ring_cfg(loc);
+        if (!oc.rc.has_ring) {
+            throw CompileError("linarith/ordered_ring/field_simp require a commutative ring (with neg and sub)", loc);
+        }
+        match_term_id("le", oc.le_id);
+        match_term_id("lt", oc.lt_id);
+        match_term_id("ne", oc.ne_id);
+        match_term_id("inv", oc.inv_id);
+        match_term_id("div", oc.div_id);
+        oc.ord_refl = find_stmt("ord_refl");
+        oc.ord_trans = find_stmt("ord_trans");
+        oc.ord_eq_le = find_stmt("ord_eq_le");
+        oc.ord_le_cong = find_stmt("ord_le_cong");
+        oc.ord_lt_cong = find_stmt("ord_lt_cong");
+        oc.ord_add_l = find_stmt("ord_add_l");
+        oc.ord_mul_nonneg = find_stmt("ord_mul_nonneg");
+        oc.ord_zero_lt_one = find_stmt("ord_zero_lt_one");
+        oc.ord_lt_imp_le = find_stmt("ord_lt_imp_le");
+        oc.ord_lt_trans_l = find_stmt("ord_lt_trans_l");
+        oc.ord_lt_trans_r = find_stmt("ord_lt_trans_r");
+        oc.ord_lt_add_l = find_stmt("ord_lt_add_l");
+        oc.ord_lt_mul_pos = find_stmt("ord_lt_mul_pos");
+        oc.ord_le_of_sub_nonneg = find_stmt("ord_le_of_sub_nonneg");
+        oc.ord_sub_nonneg_of_le = find_stmt("ord_sub_nonneg_of_le");
+        oc.ord_lt_of_pos_sub = find_stmt("ord_lt_of_pos_sub");
+        oc.ord_pos_sub_of_lt = find_stmt("ord_pos_sub_of_lt");
+        oc.ord_sq_nonneg = find_stmt("ord_sq_nonneg");
+        oc.f_mul_inv_r = find_stmt("f_mul_inv_r");
+        oc.f_div_def = find_stmt("f_div_def");
+        oc.f_ne_zero_of_pos = find_stmt("f_ne_zero_of_pos");
+        oc.f_ne_zero_of_neg = find_stmt("f_ne_zero_of_neg");
+        oc.f_mul_ne_zero = find_stmt("f_mul_ne_zero");
+        oc.f_inv_pos = find_stmt("f_inv_pos");
+        oc.f_inv_ne_zero = find_stmt("f_inv_ne_zero");
+        oc.f_ne_symm = find_stmt("f_ne_symm");
+        oc.has_field = (oc.ne_id != UINT32_MAX && oc.inv_id != UINT32_MAX && oc.div_id != UINT32_MAX &&
+                        oc.f_mul_inv_r && oc.f_div_def && oc.f_ne_zero_of_pos && oc.f_mul_ne_zero && oc.f_inv_pos);
+        return oc;
+    }
+
+    void require_order_axioms(const OrderCfg& oc, SrcLoc loc) const {
+        if (oc.le_id == UINT32_MAX || oc.lt_id == UINT32_MAX ||
+            !oc.ord_refl || !oc.ord_trans || !oc.ord_eq_le || !oc.ord_le_cong || !oc.ord_lt_cong ||
+            !oc.ord_add_l || !oc.ord_mul_nonneg || !oc.ord_zero_lt_one || !oc.ord_lt_imp_le ||
+            !oc.ord_lt_trans_l || !oc.ord_lt_trans_r || !oc.ord_lt_add_l || !oc.ord_lt_mul_pos ||
+            !oc.ord_le_of_sub_nonneg || !oc.ord_sub_nonneg_of_le ||
+            !oc.ord_lt_of_pos_sub || !oc.ord_pos_sub_of_lt) {
+            throw CompileError("tactic requires std/algebra/ordered_ring.mspec axioms", loc);
+        }
+    }
+
+    struct BTerm {
+        std::vector<ENode> vars;
+        BigInt coeff;
+    };
+    using BPoly = std::vector<BTerm>;
+
+    static BPoly poly_to_bpoly(const Poly& p) {
+        BPoly bp;
+        for (const auto& t : p) {
+            if (t.coeff == 0) continue;
+            bp.push_back({t.vars, BigInt::from_i64(t.coeff)});
+        }
+        return bp;
+    }
+    static void bpoly_add_term(BPoly& p, const std::vector<ENode>& vars, const BigInt& c) {
+        if (c.is_zero()) return;
+        for (auto it = p.begin(); it != p.end(); ++it) {
+            if (it->vars == vars) {
+                it->coeff = BigInt::add(it->coeff, c);
+                if (it->coeff.is_zero()) p.erase(it);
+                return;
+            }
+            if (vars_less(vars, it->vars)) {
+                p.insert(it, {vars, c});
+                return;
+            }
+        }
+        p.push_back({vars, c});
+    }
+    static BigInt bpoly_get(const BPoly& p, const std::vector<ENode>& vars) {
+        for (const auto& t : p) if (t.vars == vars) return t.coeff;
+        return {};
+    }
+    static BPoly bpoly_scale(const BPoly& p, const BigInt& s) {
+        if (s.is_zero()) return {};
+        BPoly r;
+        for (const auto& t : p) r.push_back({t.vars, BigInt::mul(t.coeff, s)});
+        return r;
+    }
+    static BPoly bpoly_sub(const BPoly& a, const BPoly& b) {
+        BPoly r = a;
+        for (const auto& t : b) bpoly_add_term(r, t.vars, t.coeff.neg());
+        return r;
+    }
+    static BPoly bpoly_mul(const BPoly& a, const BPoly& b) {
+        BPoly r;
+        for (const auto& ta : a) {
+            for (const auto& tb : b) {
+                std::vector<ENode> vs;
+                vs.reserve(ta.vars.size() + tb.vars.size());
+                std::merge(ta.vars.begin(), ta.vars.end(), tb.vars.begin(), tb.vars.end(), std::back_inserter(vs));
+                bpoly_add_term(r, vs, BigInt::mul(ta.coeff, tb.coeff));
+            }
+        }
+        return r;
+    }
+    static bool is_even_vars(const std::vector<ENode>& vs, std::vector<ENode>& half_out) {
+        half_out.clear();
+        if (vs.size() % 2 != 0) return false;
+        for (size_t i = 0; i < vs.size(); i += 2) {
+            if (vs[i] != vs[i + 1]) return false;
+            half_out.push_back(vs[i]);
+        }
+        return true;
+    }
+    static bool divide_vars(const std::vector<ENode>& full, const std::vector<ENode>& m, std::vector<ENode>& out) {
+        out.clear();
+        size_t i = 0, j = 0;
+        while (i < full.size() && j < m.size()) {
+            if (full[i] == m[j]) { i++; j++; }
+            else if (full[i] < m[j]) { out.push_back(full[i++]); }
+            else return false;
+        }
+        if (j != m.size()) return false;
+        while (i < full.size()) out.push_back(full[i++]);
+        return true;
+    }
+    static bool bigint_to_i64_safe(const BigInt& b, int64_t& out) {
+        if (b.is_zero()) { out = 0; return true; }
+        if (b.d.size() > 2) return false;
+        uint64_t mag = uint64_t(b.d[0]) | (b.d.size() == 2 ? (uint64_t(b.d[1]) << 32) : 0ULL);
+        if (mag > uint64_t(INT64_MAX)) return false;
+        out = (b.sign < 0) ? -int64_t(mag) : int64_t(mag);
+        return true;
+    }
+    static bool bpoly_to_poly_safe(const BPoly& bp, Poly& out) {
+        out.clear();
+        for (const auto& t : bp) {
+            if (t.coeff.is_zero()) continue;
+            int64_t v = 0;
+            if (!bigint_to_i64_safe(t.coeff, v) || v > INT64_MAX / 4 || v < INT64_MIN / 4) return false;
+            out.push_back({t.vars, v});
+        }
+        return true;
+    }
+
+    bool eval_poly_pure(const RingCfg& rc, const ENode& e, Poly& out) const {
+        auto add_t = [&](Poly& p, const std::vector<ENode>& vs, int64_t c) {
+            if (c == 0) return true;
+            for (auto it = p.begin(); it != p.end(); ++it) {
+                if (it->vars == vs) {
+                    __int128 s = __int128(it->coeff) + __int128(c);
+                    if (s > INT64_MAX / 8 || s < INT64_MIN / 8) return false;
+                    it->coeff = int64_t(s);
+                    if (it->coeff == 0) p.erase(it);
+                    return true;
+                }
+                if (vars_less(vs, it->vars)) { p.insert(it, {vs, c}); return true; }
+            }
+            p.push_back({vs, c});
+            return true;
+        };
+        auto as_nat = [&](const ENode& n, int64_t& k) {
+            k = 0; ENode cur = n;
+            while (!cur.is_var && cur.id == rc.succ_id && cur.args.size() == 1) { k++; if (k > 2000) return false; cur = cur.args[0]; }
+            return !cur.is_var && cur.id == rc.zero_id && cur.args.empty();
+        };
+        int64_t k = 0;
+        if (!e.is_var && e.id == rc.zero_id && e.args.empty()) { out.clear(); return true; }
+        if (as_nat(e, k)) { out = (k == 0) ? Poly{} : Poly{{{}, k}}; return true; }
+        if (!e.is_var && e.id == rc.succ_id && e.args.size() == 1) {
+            Poly a; if (!eval_poly_pure(rc, e.args[0], a)) return false;
+            out = a; return add_t(out, {}, 1);
+        }
+        if (!e.is_var && e.id == rc.add_id && e.args.size() == 2) {
+            Poly a, b; if (!eval_poly_pure(rc, e.args[0], a) || !eval_poly_pure(rc, e.args[1], b)) return false;
+            out = a; for (const auto& t : b) if (!add_t(out, t.vars, t.coeff)) return false;
+            return true;
+        }
+        if (!e.is_var && e.id == rc.neg_id && e.args.size() == 1) {
+            Poly a; if (!eval_poly_pure(rc, e.args[0], a)) return false;
+            out = a; for (auto& t : out) t.coeff = -t.coeff;
+            return true;
+        }
+        if (!e.is_var && e.id == rc.sub_id && e.args.size() == 2) {
+            Poly a, b; if (!eval_poly_pure(rc, e.args[0], a) || !eval_poly_pure(rc, e.args[1], b)) return false;
+            out = a; for (const auto& t : b) if (!add_t(out, t.vars, -t.coeff)) return false;
+            return true;
+        }
+        if (!e.is_var && e.id == rc.mul_id && e.args.size() == 2) {
+            Poly a, b; if (!eval_poly_pure(rc, e.args[0], a) || !eval_poly_pure(rc, e.args[1], b)) return false;
+            out.clear();
+            for (const auto& ta : a) {
+                for (const auto& tb : b) {
+                    __int128 pr = __int128(ta.coeff) * __int128(tb.coeff);
+                    if (pr > INT64_MAX / 8 || pr < INT64_MIN / 8) return false;
+                    std::vector<ENode> vs;
+                    std::merge(ta.vars.begin(), ta.vars.end(), tb.vars.begin(), tb.vars.end(), std::back_inserter(vs));
+                    if (!add_t(out, vs, int64_t(pr))) return false;
+                }
+            }
+            return true;
+        }
+        if (rc.pow_id != UINT32_MAX && !e.is_var && e.id == rc.pow_id && e.args.size() == 2) {
+            int64_t ex = 0;
+            if (as_nat(e.args[1], ex) && ex >= 0 && ex <= 8) {
+                Poly base; if (!eval_poly_pure(rc, e.args[0], base)) return false;
+                out = {{{}, 1}};
+                for (int64_t i = 0; i < ex; i++) {
+                    Poly nxt;
+                    for (const auto& ta : out) {
+                        for (const auto& tb : base) {
+                            __int128 pr = __int128(ta.coeff) * __int128(tb.coeff);
+                            if (pr > INT64_MAX / 8 || pr < INT64_MIN / 8) return false;
+                            std::vector<ENode> vs;
+                            std::merge(ta.vars.begin(), ta.vars.end(), tb.vars.begin(), tb.vars.end(), std::back_inserter(vs));
+                            if (!add_t(nxt, vs, int64_t(pr))) return false;
+                        }
+                    }
+                    out = std::move(nxt);
+                }
+                return true;
+            }
+        }
+        out = {{{e}, 1}};
+        return true;
+    }
+
+    ENode mk_nat_enode(const RingCfg& rc, int64_t k) const {
+        ENode cur = mk_app(rc.zero_id, {});
+        for (int64_t i = 0; i < k; i++) cur = mk_app(rc.succ_id, {cur});
+        return cur;
+    }
+
+    ENode mk_bpoly_enode(const RingCfg& rc, const BPoly& bp) const {
+        if (bp.empty()) return mk_app(rc.zero_id, {});
+        auto mk_int_node = [&](const BigInt& v) -> ENode {
+            int64_t iv = 0;
+            if (!bigint_to_i64_safe(v.abs(), iv) || iv > 1500) {
+                throw CompileError("SOS coefficient exceeds safe ring literal bound");
+            }
+            ENode pos = mk_nat_enode(rc, iv);
+            return (v.sign < 0) ? mk_app(rc.neg_id, {pos}) : pos;
+        };
+        auto term_node = [&](const BTerm& t) -> ENode {
+            if (t.vars.empty()) return mk_int_node(t.coeff);
+            ENode prod = t.vars[0];
+            for (size_t i = 1; i < t.vars.size(); i++) prod = mk_app(rc.mul_id, {prod, t.vars[i]});
+            if (t.coeff.sign > 0 && t.coeff.d.size() == 1 && t.coeff.d[0] == 1) return prod;
+            if (t.coeff.sign < 0 && t.coeff.d.size() == 1 && t.coeff.d[0] == 1) return mk_app(rc.neg_id, {prod});
+            return mk_app(rc.mul_id, {mk_int_node(t.coeff), prod});
+        };
+        ENode cur = term_node(bp[0]);
+        for (size_t i = 1; i < bp.size(); i++) cur = mk_app(rc.add_id, {cur, term_node(bp[i])});
+        return cur;
+    }
+
+    void emit_ring_eq_pair(const RingCfg& rc, const ENode& l, const ENode& r, SrcLoc loc) {
+        if (l == r) { emit_apply_stmt(*eq_refl_, {l}); return; }
+        RingProver rp(*this, rc, true, loc);
+        Poly pl = rp.norm(l);
+        ENode cl = rp.mk_poly_node(pl);
+        Poly pr = rp.norm(r);
+        ENode cr = rp.mk_poly_node(pr);
+        if (cl != cr) {
+            throw CompileError("internal ring equality mismatch: " + show_enode(l) + " != " + show_enode(r), loc);
+        }
+        rp.pf_symm(r, cr);
+        rp.pf_trans(l, cl, r);
+    }
+
+    void emit_cast_le(const OrderCfg& oc, const ENode& fl, const ENode& fr, const ENode& tl, const ENode& tr, SrcLoc loc) {
+        if (fl == tl && fr == tr) return;
+        uint32_t s_p = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_ring_eq_pair(oc.rc, fl, tl, loc);
+        emit_ring_eq_pair(oc.rc, fr, tr, loc);
+        emit_raw_uvar(OP_LOAD_PROOF, s_p);
+        emit_apply_stmt(*oc.ord_le_cong, {fl, tl, fr, tr});
+    }
+
+    void emit_cast_lt(const OrderCfg& oc, const ENode& fl, const ENode& fr, const ENode& tl, const ENode& tr, SrcLoc loc) {
+        if (fl == tl && fr == tr) return;
+        uint32_t s_p = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_ring_eq_pair(oc.rc, fl, tl, loc);
+        emit_ring_eq_pair(oc.rc, fr, tr, loc);
+        emit_raw_uvar(OP_LOAD_PROOF, s_p);
+        emit_apply_stmt(*oc.ord_lt_cong, {fl, tl, fr, tr});
+    }
+
+    void emit_add_nonneg(const OrderCfg& oc, const ENode& a, const ENode& b, SrcLoc loc) {
+        ENode z = mk_app(oc.rc.zero_id, {});
+        ENode ab = mk_app(oc.rc.add_id, {a, b});
+        uint32_t s_b = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        uint32_t s_a = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_raw_uvar(OP_LOAD_PROOF, s_a);
+        emit_raw_uvar(OP_LOAD_PROOF, s_b);
+        emit_apply_stmt(*oc.ord_add_l, {z, b, a});
+        emit_cast_le(oc, mk_app(oc.rc.add_id, {a, z}), ab, a, ab, loc);
+        emit_apply_stmt(*oc.ord_trans, {z, a, ab});
+    }
+
+    void emit_pos_add_nonneg(const OrderCfg& oc, const ENode& a, const ENode& b, SrcLoc loc) {
+        ENode z = mk_app(oc.rc.zero_id, {});
+        ENode ab = mk_app(oc.rc.add_id, {a, b});
+        uint32_t s_b = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        uint32_t s_a = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_raw_uvar(OP_LOAD_PROOF, s_a);
+        emit_raw_uvar(OP_LOAD_PROOF, s_b);
+        emit_apply_stmt(*oc.ord_add_l, {z, b, a});
+        emit_cast_le(oc, mk_app(oc.rc.add_id, {a, z}), ab, a, ab, loc);
+        emit_apply_stmt(*oc.ord_lt_trans_l, {z, a, ab});
+    }
+
+    void emit_nonneg_add_pos(const OrderCfg& oc, const ENode& a, const ENode& b, SrcLoc loc) {
+        ENode z = mk_app(oc.rc.zero_id, {});
+        ENode ab = mk_app(oc.rc.add_id, {a, b});
+        uint32_t s_b = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        uint32_t s_a = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_raw_uvar(OP_LOAD_PROOF, s_a);
+        emit_raw_uvar(OP_LOAD_PROOF, s_b);
+        emit_apply_stmt(*oc.ord_lt_add_l, {z, b, a});
+        emit_cast_lt(oc, mk_app(oc.rc.add_id, {a, z}), ab, a, ab, loc);
+        emit_apply_stmt(*oc.ord_lt_trans_r, {z, a, ab});
+    }
+
+    void emit_pos_add_pos(const OrderCfg& oc, const ENode& a, const ENode& b, SrcLoc loc) {
+        ENode z = mk_app(oc.rc.zero_id, {});
+        emit_apply_stmt(*oc.ord_lt_imp_le, {z, b});
+        emit_pos_add_nonneg(oc, a, b, loc);
+    }
+
+    void emit_pos_int(const OrderCfg& oc, int64_t k, SrcLoc loc) {
+        if (k <= 0) throw CompileError("internal error: emit_pos_int requires k > 0", loc);
+        ENode z = mk_app(oc.rc.zero_id, {});
+        if (k == 1) { emit_apply_stmt(*oc.ord_zero_lt_one, {}); return; }
+        int64_t q = k / 2;
+        emit_pos_int(oc, q, loc);
+        uint32_t s_q = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        ENode qn = mk_nat_enode(oc.rc, q);
+        emit_raw_uvar(OP_LOAD_PROOF, s_q);
+        emit_raw_uvar(OP_LOAD_PROOF, s_q);
+        emit_pos_add_pos(oc, qn, qn, loc);
+        if (k % 2 == 0) {
+            emit_cast_lt(oc, z, mk_app(oc.rc.add_id, {qn, qn}), z, mk_nat_enode(oc.rc, k), loc);
+        } else {
+            ENode one = mk_nat_enode(oc.rc, 1);
+            emit_apply_stmt(*oc.ord_zero_lt_one, {});
+            emit_pos_add_pos(oc, mk_app(oc.rc.add_id, {qn, qn}), one, loc);
+            emit_cast_lt(oc, z, mk_app(oc.rc.add_id, {mk_app(oc.rc.add_id, {qn, qn}), one}), z, mk_nat_enode(oc.rc, k), loc);
+        }
+    }
+
+    void emit_nonneg_int(const OrderCfg& oc, int64_t k, SrcLoc loc) {
+        ENode z = mk_app(oc.rc.zero_id, {});
+        if (k == 0) { emit_apply_stmt(*oc.ord_refl, {z}); return; }
+        emit_pos_int(oc, k, loc);
+        emit_apply_stmt(*oc.ord_lt_imp_le, {z, mk_nat_enode(oc.rc, k)});
+    }
+
+    void emit_scale_sign(const OrderCfg& oc, int64_t k, const ENode& a, bool strict, SrcLoc loc) {
+        ENode kn = mk_nat_enode(oc.rc, k);
+        if (strict) {
+            emit_pos_int(oc, k, loc);
+            uint32_t s_k = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            uint32_t s_a = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            emit_raw_uvar(OP_LOAD_PROOF, s_k);
+            emit_raw_uvar(OP_LOAD_PROOF, s_a);
+            emit_apply_stmt(*oc.ord_lt_mul_pos, {kn, a});
+        } else {
+            emit_nonneg_int(oc, k, loc);
+            uint32_t s_k = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            uint32_t s_a = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            emit_raw_uvar(OP_LOAD_PROOF, s_k);
+            emit_raw_uvar(OP_LOAD_PROOF, s_a);
+            emit_apply_stmt(*oc.ord_mul_nonneg, {kn, a});
+        }
+    }
+
+    void emit_cancel_pos_factor_int(const OrderCfg& oc, int64_t D, const ENode& target, bool strict, SrcLoc loc) {
+        if (D == 1) return;
+        if (!oc.has_field) {
+            throw CompileError("proof requires rational scaling factor 1/" + std::to_string(D) +
+                               "; import std/algebra/ordered_field.mspec", loc);
+        }
+        ENode z = mk_app(oc.rc.zero_id, {});
+        ENode Dn = mk_nat_enode(oc.rc, D);
+        ENode invD = mk_app(oc.inv_id, {Dn});
+        ENode Dt = mk_app(oc.rc.mul_id, {Dn, target});
+        uint32_t s_dt = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_pos_int(oc, D, loc);
+        uint32_t s_dpos = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_raw_uvar(OP_LOAD_PROOF, s_dpos);
+        emit_apply_stmt(*oc.f_inv_pos, {Dn});
+        if (!strict) emit_apply_stmt(*oc.ord_lt_imp_le, {z, invD});
+        emit_raw_uvar(OP_LOAD_PROOF, s_dt);
+        if (strict) emit_apply_stmt(*oc.ord_lt_mul_pos, {invD, Dt});
+        else emit_apply_stmt(*oc.ord_mul_nonneg, {invD, Dt});
+        uint32_t s_res = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_raw_uvar(OP_LOAD_PROOF, s_dpos);
+        emit_apply_stmt(*oc.f_ne_zero_of_pos, {Dn});
+        emit_apply_stmt(*oc.f_mul_inv_r, {Dn});
+        ENode d_inv = mk_app(oc.rc.mul_id, {Dn, invD});
+        ENode one = mk_nat_enode(oc.rc, 1);
+        emit_ring_eq_pair(oc.rc, mk_app(oc.rc.mul_id, {invD, Dt}), mk_app(oc.rc.mul_id, {d_inv, target}), loc);
+        uint32_t s_eq1 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_apply_stmt(*eq_refl_, {target});
+        emit_apply_stmt(*oc.rc.cg_mul, {d_inv, one, target, target});
+        emit_ring_eq_pair(oc.rc, mk_app(oc.rc.mul_id, {one, target}), target, loc);
+        emit_apply_stmt(*eq_trans_, {mk_app(oc.rc.mul_id, {d_inv, target}), mk_app(oc.rc.mul_id, {one, target}), target});
+        uint32_t s_eq2 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_raw_uvar(OP_LOAD_PROOF, s_eq1);
+        emit_raw_uvar(OP_LOAD_PROOF, s_eq2);
+        emit_apply_stmt(*eq_trans_, {mk_app(oc.rc.mul_id, {invD, Dt}), mk_app(oc.rc.mul_id, {d_inv, target}), target});
+        uint32_t s_eqt = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_apply_stmt(*eq_refl_, {z});
+        emit_raw_uvar(OP_LOAD_PROOF, s_eqt);
+        emit_raw_uvar(OP_LOAD_PROOF, s_res);
+        if (strict) emit_apply_stmt(*oc.ord_lt_cong, {z, z, mk_app(oc.rc.mul_id, {invD, Dt}), target});
+        else emit_apply_stmt(*oc.ord_le_cong, {z, z, mk_app(oc.rc.mul_id, {invD, Dt}), target});
+    }
+
+    static bool solve_farkas_simplex(const std::vector<Poly>& res,
+                                     const std::vector<bool>& is_strict,
+                                     const Poly& target,
+                                     bool target_strict,
+                                     BigRat& out_c0,
+                                     std::vector<BigRat>& out_c) {
+        size_t m = res.size();
+        std::vector<std::vector<ENode>> monos;
+        monos.push_back({});
+        auto reg_mono = [&](const std::vector<ENode>& vs) {
+            if (vs.empty()) return size_t(0);
+            for (size_t i = 1; i < monos.size(); i++) if (monos[i] == vs) return i;
+            monos.push_back(vs);
+            return monos.size() - 1;
+        };
+        for (const auto& t : target) reg_mono(t.vars);
+        for (const auto& p : res) for (const auto& t : p) reg_mono(t.vars);
+
+        size_t n_rows = monos.size();
+        size_t n_real = 1 + m;
+        BigRat zero = BigRat::make(BigInt::from_i64(0), BigInt::from_i64(1));
+        BigRat one  = BigRat::make(BigInt::from_i64(1), BigInt::from_i64(1));
+        BigRat neg1 = BigRat::make(BigInt::from_i64(-1), BigInt::from_i64(1));
+
+        std::vector<std::vector<BigRat>> A(n_rows, std::vector<BigRat>(n_real, zero));
+        std::vector<BigRat> b(n_rows, zero);
+        A[0][0] = one;
+        for (const auto& t : target) b[reg_mono(t.vars)] = BigRat::make(BigInt::from_i64(t.coeff), BigInt::from_i64(1));
+        for (size_t i = 0; i < m; i++) {
+            for (const auto& t : res[i]) {
+                A[reg_mono(t.vars)][1 + i] = BigRat::make(BigInt::from_i64(t.coeff), BigInt::from_i64(1));
+            }
+        }
+        for (size_t r = 0; r < n_rows; r++) {
+            if (b[r].num.sign < 0) {
+                b[r] = BigRat::mul(b[r], neg1);
+                for (size_t c = 0; c < n_real; c++) A[r][c] = BigRat::mul(A[r][c], neg1);
+            }
+        }
+        std::vector<size_t> basis(n_rows, 0);
+        size_t n_cols = n_real;
+        for (size_t r = 0; r < n_rows; r++) {
+            if (r == 0 && BigRat::cmp(A[0][0], one) == 0) {
+                basis[0] = 0;
+            } else {
+                for (size_t rr = 0; rr < n_rows; rr++) A[rr].push_back(rr == r ? one : zero);
+                basis[r] = n_cols++;
+            }
+        }
+
+        auto pivot = [&](size_t pr, size_t pc) {
+            BigRat piv = A[pr][pc];
+            for (size_t c = 0; c < n_cols; c++) A[pr][c] = BigRat::div(A[pr][c], piv);
+            b[pr] = BigRat::div(b[pr], piv);
+            for (size_t r = 0; r < n_rows; r++) {
+                if (r == pr) continue;
+                BigRat f = A[r][pc];
+                if (f.num.is_zero()) continue;
+                for (size_t c = 0; c < n_cols; c++) A[r][c] = BigRat::sub(A[r][c], BigRat::mul(f, A[pr][c]));
+                b[r] = BigRat::sub(b[r], BigRat::mul(f, b[pr]));
+            }
+            basis[pr] = pc;
+        };
+
+        auto run_simplex_max = [&](const std::vector<BigRat>& obj, size_t max_col, int max_iters, bool stop_on_pos) -> bool {
+            for (int it = 0; it < max_iters; it++) {
+                if (stop_on_pos) {
+                    BigRat val = zero;
+                    for (size_t r = 0; r < n_rows; r++) val = BigRat::add(val, BigRat::mul(obj[basis[r]], b[r]));
+                    if (val.num.sign > 0 && !val.num.is_zero()) return true;
+                }
+                size_t enter = n_cols;
+                for (size_t c = 0; c < max_col; c++) {
+                    BigRat zc = zero;
+                    for (size_t r = 0; r < n_rows; r++) zc = BigRat::add(zc, BigRat::mul(obj[basis[r]], A[r][c]));
+                    BigRat rc = BigRat::sub(obj[c], zc);
+                    if (rc.num.sign > 0 && !rc.num.is_zero()) { enter = c; break; }
+                }
+                if (enter == n_cols) return false;
+                size_t leave = n_rows;
+                BigRat best_ratio = zero;
+                for (size_t r = 0; r < n_rows; r++) {
+                    if (A[r][enter].num.sign <= 0 || A[r][enter].num.is_zero()) continue;
+                    BigRat ratio = BigRat::div(b[r], A[r][enter]);
+                    if (leave == n_rows || BigRat::cmp(ratio, best_ratio) < 0 ||
+                        (BigRat::cmp(ratio, best_ratio) == 0 && basis[r] < basis[leave])) {
+                        leave = r; best_ratio = ratio;
+                    }
+                }
+                if (leave == n_rows) return stop_on_pos;
+                pivot(leave, enter);
+            }
+            return false;
+        };
+
+        if (n_cols > n_real) {
+            std::vector<BigRat> obj1(n_cols, zero);
+            for (size_t c = n_real; c < n_cols; c++) obj1[c] = neg1;
+            run_simplex_max(obj1, n_cols, 4000, false);
+            for (size_t r = 0; r < n_rows; r++) {
+                if (basis[r] >= n_real && !b[r].num.is_zero()) return false;
+            }
+            for (size_t r = 0; r < n_rows; r++) {
+                if (basis[r] >= n_real) {
+                    for (size_t c = 0; c < n_real; c++) {
+                        if (!A[r][c].num.is_zero()) { pivot(r, c); break; }
+                    }
+                }
+            }
+        }
+
+        auto check_strict_now = [&]() {
+            for (size_t r = 0; r < n_rows; r++) {
+                if (basis[r] == 0 && b[r].num.sign > 0 && !b[r].num.is_zero()) return true;
+                if (basis[r] >= 1 && basis[r] < n_real && is_strict[basis[r] - 1] &&
+                    b[r].num.sign > 0 && !b[r].num.is_zero()) return true;
+            }
+            return false;
+        };
+        if (target_strict && !check_strict_now()) {
+            std::vector<BigRat> obj2(n_cols, zero);
+            obj2[0] = one;
+            for (size_t i = 0; i < m; i++) if (is_strict[i]) obj2[1 + i] = one;
+            run_simplex_max(obj2, n_real, 2000, true);
+            if (!check_strict_now()) {
+                for (size_t c = 0; c < n_real; c++) {
+                    BigRat zc = zero;
+                    for (size_t r = 0; r < n_rows; r++) zc = BigRat::add(zc, BigRat::mul(obj2[basis[r]], A[r][c]));
+                    BigRat rc = BigRat::sub(obj2[c], zc);
+                    if (rc.num.sign > 0 && !rc.num.is_zero()) {
+                        bool all_ok = true;
+                        for (size_t r = 0; r < n_rows; r++) {
+                            if (BigRat::cmp(b[r], A[r][c]) < 0) { all_ok = false; break; }
+                        }
+                        if (all_ok) {
+                            out_c0 = zero; out_c.assign(m, zero);
+                            if (c == 0) out_c0 = one; else out_c[c - 1] = one;
+                            for (size_t r = 0; r < n_rows; r++) {
+                                if (basis[r] >= n_real) continue;
+                                BigRat v = BigRat::sub(b[r], A[r][c]);
+                                if (basis[r] == 0) out_c0 = v; else out_c[basis[r] - 1] = v;
+                            }
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+        }
+
+        out_c0 = zero;
+        out_c.assign(m, zero);
+        for (size_t r = 0; r < n_rows; r++) {
+            if (basis[r] >= n_real) continue;
+            if (basis[r] == 0) out_c0 = b[r];
+            else out_c[basis[r] - 1] = b[r];
+        }
+        if (out_c0.num.sign < 0) return false;
+        for (size_t i = 0; i < m; i++) if (out_c[i].num.sign < 0) return false;
+        if (target_strict) {
+            bool has_pos = (out_c0.num.sign > 0 && !out_c0.num.is_zero());
+            for (size_t i = 0; i < m; i++) {
+                if (is_strict[i] && out_c[i].num.sign > 0 && !out_c[i].num.is_zero()) { has_pos = true; break; }
+            }
+            if (!has_pos) return false;
+        }
+        return true;
+    }
+
+    struct OrderHyp {
+        std::string name;
+        ENode expr;
+        bool is_eq = false;
+        bool is_strict = false;
+        ENode lhs, rhs;
+        Poly residual;
+    };
+
+    std::vector<OrderHyp> collect_order_hyps(const OrderCfg& oc) const {
+        std::vector<OrderHyp> out;
+        auto push_prop = [&](const std::string& nm, const ENode& e) {
+            if (e.is_var || e.args.size() != 2) return;
+            if (e.id == oc.le_id || e.id == oc.lt_id) {
+                Poly pl, pr;
+                if (!eval_poly_pure(oc.rc, e.args[0], pl) || !eval_poly_pure(oc.rc, e.args[1], pr)) return;
+                BPoly res = bpoly_sub(poly_to_bpoly(pr), poly_to_bpoly(pl));
+                Poly rp; if (!bpoly_to_poly_safe(res, rp)) return;
+                out.push_back({nm, e, false, e.id == oc.lt_id, e.args[0], e.args[1], std::move(rp)});
+            } else if (e.id == eq_term_idx_) {
+                Poly pl, pr;
+                if (!eval_poly_pure(oc.rc, e.args[0], pl) || !eval_poly_pure(oc.rc, e.args[1], pr)) return;
+                BPoly r1 = bpoly_sub(poly_to_bpoly(pr), poly_to_bpoly(pl));
+                BPoly r2 = bpoly_sub(poly_to_bpoly(pl), poly_to_bpoly(pr));
+                Poly rp1, rp2;
+                if (bpoly_to_poly_safe(r1, rp1)) out.push_back({nm, e, true, false, e.args[0], e.args[1], std::move(rp1)});
+                if (bpoly_to_poly_safe(r2, rp2)) out.push_back({nm, e, true, false, e.args[1], e.args[0], std::move(rp2)});
+            }
+        };
+        for (const auto& [nm, hi] : hyp_map_) push_prop(nm, hi.expr);
+        for (const auto& [nm, hi] : have_map_) push_prop(nm, hi.expr);
+        return out;
+    }
+
+    bool try_prove_linarith_core(const OrderCfg& oc, const ENode& goal, SrcLoc loc, std::string* fail_msg) {
+        if (goal.is_var || (goal.id != oc.le_id && goal.id != oc.lt_id)) {
+            if (fail_msg) *fail_msg = "linarith requires a <= or < goal";
+            return false;
+        }
+        bool strict = (goal.id == oc.lt_id);
+        ENode L = goal.args[0], R = goal.args[1];
+        Poly pl, pr;
+        if (!eval_poly_pure(oc.rc, L, pl) || !eval_poly_pure(oc.rc, R, pr)) {
+            if (fail_msg) *fail_msg = "linarith failed: goal polynomial overflowed safe bounds";
+            return false;
+        }
+        Poly target;
+        if (!bpoly_to_poly_safe(bpoly_sub(poly_to_bpoly(pr), poly_to_bpoly(pl)), target)) {
+            if (fail_msg) *fail_msg = "linarith failed: residual polynomial overflowed";
+            return false;
+        }
+        auto hyps = collect_order_hyps(oc);
+        std::vector<Poly> res_p;
+        std::vector<bool> res_s;
+        for (const auto& h : hyps) { res_p.push_back(h.residual); res_s.push_back(h.is_strict); }
+
+        BigRat c0;
+        std::vector<BigRat> cs;
+        if (!solve_farkas_simplex(res_p, res_s, target, strict, c0, cs)) {
+            if (fail_msg) *fail_msg = "linarith failed: goal is not implied by a nonnegative linear combination of hypotheses";
+            return false;
+        }
+        BigInt D = c0.den;
+        for (const auto& ci : cs) {
+            if (!ci.num.is_zero()) D = BigInt::mul(BigInt::div(D, BigInt::gcd(D, ci.den)), ci.den);
+        }
+        int64_t D_i = 0;
+        if (!bigint_to_i64_safe(D, D_i) || D_i <= 0) {
+            if (fail_msg) *fail_msg = "linarith failed: scaling denominator overflowed";
+            return false;
+        }
+        if (D_i > 1 && !oc.has_field) {
+            if (fail_msg) *fail_msg = "linarith found rational certificate requiring scaling factor D=" +
+                                      std::to_string(D_i) + "; import std/algebra/ordered_field.mspec";
+            return false;
+        }
+        int64_t k0 = 0;
+        if (!bigint_to_i64_safe(BigInt::mul(c0.num, BigInt::div(D, c0.den)), k0) || k0 < 0) {
+            if (fail_msg) *fail_msg = "linarith failed: constant weight overflowed";
+            return false;
+        }
+        std::vector<int64_t> ks(cs.size(), 0);
+        for (size_t i = 0; i < cs.size(); i++) {
+            if (!bigint_to_i64_safe(BigInt::mul(cs[i].num, BigInt::div(D, cs[i].den)), ks[i]) || ks[i] < 0) {
+                if (fail_msg) *fail_msg = "linarith failed: hypothesis weight overflowed";
+                return false;
+            }
+        }
+        ENode z = mk_app(oc.rc.zero_id, {});
+        bool have_acc = false;
+        ENode acc_e = z;
+        bool acc_strict = false;
+        auto push_term = [&](const ENode& te, bool t_strict) {
+            if (!have_acc) { have_acc = true; acc_e = te; acc_strict = t_strict; return; }
+            if (acc_strict && t_strict) emit_pos_add_pos(oc, acc_e, te, loc);
+            else if (acc_strict && !t_strict) emit_pos_add_nonneg(oc, acc_e, te, loc);
+            else if (!acc_strict && t_strict) emit_nonneg_add_pos(oc, acc_e, te, loc);
+            else emit_add_nonneg(oc, acc_e, te, loc);
+            acc_e = mk_app(oc.rc.add_id, {acc_e, te});
+            acc_strict = acc_strict || t_strict;
+        };
+        if (k0 > 0) {
+            if (strict && !have_acc) { emit_pos_int(oc, k0, loc); push_term(mk_nat_enode(oc.rc, k0), true); }
+            else { emit_nonneg_int(oc, k0, loc); push_term(mk_nat_enode(oc.rc, k0), false); }
+        }
+        for (size_t i = 0; i < hyps.size(); i++) {
+            if (ks[i] == 0) continue;
+            const auto& h = hyps[i];
+            ENode ref_out;
+            emit_proof_ref(h.name, ref_out);
+            ENode rdiff = mk_app(oc.rc.sub_id, {h.rhs, h.lhs});
+            if (h.is_eq) {
+                if (ref_out.args[0] != h.lhs) emit_apply_stmt(*eq_symm_, {ref_out.args[0], ref_out.args[1]});
+                emit_apply_stmt(*oc.ord_eq_le, {h.lhs, h.rhs});
+                emit_apply_stmt(*oc.ord_sub_nonneg_of_le, {h.lhs, h.rhs});
+            } else if (h.is_strict) {
+                emit_apply_stmt(*oc.ord_pos_sub_of_lt, {h.lhs, h.rhs});
+            } else {
+                emit_apply_stmt(*oc.ord_sub_nonneg_of_le, {h.lhs, h.rhs});
+            }
+            if (ks[i] == 1) {
+                push_term(rdiff, h.is_strict);
+            } else {
+                emit_scale_sign(oc, ks[i], rdiff, h.is_strict, loc);
+                push_term(mk_app(oc.rc.mul_id, {mk_nat_enode(oc.rc, ks[i]), rdiff}), h.is_strict);
+            }
+        }
+        if (!have_acc) {
+            if (strict) { if (fail_msg) *fail_msg = "linarith missing strict positivity witness"; return false; }
+            emit_apply_stmt(*oc.ord_refl, {z});
+            acc_e = z;
+        }
+        ENode target_e = mk_app(oc.rc.sub_id, {R, L});
+        ENode D_target = (D_i == 1) ? target_e : mk_app(oc.rc.mul_id, {mk_nat_enode(oc.rc, D_i), target_e});
+        if (strict) {
+            if (!acc_strict) throw CompileError("linarith missing strict positivity witness", loc);
+            emit_cast_lt(oc, z, acc_e, z, D_target, loc);
+            emit_cancel_pos_factor_int(oc, D_i, target_e, true, loc);
+            emit_apply_stmt(*oc.ord_lt_of_pos_sub, {L, R});
+        } else {
+            if (acc_strict) emit_apply_stmt(*oc.ord_lt_imp_le, {z, acc_e});
+            emit_cast_le(oc, z, acc_e, z, D_target, loc);
+            emit_cancel_pos_factor_int(oc, D_i, target_e, false, loc);
+            emit_apply_stmt(*oc.ord_le_of_sub_nonneg, {L, R});
+        }
+        return true;
+    }
+
+    void prove_linarith(const ENode& goal, SrcLoc loc) {
+        OrderCfg oc = detect_order_cfg(loc);
+        require_order_axioms(oc, loc);
+        std::string err;
+        if (!try_prove_linarith_core(oc, goal, loc, &err)) throw CompileError(err, loc);
+    }
+
+    struct SosTerm { BigInt weight; BPoly q; };
+    struct SosCert { BigInt scale_D; BigInt c0; std::vector<SosTerm> terms; };
+
+    static bool try_sos_pairwise_int(BPoly cur, std::vector<SosTerm>& terms, BigInt& c0) {
+        for (int iter = 0; iter < 16; iter++) {
+            bool peeled = false;
+            for (const auto& t : cur) {
+                if (t.vars.empty() || t.coeff.is_zero()) continue;
+                std::vector<ENode> dummy;
+                if (is_even_vars(t.vars, dummy)) continue;
+                size_t sz = t.vars.size();
+                if (sz % 2 != 0) continue;
+                BigInt two = BigInt::from_i64(2);
+                auto [q2, r2] = BigInt::divmod_abs(t.coeff, two);
+                if (!r2.is_zero()) continue;
+                BigInt mag = q2.abs();
+                uint64_t total_masks = (sz <= 12) ? (1ULL << sz) : 0;
+                for (uint64_t mask = 1; mask < total_masks; mask++) {
+                    std::vector<ENode> m1, m2;
+                    for (size_t b = 0; b < sz; b++) {
+                        if ((mask >> b) & 1ULL) m1.push_back(t.vars[b]);
+                        else m2.push_back(t.vars[b]);
+                    }
+                    if (m1 == m2) continue;
+                    std::vector<ENode> s1, s2;
+                    std::merge(m1.begin(), m1.end(), m1.begin(), m1.end(), std::back_inserter(s1));
+                    std::merge(m2.begin(), m2.end(), m2.begin(), m2.end(), std::back_inserter(s2));
+                    BigInt c1 = bpoly_get(cur, s1), c2 = bpoly_get(cur, s2);
+                    if (c1.sign > 0 && BigInt::cmp(c1, mag) >= 0 && c2.sign > 0 && BigInt::cmp(c2, mag) >= 0) {
+                        BPoly q;
+                        bpoly_add_term(q, m1, BigInt::from_i64(1));
+                        bpoly_add_term(q, m2, t.coeff.sign < 0 ? BigInt::from_i64(-1) : BigInt::from_i64(1));
+                        BPoly sq = bpoly_scale(bpoly_mul(q, q), mag);
+                        cur = bpoly_sub(cur, sq);
+                        terms.push_back({mag, std::move(q)});
+                        peeled = true;
+                        break;
+                    }
+                }
+                if (peeled) break;
+            }
+            if (!peeled) break;
+        }
+        BigInt rem_c = BigInt::from_i64(0);
+        for (const auto& t : cur) {
+            if (t.vars.empty()) {
+                if (t.coeff.sign < 0) return false;
+                rem_c = t.coeff;
+                continue;
+            }
+            std::vector<ENode> half;
+            if (!is_even_vars(t.vars, half) || t.coeff.sign < 0) return false;
+            BPoly q; bpoly_add_term(q, half, BigInt::from_i64(1));
+            terms.push_back({t.coeff, std::move(q)});
+        }
+        c0 = rem_c;
+        return true;
+    }
+
+    static bool try_sos_decompose(const BPoly& poly, bool strict, bool allow_scale, SosCert& out) {
+        out.scale_D = BigInt::from_i64(1);
+        out.c0 = BigInt::from_i64(0);
+        out.terms.clear();
+        if (poly.empty()) return !strict;
+        {
+            std::vector<SosTerm> pt;
+            BigInt pc0;
+            if (try_sos_pairwise_int(poly, pt, pc0)) {
+                if (!strict || (!pc0.is_zero() && pc0.sign > 0)) {
+                    out.scale_D = BigInt::from_i64(1);
+                    out.c0 = pc0;
+                    out.terms = std::move(pt);
+                    return true;
+                }
+            }
+        }
+        BPoly cur = poly;
+        BigInt total_D = BigInt::from_i64(1);
+        std::vector<SosTerm> terms;
+        for (int iter = 0; iter < 12; iter++) {
+            if (cur.empty()) break;
+            if (cur.size() == 1 && cur[0].vars.empty()) break;
+            int best_idx = -1;
+            std::vector<ENode> best_m;
+            for (int i = int(cur.size()) - 1; i >= 0; i--) {
+                if (cur[i].vars.empty() || cur[i].coeff.sign <= 0) continue;
+                std::vector<ENode> half;
+                if (is_even_vars(cur[i].vars, half)) {
+                    best_idx = i; best_m = std::move(half); break;
+                }
+            }
+            if (best_idx < 0) return false;
+            BigInt a = cur[size_t(best_idx)].coeff;
+            BigInt two_a = BigInt::mul(BigInt::from_i64(2), a);
+            BPoly q_raw;
+            bpoly_add_term(q_raw, best_m, two_a);
+            for (size_t i = 0; i < cur.size(); i++) {
+                if (int(i) == best_idx) continue;
+                std::vector<ENode> other;
+                if (divide_vars(cur[i].vars, best_m, other)) {
+                    bpoly_add_term(q_raw, other, cur[i].coeff);
+                }
+            }
+            BigInt g = two_a.abs();
+            for (const auto& t : q_raw) g = BigInt::gcd(g, t.coeff);
+            BPoly q;
+            for (const auto& t : q_raw) bpoly_add_term(q, t.vars, BigInt::div(t.coeff, g));
+            BigInt num_w = BigInt::mul(g, g);
+            BigInt den_s = BigInt::mul(BigInt::from_i64(4), a);
+            BigInt gs = BigInt::gcd(num_w, den_s);
+            BigInt w_q = BigInt::div(num_w, gs);
+            BigInt s_q = BigInt::div(den_s, gs);
+            if (!allow_scale && !(s_q.d.size() == 1 && s_q.d[0] == 1)) return false;
+            if (!(s_q.d.size() == 1 && s_q.d[0] == 1)) {
+                total_D = BigInt::mul(total_D, s_q);
+                for (auto& st : terms) st.weight = BigInt::mul(st.weight, s_q);
+                cur = bpoly_scale(cur, s_q);
+            }
+            cur = bpoly_sub(cur, bpoly_scale(bpoly_mul(q, q), w_q));
+            terms.push_back({w_q, std::move(q)});
+        }
+        BigInt c0 = BigInt::from_i64(0);
+        if (!cur.empty()) {
+            if (cur.size() != 1 || !cur[0].vars.empty() || cur[0].coeff.sign < 0) return false;
+            c0 = cur[0].coeff;
+        }
+        if (strict && (c0.is_zero() || c0.sign <= 0)) return false;
+        out.scale_D = total_D;
+        out.c0 = c0;
+        out.terms = std::move(terms);
+        return true;
+    }
+
+    bool try_prove_sos_nonneg(const OrderCfg& oc, const ENode& expr, bool strict, SrcLoc loc, std::string* fail_msg) {
+        if (!oc.ord_sq_nonneg) {
+            if (fail_msg) *fail_msg = "ordered_ring requires ord_sq_nonneg in spec";
+            return false;
+        }
+        Poly p;
+        if (!eval_poly_pure(oc.rc, expr, p)) {
+            if (fail_msg) *fail_msg = "ordered_ring failed: polynomial overflowed safe bounds";
+            return false;
+        }
+        SosCert cert;
+        if (!try_sos_decompose(poly_to_bpoly(p), strict, oc.has_field, cert)) {
+            if (fail_msg) *fail_msg = "ordered_ring failed: could not decompose residual as a nonnegative sum of squares" +
+                                      std::string(oc.has_field ? "" : " (note: fractional scaling requires ordered_field.mspec)");
+            return false;
+        }
+        int64_t D_i = 0, c0_i = 0;
+        if (!bigint_to_i64_safe(cert.scale_D, D_i) || D_i <= 0 ||
+            !bigint_to_i64_safe(cert.c0, c0_i) || c0_i < 0) {
+            if (fail_msg) *fail_msg = "ordered_ring failed: SOS certificate coefficients overflowed";
+            return false;
+        }
+        if (D_i > 1 && !oc.has_field) {
+            if (fail_msg) *fail_msg = "ordered_ring requires scaling factor D=" + std::to_string(D_i) +
+                                      "; import std/algebra/ordered_field.mspec";
+            return false;
+        }
+        ENode z = mk_app(oc.rc.zero_id, {});
+        bool have_acc = false;
+        ENode acc_e = z;
+        bool acc_strict = false;
+        auto push_sos_term = [&](const ENode& te, bool t_strict) {
+            if (!have_acc) { have_acc = true; acc_e = te; acc_strict = t_strict; return; }
+            if (acc_strict && t_strict) emit_pos_add_pos(oc, acc_e, te, loc);
+            else if (acc_strict && !t_strict) emit_pos_add_nonneg(oc, acc_e, te, loc);
+            else if (!acc_strict && t_strict) emit_nonneg_add_pos(oc, acc_e, te, loc);
+            else emit_add_nonneg(oc, acc_e, te, loc);
+            acc_e = mk_app(oc.rc.add_id, {acc_e, te});
+            acc_strict = acc_strict || t_strict;
+        };
+        if (c0_i > 0) {
+            if (strict) { emit_pos_int(oc, c0_i, loc); push_sos_term(mk_nat_enode(oc.rc, c0_i), true); }
+            else { emit_nonneg_int(oc, c0_i, loc); push_sos_term(mk_nat_enode(oc.rc, c0_i), false); }
+        }
+        for (const auto& st : cert.terms) {
+            int64_t wi = 0;
+            if (!bigint_to_i64_safe(st.weight, wi) || wi <= 0) {
+                if (fail_msg) *fail_msg = "ordered_ring failed: SOS weight overflowed";
+                return false;
+            }
+            ENode qn = mk_bpoly_enode(oc.rc, st.q);
+            ENode sq = mk_app(oc.rc.mul_id, {qn, qn});
+            emit_apply_stmt(*oc.ord_sq_nonneg, {qn});
+            if (wi == 1) {
+                push_sos_term(sq, false);
+            } else {
+                emit_scale_sign(oc, wi, sq, false, loc);
+                push_sos_term(mk_app(oc.rc.mul_id, {mk_nat_enode(oc.rc, wi), sq}), false);
+            }
+        }
+        if (!have_acc) {
+            if (strict) { if (fail_msg) *fail_msg = "ordered_ring strict goal needs positive constant term"; return false; }
+            emit_apply_stmt(*oc.ord_refl, {z});
+            acc_e = z;
+        }
+        ENode D_expr = (D_i == 1) ? expr : mk_app(oc.rc.mul_id, {mk_nat_enode(oc.rc, D_i), expr});
+        if (strict) {
+            emit_cast_lt(oc, z, acc_e, z, D_expr, loc);
+            emit_cancel_pos_factor_int(oc, D_i, expr, true, loc);
+        } else {
+            if (acc_strict) emit_apply_stmt(*oc.ord_lt_imp_le, {z, acc_e});
+            emit_cast_le(oc, z, acc_e, z, D_expr, loc);
+            emit_cancel_pos_factor_int(oc, D_i, expr, false, loc);
+        }
+        return true;
+    }
+
+    void prove_ordered_ring(const ENode& goal, SrcLoc loc) {
+        OrderCfg oc = detect_order_cfg(loc);
+        require_order_axioms(oc, loc);
+        if (goal.is_var || (goal.id != oc.le_id && goal.id != oc.lt_id))
+            throw CompileError("ordered_ring requires a <= or < goal", loc);
+        std::string lin_err;
+        if (try_prove_linarith_core(oc, goal, loc, &lin_err)) return;
+        bool strict = (goal.id == oc.lt_id);
+        ENode L = goal.args[0], R = goal.args[1];
+        ENode diff = mk_app(oc.rc.sub_id, {R, L});
+        std::string sos_err;
+        if (try_prove_sos_nonneg(oc, diff, strict, loc, &sos_err)) {
+            if (strict) emit_apply_stmt(*oc.ord_lt_of_pos_sub, {L, R});
+            else emit_apply_stmt(*oc.ord_le_of_sub_nonneg, {L, R});
+            return;
+        }
+        throw CompileError(sos_err, loc);
+    }
+
+    bool contains_div_inv(const OrderCfg& oc, const ENode& e) const {
+        if (e.is_var) return false;
+        if (e.id == oc.div_id || e.id == oc.inv_id) return true;
+        for (const auto& ch : e.args) if (contains_div_inv(oc, ch)) return true;
+        return false;
+    }
+
+    bool try_prove_pos(const OrderCfg& oc, const ENode& d, SrcLoc loc, int depth = 0) {
+        if (depth > 8) return false;
+        ENode z = mk_app(oc.rc.zero_id, {});
+        for (const auto& [nm, hi] : hyp_map_) if (hi.expr == mk_app(oc.lt_id, {z, d})) { ENode o; emit_proof_ref(nm, o); return true; }
+        for (const auto& [nm, hi] : have_map_) if (hi.expr == mk_app(oc.lt_id, {z, d})) { ENode o; emit_proof_ref(nm, o); return true; }
+        int64_t kv = 0;
+        {
+            ENode cur = d;
+            while (!cur.is_var && cur.id == oc.rc.succ_id && cur.args.size() == 1) { kv++; if (kv > 1500) break; cur = cur.args[0]; }
+            if (!cur.is_var && cur.id == oc.rc.zero_id && cur.args.empty() && kv > 0 && kv <= 1500) {
+                emit_pos_int(oc, kv, loc);
+                return true;
+            }
+        }
+        if (!d.is_var && d.id == oc.rc.mul_id && d.args.size() == 2 &&
+            can_prove_pos_pure(oc, d.args[0], depth + 1) && can_prove_pos_pure(oc, d.args[1], depth + 1)) {
+            if (try_prove_pos(oc, d.args[0], loc, depth + 1)) {
+                uint32_t s0 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                if (try_prove_pos(oc, d.args[1], loc, depth + 1)) {
+                    uint32_t s1 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                    emit_raw_uvar(OP_LOAD_PROOF, s0);
+                    emit_raw_uvar(OP_LOAD_PROOF, s1);
+                    emit_apply_stmt(*oc.ord_lt_mul_pos, {d.args[0], d.args[1]});
+                    return true;
+                }
+                throw CompileError("field_simp internal error while proving product positivity", loc);
+            }
+        }
+        if (!d.is_var && d.id == oc.rc.add_id && d.args.size() == 2 &&
+            can_prove_pos_pure(oc, d.args[0], depth + 1) && can_prove_pos_pure(oc, d.args[1], depth + 1)) {
+            if (try_prove_pos(oc, d.args[0], loc, depth + 1)) {
+                uint32_t s0 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                if (try_prove_pos(oc, d.args[1], loc, depth + 1)) {
+                    uint32_t s1 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                    emit_raw_uvar(OP_LOAD_PROOF, s0);
+                    emit_raw_uvar(OP_LOAD_PROOF, s1);
+                    emit_pos_add_pos(oc, d.args[0], d.args[1], loc);
+                    return true;
+                }
+                throw CompileError("field_simp internal error while proving sum positivity", loc);
+            }
+        }
+        if (oc.has_field && !d.is_var && d.id == oc.inv_id && d.args.size() == 1) {
+            if (try_prove_pos(oc, d.args[0], loc, depth + 1)) {
+                emit_apply_stmt(*oc.f_inv_pos, {d.args[0]});
+                return true;
+            }
+        }
+        if (oc.has_field && !d.is_var && d.id == oc.div_id && d.args.size() == 2) {
+            if (try_prove_pos(oc, d.args[0], loc, depth + 1)) {
+                uint32_t s0 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                if (try_prove_pos(oc, d.args[1], loc, depth + 1)) {
+                    emit_apply_stmt(*oc.f_inv_pos, {d.args[1]});
+                    uint32_t s1 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                    emit_raw_uvar(OP_LOAD_PROOF, s0);
+                    emit_raw_uvar(OP_LOAD_PROOF, s1);
+                    emit_apply_stmt(*oc.ord_lt_mul_pos, {d.args[0], mk_app(oc.inv_id, {d.args[1]})});
+                    emit_apply_stmt(*oc.f_div_def, {d.args[0], d.args[1]});
+                    emit_apply_stmt(*eq_symm_, {d, mk_app(oc.rc.mul_id, {d.args[0], mk_app(oc.inv_id, {d.args[1]})})});
+                    uint32_t seq = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                    uint32_t sp = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                    emit_apply_stmt(*eq_refl_, {z});
+                    emit_raw_uvar(OP_LOAD_PROOF, seq);
+                    emit_raw_uvar(OP_LOAD_PROOF, sp);
+                    emit_apply_stmt(*oc.ord_lt_cong, {z, z, mk_app(oc.rc.mul_id, {d.args[0], mk_app(oc.inv_id, {d.args[1]})}), d});
+                    return true;
+                }
+                throw CompileError("field_simp internal error while proving quotient positivity", loc);
+            }
+        }
+        if (oc.ord_sq_nonneg && !contains_div_inv(oc, d)) {
+            std::string dummy;
+            if (try_prove_sos_nonneg(oc, d, true, loc, &dummy)) return true;
+        }
+        return false;
+    }
+
+    bool can_prove_pos_pure(const OrderCfg& oc, const ENode& d, int depth = 0) const {
+        if (depth > 8) return false;
+        ENode z = mk_app(oc.rc.zero_id, {});
+        ENode tgt = mk_app(oc.lt_id, {z, d});
+        for (const auto& [nm, hi] : hyp_map_) if (hi.expr == tgt) return true;
+        for (const auto& [nm, hi] : have_map_) if (hi.expr == tgt) return true;
+        int64_t kv = 0;
+        {
+            ENode cur = d;
+            while (!cur.is_var && cur.id == oc.rc.succ_id && cur.args.size() == 1) { kv++; if (kv > 1500) break; cur = cur.args[0]; }
+            if (!cur.is_var && cur.id == oc.rc.zero_id && cur.args.empty() && kv > 0 && kv <= 1500) return true;
+        }
+        if (!d.is_var && d.id == oc.rc.mul_id && d.args.size() == 2) {
+            if (can_prove_pos_pure(oc, d.args[0], depth + 1) && can_prove_pos_pure(oc, d.args[1], depth + 1)) return true;
+        }
+        if (!d.is_var && d.id == oc.rc.add_id && d.args.size() == 2) {
+            if (can_prove_pos_pure(oc, d.args[0], depth + 1) && can_prove_pos_pure(oc, d.args[1], depth + 1)) return true;
+        }
+        if (!d.is_var && d.id == oc.inv_id && d.args.size() == 1) {
+            if (can_prove_pos_pure(oc, d.args[0], depth + 1)) return true;
+        }
+        if (!d.is_var && d.id == oc.div_id && d.args.size() == 2) {
+            if (can_prove_pos_pure(oc, d.args[0], depth + 1) && can_prove_pos_pure(oc, d.args[1], depth + 1)) return true;
+        }
+        if (oc.ord_sq_nonneg && !contains_div_inv(oc, d)) {
+            Poly p; SosCert c;
+            if (eval_poly_pure(oc.rc, d, p) && try_sos_decompose(poly_to_bpoly(p), true, oc.has_field, c)) return true;
+        }
+        return false;
+    }
+
+    bool can_prove_ne_zero_pure(const OrderCfg& oc, const ENode& d, int depth = 0) const {
+        if (depth > 8) return false;
+        ENode z = mk_app(oc.rc.zero_id, {});
+        ENode t1 = mk_app(oc.ne_id, {d, z}), t2 = mk_app(oc.ne_id, {z, d}), t3 = mk_app(oc.lt_id, {d, z});
+        for (const auto& [nm, hi] : hyp_map_) if (hi.expr == t1 || (oc.f_ne_symm && hi.expr == t2) || (oc.f_ne_zero_of_neg && hi.expr == t3)) return true;
+        for (const auto& [nm, hi] : have_map_) if (hi.expr == t1 || (oc.f_ne_symm && hi.expr == t2) || (oc.f_ne_zero_of_neg && hi.expr == t3)) return true;
+        if (can_prove_pos_pure(oc, d, depth + 1)) return true;
+        if (!d.is_var && d.id == oc.rc.mul_id && d.args.size() == 2)
+            return can_prove_ne_zero_pure(oc, d.args[0], depth + 1) && can_prove_ne_zero_pure(oc, d.args[1], depth + 1);
+        if (oc.f_inv_ne_zero && !d.is_var && d.id == oc.inv_id && d.args.size() == 1)
+            return can_prove_ne_zero_pure(oc, d.args[0], depth + 1);
+        return false;
+    }
+
+    void emit_prove_ne_zero(const OrderCfg& oc, const ENode& d, SrcLoc loc, int depth = 0) {
+        ENode z = mk_app(oc.rc.zero_id, {});
+        ENode t1 = mk_app(oc.ne_id, {d, z}), t2 = mk_app(oc.ne_id, {z, d}), t3 = mk_app(oc.lt_id, {d, z});
+        for (const auto& [nm, hi] : hyp_map_) {
+            if (hi.expr == t1) { ENode o; emit_proof_ref(nm, o); return; }
+            if (oc.f_ne_symm && hi.expr == t2) { ENode o; emit_proof_ref(nm, o); emit_apply_stmt(*oc.f_ne_symm, {z, d}); return; }
+            if (oc.f_ne_zero_of_neg && hi.expr == t3) { ENode o; emit_proof_ref(nm, o); emit_apply_stmt(*oc.f_ne_zero_of_neg, {d}); return; }
+        }
+        for (const auto& [nm, hi] : have_map_) {
+            if (hi.expr == t1) { ENode o; emit_proof_ref(nm, o); return; }
+            if (oc.f_ne_symm && hi.expr == t2) { ENode o; emit_proof_ref(nm, o); emit_apply_stmt(*oc.f_ne_symm, {z, d}); return; }
+            if (oc.f_ne_zero_of_neg && hi.expr == t3) { ENode o; emit_proof_ref(nm, o); emit_apply_stmt(*oc.f_ne_zero_of_neg, {d}); return; }
+        }
+        if (can_prove_pos_pure(oc, d, depth + 1)) {
+            if (!try_prove_pos(oc, d, loc, depth + 1)) throw CompileError("internal error proving positivity", loc);
+            emit_apply_stmt(*oc.f_ne_zero_of_pos, {d});
+            return;
+        }
+        if (!d.is_var && d.id == oc.rc.mul_id && d.args.size() == 2) {
+            emit_prove_ne_zero(oc, d.args[0], loc, depth + 1);
+            uint32_t s0 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            emit_prove_ne_zero(oc, d.args[1], loc, depth + 1);
+            uint32_t s1 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            emit_raw_uvar(OP_LOAD_PROOF, s0);
+            emit_raw_uvar(OP_LOAD_PROOF, s1);
+            emit_apply_stmt(*oc.f_mul_ne_zero, {d.args[0], d.args[1]});
+            return;
+        }
+        if (oc.f_inv_ne_zero && !d.is_var && d.id == oc.inv_id && d.args.size() == 1) {
+            emit_prove_ne_zero(oc, d.args[0], loc, depth + 1);
+            emit_apply_stmt(*oc.f_inv_ne_zero, {d.args[0]});
+            return;
+        }
+        throw CompileError("field_simp failed: cannot prove denominator " + show_enode(d) + " != 0", loc);
+    }
+
+    struct FracPair { ENode num, den; };
+    FracPair emit_clear_frac(const OrderCfg& oc, const ENode& e, bool need_pos, SrcLoc loc) {
+        ENode one = mk_nat_enode(oc.rc, 1);
+        if (!contains_div_inv(oc, e)) {
+            emit_ring_eq_pair(oc.rc, mk_app(oc.rc.mul_id, {e, one}), e, loc);
+            return {e, one};
+        }
+        if (!e.is_var && e.id == oc.inv_id && e.args.size() == 1) {
+            ENode b = e.args[0];
+            if (need_pos && !can_prove_pos_pure(oc, b))
+                throw CompileError("field_simp failed: cannot prove denominator " + show_enode(b) + " > 0 for inequality", loc);
+            if (!need_pos && !can_prove_ne_zero_pure(oc, b))
+                throw CompileError("field_simp failed: cannot prove denominator " + show_enode(b) + " != 0", loc);
+            emit_prove_ne_zero(oc, b, loc);
+            emit_apply_stmt(*oc.f_mul_inv_r, {b});
+            uint32_t s_bi = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            emit_ring_eq_pair(oc.rc, mk_app(oc.rc.mul_id, {e, b}), mk_app(oc.rc.mul_id, {b, e}), loc);
+            emit_raw_uvar(OP_LOAD_PROOF, s_bi);
+            emit_apply_stmt(*eq_trans_, {mk_app(oc.rc.mul_id, {e, b}), mk_app(oc.rc.mul_id, {b, e}), one});
+            return {one, b};
+        }
+        if (!e.is_var && e.id == oc.div_id && e.args.size() == 2) {
+            ENode a = e.args[0], b = e.args[1];
+            if (need_pos && !can_prove_pos_pure(oc, b))
+                throw CompileError("field_simp failed: cannot prove denominator " + show_enode(b) + " > 0 for inequality", loc);
+            if (!need_pos && !can_prove_ne_zero_pure(oc, b))
+                throw CompileError("field_simp failed: cannot prove denominator " + show_enode(b) + " != 0", loc);
+            FracPair fa = emit_clear_frac(oc, a, need_pos, loc);
+            uint32_t s_a = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            FracPair fb = emit_clear_frac(oc, b, need_pos, loc);
+            uint32_t s_b = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            ENode num = mk_app(oc.rc.mul_id, {fa.num, fb.den});
+            ENode den = mk_app(oc.rc.mul_id, {fa.den, fb.num});
+            ENode invb = mk_app(oc.inv_id, {b});
+            ENode lhs = mk_app(oc.rc.mul_id, {e, den});
+            ENode m1 = mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {a, invb}), den});
+            ENode m2 = mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {a, invb}), mk_app(oc.rc.mul_id, {fa.den, mk_app(oc.rc.mul_id, {b, fb.den})})});
+            ENode m3 = mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {a, fa.den}), mk_app(oc.rc.mul_id, {b, invb})}), fb.den});
+            ENode m4 = mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {fa.num, one}), fb.den});
+            emit_apply_stmt(*oc.f_div_def, {a, b});
+            emit_apply_stmt(*eq_refl_, {den});
+            emit_apply_stmt(*oc.rc.cg_mul, {e, mk_app(oc.rc.mul_id, {a, invb}), den, den});
+            emit_apply_stmt(*eq_refl_, {fa.den});
+            emit_raw_uvar(OP_LOAD_PROOF, s_b);
+            emit_apply_stmt(*eq_symm_, {mk_app(oc.rc.mul_id, {b, fb.den}), fb.num});
+            emit_apply_stmt(*oc.rc.cg_mul, {fa.den, fa.den, fb.num, mk_app(oc.rc.mul_id, {b, fb.den})});
+            uint32_t s_den = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            emit_apply_stmt(*eq_refl_, {mk_app(oc.rc.mul_id, {a, invb})});
+            emit_raw_uvar(OP_LOAD_PROOF, s_den);
+            emit_apply_stmt(*oc.rc.cg_mul, {mk_app(oc.rc.mul_id, {a, invb}), mk_app(oc.rc.mul_id, {a, invb}), den, mk_app(oc.rc.mul_id, {fa.den, mk_app(oc.rc.mul_id, {b, fb.den})})});
+            emit_apply_stmt(*eq_trans_, {lhs, m1, m2});
+            emit_ring_eq_pair(oc.rc, m2, m3, loc);
+            emit_apply_stmt(*eq_trans_, {lhs, m2, m3});
+            emit_raw_uvar(OP_LOAD_PROOF, s_a);
+            emit_prove_ne_zero(oc, b, loc);
+            emit_apply_stmt(*oc.f_mul_inv_r, {b});
+            emit_apply_stmt(*oc.rc.cg_mul, {mk_app(oc.rc.mul_id, {a, fa.den}), fa.num, mk_app(oc.rc.mul_id, {b, invb}), one});
+            emit_apply_stmt(*eq_refl_, {fb.den});
+            emit_apply_stmt(*oc.rc.cg_mul, {mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {a, fa.den}), mk_app(oc.rc.mul_id, {b, invb})}), mk_app(oc.rc.mul_id, {fa.num, one}), fb.den, fb.den});
+            emit_apply_stmt(*eq_trans_, {lhs, m3, m4});
+            emit_ring_eq_pair(oc.rc, m4, num, loc);
+            emit_apply_stmt(*eq_trans_, {lhs, m4, num});
+            return {num, den};
+        }
+        if (!e.is_var && e.id == oc.rc.neg_id && e.args.size() == 1) {
+            FracPair fa = emit_clear_frac(oc, e.args[0], need_pos, loc);
+            ENode num = mk_app(oc.rc.neg_id, {fa.num});
+            ENode lhs = mk_app(oc.rc.mul_id, {e, fa.den});
+            ENode mid = mk_app(oc.rc.neg_id, {mk_app(oc.rc.mul_id, {e.args[0], fa.den})});
+            uint32_t s_a = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            emit_ring_eq_pair(oc.rc, lhs, mid, loc);
+            emit_raw_uvar(OP_LOAD_PROOF, s_a);
+            emit_apply_stmt(*oc.rc.cg_neg, {mk_app(oc.rc.mul_id, {e.args[0], fa.den}), fa.num});
+            emit_apply_stmt(*eq_trans_, {lhs, mid, num});
+            return {num, fa.den};
+        }
+        if (!e.is_var && (e.id == oc.rc.add_id || e.id == oc.rc.sub_id) && e.args.size() == 2) {
+            FracPair fa = emit_clear_frac(oc, e.args[0], need_pos, loc);
+            uint32_t s_a = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            FracPair fb = emit_clear_frac(oc, e.args[1], need_pos, loc);
+            uint32_t s_b = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            ENode den = mk_app(oc.rc.mul_id, {fa.den, fb.den});
+            ENode t1 = mk_app(oc.rc.mul_id, {fa.num, fb.den});
+            ENode t2 = mk_app(oc.rc.mul_id, {fb.num, fa.den});
+            ENode num = mk_app(e.id, {t1, t2});
+            ENode lhs = mk_app(oc.rc.mul_id, {e, den});
+            ENode m1 = mk_app(e.id, {mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {e.args[0], fa.den}), fb.den}),
+                                     mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {e.args[1], fb.den}), fa.den})});
+            emit_ring_eq_pair(oc.rc, lhs, m1, loc);
+            emit_raw_uvar(OP_LOAD_PROOF, s_a);
+            emit_apply_stmt(*eq_refl_, {fb.den});
+            emit_apply_stmt(*oc.rc.cg_mul, {mk_app(oc.rc.mul_id, {e.args[0], fa.den}), fa.num, fb.den, fb.den});
+            emit_raw_uvar(OP_LOAD_PROOF, s_b);
+            emit_apply_stmt(*eq_refl_, {fa.den});
+            emit_apply_stmt(*oc.rc.cg_mul, {mk_app(oc.rc.mul_id, {e.args[1], fb.den}), fb.num, fa.den, fa.den});
+            const StmtInfo* cg_op = (e.id == oc.rc.add_id) ? oc.rc.cg_add : oc.rc.cg_sub;
+            emit_apply_stmt(*cg_op, {mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {e.args[0], fa.den}), fb.den}), t1,
+                                      mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {e.args[1], fb.den}), fa.den}), t2});
+            emit_apply_stmt(*eq_trans_, {lhs, m1, num});
+            return {num, den};
+        }
+        if (!e.is_var && e.id == oc.rc.mul_id && e.args.size() == 2) {
+            FracPair fa = emit_clear_frac(oc, e.args[0], need_pos, loc);
+            uint32_t s_a = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            FracPair fb = emit_clear_frac(oc, e.args[1], need_pos, loc);
+            uint32_t s_b = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            ENode den = mk_app(oc.rc.mul_id, {fa.den, fb.den});
+            ENode num = mk_app(oc.rc.mul_id, {fa.num, fb.num});
+            ENode lhs = mk_app(oc.rc.mul_id, {e, den});
+            ENode m1 = mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {e.args[0], fa.den}), mk_app(oc.rc.mul_id, {e.args[1], fb.den})});
+            emit_ring_eq_pair(oc.rc, lhs, m1, loc);
+            emit_raw_uvar(OP_LOAD_PROOF, s_a);
+            emit_raw_uvar(OP_LOAD_PROOF, s_b);
+            emit_apply_stmt(*oc.rc.cg_mul, {mk_app(oc.rc.mul_id, {e.args[0], fa.den}), fa.num, mk_app(oc.rc.mul_id, {e.args[1], fb.den}), fb.num});
+            emit_apply_stmt(*eq_trans_, {lhs, m1, num});
+            return {num, den};
+        }
+        throw CompileError("field_simp failed: unsupported term containing division/inverse: " + show_enode(e), loc);
+    }
+
+    bool can_prove_frac_den_pos(const OrderCfg& oc, const ENode& e, int depth = 0) const {
+        if (!contains_div_inv(oc, e)) return true;
+        if (depth > 8) return false;
+        if (!e.is_var && e.id == oc.inv_id && e.args.size() == 1) return can_prove_pos_pure(oc, e.args[0], depth + 1);
+        if (!e.is_var && e.id == oc.div_id && e.args.size() == 2) {
+            return can_prove_pos_pure(oc, e.args[1], depth + 1) &&
+                   can_prove_frac_den_pos(oc, e.args[0], depth + 1) &&
+                   can_prove_frac_den_pos(oc, e.args[1], depth + 1);
+        }
+        if (!e.is_var && e.id == oc.rc.neg_id && e.args.size() == 1) return can_prove_frac_den_pos(oc, e.args[0], depth + 1);
+        if (!e.is_var && (e.id == oc.rc.add_id || e.id == oc.rc.sub_id || e.id == oc.rc.mul_id) && e.args.size() == 2)
+            return can_prove_frac_den_pos(oc, e.args[0], depth + 1) && can_prove_frac_den_pos(oc, e.args[1], depth + 1);
+        return false;
+    }
+
+    void emit_frac_den_pos(const OrderCfg& oc, const ENode& e, const ENode& den, SrcLoc loc) {
+        if (try_prove_pos(oc, den, loc)) return;
+        if (!e.is_var && e.id == oc.div_id && e.args.size() == 2 && !den.is_var && den.id == oc.rc.mul_id) {
+            if (try_prove_pos(oc, den.args[0], loc)) {
+                uint32_t s0 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                FracPair fb = emit_clear_frac(oc, e.args[1], true, loc);
+                uint32_t s_beq = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                if (!try_prove_pos(oc, e.args[1], loc))
+                    throw CompileError("field_simp failed: cannot prove denominator " + show_enode(e.args[1]) + " > 0", loc);
+                uint32_t s_bpos = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                emit_frac_den_pos(oc, e.args[1], fb.den, loc);
+                uint32_t s_dbpos = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                emit_raw_uvar(OP_LOAD_PROOF, s_bpos);
+                emit_raw_uvar(OP_LOAD_PROOF, s_dbpos);
+                emit_apply_stmt(*oc.ord_lt_mul_pos, {e.args[1], fb.den});
+                uint32_t s_prod = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                ENode z = mk_app(oc.rc.zero_id, {});
+                emit_apply_stmt(*eq_refl_, {z});
+                emit_raw_uvar(OP_LOAD_PROOF, s_beq);
+                emit_raw_uvar(OP_LOAD_PROOF, s_prod);
+                emit_apply_stmt(*oc.ord_lt_cong, {z, z, mk_app(oc.rc.mul_id, {e.args[1], fb.den}), fb.num});
+                uint32_t s1 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                emit_raw_uvar(OP_LOAD_PROOF, s0);
+                emit_raw_uvar(OP_LOAD_PROOF, s1);
+                emit_apply_stmt(*oc.ord_lt_mul_pos, {den.args[0], fb.num});
+                return;
+            }
+        }
+        throw CompileError("field_simp failed: cannot prove cleared denominator " + show_enode(den) + " > 0", loc);
+    }
+
+    void emit_frac_den_ne_zero(const OrderCfg& oc, const ENode& e, const ENode& den, SrcLoc loc) {
+        if (can_prove_ne_zero_pure(oc, den)) { emit_prove_ne_zero(oc, den, loc); return; }
+        (void)e;
+        throw CompileError("field_simp failed: cannot prove cleared denominator " + show_enode(den) + " != 0", loc);
+    }
+
+    void prove_field_simp(const ENode& goal, SrcLoc loc) {
+        OrderCfg oc = detect_order_cfg(loc);
+        if (!oc.has_field) {
+            throw CompileError("field_simp requires std/algebra/ordered_field.mspec axioms", loc);
+        }
+        bool is_eq = (!goal.is_var && goal.id == eq_term_idx_);
+        bool is_le = (!goal.is_var && goal.id == oc.le_id);
+        bool is_lt = (!goal.is_var && goal.id == oc.lt_id);
+        if (!is_eq && !is_le && !is_lt)
+            throw CompileError("field_simp requires an =, <=, or < goal", loc);
+        if (!is_eq) require_order_axioms(oc, loc);
+
+        ENode L = goal.args[0], R = goal.args[1];
+        bool need_pos = !is_eq;
+        if (need_pos && (!can_prove_frac_den_pos(oc, L) || !can_prove_frac_den_pos(oc, R))) {
+            throw CompileError("field_simp failed: inequality denominators must be provably > 0", loc);
+        }
+        FracPair fl = emit_clear_frac(oc, L, need_pos, loc);
+        uint32_t s_l = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        FracPair fr = emit_clear_frac(oc, R, need_pos, loc);
+        uint32_t s_r = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+
+        bool same_den = (fl.den == fr.den);
+        ENode D = same_den ? fl.den : mk_app(oc.rc.mul_id, {fl.den, fr.den});
+        ENode NL = same_den ? fl.num : mk_app(oc.rc.mul_id, {fl.num, fr.den});
+        ENode NR = same_den ? fr.num : mk_app(oc.rc.mul_id, {fr.num, fl.den});
+        ENode LD = mk_app(oc.rc.mul_id, {L, D});
+        ENode RD = mk_app(oc.rc.mul_id, {R, D});
+
+        uint32_t s_ld = 0, s_rd = 0;
+        if (same_den) {
+            s_ld = s_l;
+            s_rd = s_r;
+        } else {
+            emit_ring_eq_pair(oc.rc, LD, mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {L, fl.den}), fr.den}), loc);
+            emit_raw_uvar(OP_LOAD_PROOF, s_l);
+            emit_apply_stmt(*eq_refl_, {fr.den});
+            emit_apply_stmt(*oc.rc.cg_mul, {mk_app(oc.rc.mul_id, {L, fl.den}), fl.num, fr.den, fr.den});
+            emit_apply_stmt(*eq_trans_, {LD, mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {L, fl.den}), fr.den}), NL});
+            s_ld = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+
+            emit_ring_eq_pair(oc.rc, RD, mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {R, fr.den}), fl.den}), loc);
+            emit_raw_uvar(OP_LOAD_PROOF, s_r);
+            emit_apply_stmt(*eq_refl_, {fl.den});
+            emit_apply_stmt(*oc.rc.cg_mul, {mk_app(oc.rc.mul_id, {R, fr.den}), fr.num, fl.den, fl.den});
+            emit_apply_stmt(*eq_trans_, {RD, mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {R, fr.den}), fl.den}), NR});
+            s_rd = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        }
+
+        if (is_eq) {
+            emit_ring_eq_pair(oc.rc, NL, NR, loc);
+            uint32_t s_mid = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            emit_raw_uvar(OP_LOAD_PROOF, s_ld);
+            emit_raw_uvar(OP_LOAD_PROOF, s_mid);
+            emit_apply_stmt(*eq_trans_, {LD, NL, NR});
+            emit_raw_uvar(OP_LOAD_PROOF, s_rd);
+            emit_apply_stmt(*eq_symm_, {RD, NR});
+            emit_apply_stmt(*eq_trans_, {LD, NR, RD});
+            uint32_t s_eqd = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            if (same_den) {
+                emit_frac_den_ne_zero(oc, L, fl.den, loc);
+            } else {
+                emit_frac_den_ne_zero(oc, L, fl.den, loc);
+                uint32_t s_n1 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                emit_frac_den_ne_zero(oc, R, fr.den, loc);
+                uint32_t s_n2 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+                emit_raw_uvar(OP_LOAD_PROOF, s_n1);
+                emit_raw_uvar(OP_LOAD_PROOF, s_n2);
+                emit_apply_stmt(*oc.f_mul_ne_zero, {fl.den, fr.den});
+            }
+            emit_apply_stmt(*oc.f_mul_inv_r, {D});
+            uint32_t s_di = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            ENode invD = mk_app(oc.inv_id, {D});
+            ENode one = mk_nat_enode(oc.rc, 1);
+            ENode Di = mk_app(oc.rc.mul_id, {D, invD});
+            auto emit_cancel_side = [&](const ENode& X) {
+                emit_ring_eq_pair(oc.rc, X, mk_app(oc.rc.mul_id, {one, X}), loc);
+                emit_raw_uvar(OP_LOAD_PROOF, s_di);
+                emit_apply_stmt(*eq_symm_, {Di, one});
+                emit_apply_stmt(*eq_refl_, {X});
+                emit_apply_stmt(*oc.rc.cg_mul, {one, Di, X, X});
+                emit_apply_stmt(*eq_trans_, {X, mk_app(oc.rc.mul_id, {one, X}), mk_app(oc.rc.mul_id, {Di, X})});
+                emit_ring_eq_pair(oc.rc, mk_app(oc.rc.mul_id, {Di, X}), mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {X, D}), invD}), loc);
+                emit_apply_stmt(*eq_trans_, {X, mk_app(oc.rc.mul_id, {Di, X}), mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {X, D}), invD})});
+            };
+            emit_cancel_side(L);
+            emit_raw_uvar(OP_LOAD_PROOF, s_eqd);
+            emit_apply_stmt(*eq_refl_, {invD});
+            emit_apply_stmt(*oc.rc.cg_mul, {LD, RD, invD, invD});
+            emit_apply_stmt(*eq_trans_, {L, mk_app(oc.rc.mul_id, {LD, invD}), mk_app(oc.rc.mul_id, {RD, invD})});
+            emit_cancel_side(R);
+            emit_apply_stmt(*eq_symm_, {R, mk_app(oc.rc.mul_id, {RD, invD})});
+            emit_apply_stmt(*eq_trans_, {L, mk_app(oc.rc.mul_id, {RD, invD}), R});
+            return;
+        }
+
+        ENode z = mk_app(oc.rc.zero_id, {});
+        ENode diffN = mk_app(oc.rc.sub_id, {NR, NL});
+        std::string err;
+        bool ok_num = false;
+        ENode num_goal = mk_app(is_lt ? oc.lt_id : oc.le_id, {NL, NR});
+        if (try_prove_linarith_core(oc, num_goal, loc, &err)) {
+            if (is_lt) emit_apply_stmt(*oc.ord_pos_sub_of_lt, {NL, NR});
+            else emit_apply_stmt(*oc.ord_sub_nonneg_of_le, {NL, NR});
+            ok_num = true;
+        } else {
+            ok_num = try_prove_sos_nonneg(oc, diffN, is_lt, loc, &err);
+        }
+        if (!ok_num) throw CompileError("field_simp cleared denominators, but numerator failed: " + err, loc);
+        uint32_t s_num = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+
+        uint32_t s_dpos = 0;
+        if (same_den) {
+            emit_frac_den_pos(oc, L, fl.den, loc);
+            s_dpos = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        } else {
+            emit_frac_den_pos(oc, L, fl.den, loc);
+            uint32_t s_p1 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            emit_frac_den_pos(oc, R, fr.den, loc);
+            uint32_t s_p2 = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+            emit_raw_uvar(OP_LOAD_PROOF, s_p1);
+            emit_raw_uvar(OP_LOAD_PROOF, s_p2);
+            emit_apply_stmt(*oc.ord_lt_mul_pos, {fl.den, fr.den});
+            s_dpos = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        }
+        emit_raw_uvar(OP_LOAD_PROOF, s_dpos);
+        emit_apply_stmt(*oc.f_inv_pos, {D});
+        ENode invD = mk_app(oc.inv_id, {D});
+        if (!is_lt) emit_apply_stmt(*oc.ord_lt_imp_le, {z, invD});
+        emit_raw_uvar(OP_LOAD_PROOF, s_num);
+        if (is_lt) emit_apply_stmt(*oc.ord_lt_mul_pos, {invD, diffN});
+        else emit_apply_stmt(*oc.ord_mul_nonneg, {invD, diffN});
+        uint32_t s_scaled = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+
+        ENode rl_diff = mk_app(oc.rc.sub_id, {R, L});
+        emit_raw_uvar(OP_LOAD_PROOF, s_rd);
+        emit_apply_stmt(*eq_symm_, {RD, NR});
+        emit_raw_uvar(OP_LOAD_PROOF, s_ld);
+        emit_apply_stmt(*eq_symm_, {LD, NL});
+        emit_apply_stmt(*oc.rc.cg_sub, {NR, RD, NL, LD});
+        uint32_t s_dsub = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_apply_stmt(*eq_refl_, {invD});
+        emit_raw_uvar(OP_LOAD_PROOF, s_dsub);
+        emit_apply_stmt(*oc.rc.cg_mul, {invD, invD, diffN, mk_app(oc.rc.sub_id, {RD, LD})});
+        emit_ring_eq_pair(oc.rc, mk_app(oc.rc.mul_id, {invD, mk_app(oc.rc.sub_id, {RD, LD})}),
+                          mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {D, invD}), rl_diff}), loc);
+        emit_apply_stmt(*eq_trans_, {mk_app(oc.rc.mul_id, {invD, diffN}),
+                                     mk_app(oc.rc.mul_id, {invD, mk_app(oc.rc.sub_id, {RD, LD})}),
+                                     mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {D, invD}), rl_diff})});
+        uint32_t s_eqA = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_raw_uvar(OP_LOAD_PROOF, s_dpos);
+        emit_apply_stmt(*oc.f_ne_zero_of_pos, {D});
+        emit_apply_stmt(*oc.f_mul_inv_r, {D});
+        emit_apply_stmt(*eq_refl_, {rl_diff});
+        emit_apply_stmt(*oc.rc.cg_mul, {mk_app(oc.rc.mul_id, {D, invD}), mk_nat_enode(oc.rc, 1), rl_diff, rl_diff});
+        emit_ring_eq_pair(oc.rc, mk_app(oc.rc.mul_id, {mk_nat_enode(oc.rc, 1), rl_diff}), rl_diff, loc);
+        emit_apply_stmt(*eq_trans_, {mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {D, invD}), rl_diff}),
+                                     mk_app(oc.rc.mul_id, {mk_nat_enode(oc.rc, 1), rl_diff}), rl_diff});
+        uint32_t s_eqB = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_raw_uvar(OP_LOAD_PROOF, s_eqA);
+        emit_raw_uvar(OP_LOAD_PROOF, s_eqB);
+        emit_apply_stmt(*eq_trans_, {mk_app(oc.rc.mul_id, {invD, diffN}),
+                                     mk_app(oc.rc.mul_id, {mk_app(oc.rc.mul_id, {D, invD}), rl_diff}), rl_diff});
+        uint32_t s_eqF = next_proof_slot_++; emit_raw(OP_STORE_PROOF);
+        emit_apply_stmt(*eq_refl_, {z});
+        emit_raw_uvar(OP_LOAD_PROOF, s_eqF);
+        emit_raw_uvar(OP_LOAD_PROOF, s_scaled);
+        if (is_lt) {
+            emit_apply_stmt(*oc.ord_lt_cong, {z, z, mk_app(oc.rc.mul_id, {invD, diffN}), rl_diff});
+            emit_apply_stmt(*oc.ord_lt_of_pos_sub, {L, R});
+        } else {
+            emit_apply_stmt(*oc.ord_le_cong, {z, z, mk_app(oc.rc.mul_id, {invD, diffN}), rl_diff});
+            emit_apply_stmt(*oc.ord_le_of_sub_nonneg, {L, R});
+        }
     }
 };
 

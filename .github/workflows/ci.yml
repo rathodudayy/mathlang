@@ -49,3 +49,30 @@ jobs:
           ./compiler/build/math --version
           ./compiler/build/math test
           node sentinel/sentinel.js --strict
+
+  asan-ubsan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build and fuzz frozen libmathv-c with ASan and UBSan
+        run: |
+          gcc -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+            -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow \
+            -Ikernel/include \
+            kernel/mathv-c/mathv_c.c kernel/mathv-c/mathv_sha256.c \
+            tests/kernel_fuzz/asan_fuzz_harness.c \
+            -o /tmp/mathv_asan_fuzz
+          /tmp/mathv_asan_fuzz site/bundles/gps_gnomon_identity.mspb site/bundles/gps_gnomon_identity.mpb
+          gcc -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+            -Wall -Wextra -Wpedantic -Werror \
+            -Ikernel/include \
+            kernel/mathv-c/mathv_c.c kernel/mathv-c/mathv_sha256.c \
+            kernel/mathv-c/mathv_cli.c \
+            -o /tmp/mathv_c_asan
+          for sp in site/bundles/*.mspb; do
+            mp="${sp%.mspb}.mpb"
+            /tmp/mathv_c_asan "$sp" "$mp" --json > /dev/null
+          done

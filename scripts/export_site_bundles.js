@@ -10,12 +10,15 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const { READABLE_PROOFS } = require('./readable_proofs');
+const { enrichSpine } = require('../sentinel/readability_gate');
 
 const ROOT = path.resolve(__dirname, '..');
 const MATH = path.join(ROOT, 'compiler', 'build', process.platform === 'win32' ? 'math.exe' : 'math');
 const WASM_SRC = path.join(ROOT, 'studio', 'wasm', 'libmathv.wasm');
 const SITE = path.join(ROOT, 'site');
 const BUNDLES = path.join(SITE, 'bundles');
+const SPINES = path.join(SITE, 'spines');
+const REVIEW_LOCK = path.join(ROOT, 'reviews.lock.json');
 
 function run(args) {
   const r = spawnSync(MATH, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -102,6 +105,19 @@ const FRIENDLY_TITLES = {
   zf_imp_self: 'Hilbert Identity (p -> p) in zf_157',
   bin_ramanujan_7: '7! + 1 = 71^2 in Canonical Binary Peano',
   bin_big_mul: '838 Million Multiplication in Canonical Peano',
+  ord_am_gm: 'AM-GM Inequality: 2ab <= a^2 + b^2',
+  ord_cauchy_schwarz_2: 'Cauchy-Schwarz (2D): (ac + bd)^2 <= (a^2 + b^2)(c^2 + d^2)',
+  ord_cyc_sq_3_doubled: 'Cyclic Inequality: 2(ab + bc + ca) <= 2(a^2 + b^2 + c^2)',
+  ord_lin_combo_example: 'Linear Farkas Combination: x <= 2z - 5',
+  f_rat_half_plus_third: 'Exact Rational Sum: 1/2 + 1/3 = 5/6',
+  f_bound_inv_sq_plus_one: 'Bounded Rational: 1 / (x^2 + 1) <= 1',
+  f_hm_le_am: 'Harmonic Mean <= Arithmetic Mean (a, b > 0)',
+  f_cyc_sq_3: 'Cyclic Inequality over Ordered Field: ab + bc + ca <= a^2 + b^2 + c^2',
+  gnomon_identity_spine: 'Gnomon Square Identity (Textbook Spine)',
+  det2_shear_spine: '2x2 Determinant Shear Invariance (Textbook Spine)',
+  brahmagupta_spine: 'Brahmagupta-Fibonacci Identity (Textbook Spine)',
+  sophie_germain_spine: 'Sophie Germain Factorization (Textbook Spine)',
+  opaque_lagrange_3sq: 'Lagrange 3-Square Identity (Opaque Anti-Slop Fixture)',
 };
 
 function friendlyTitle(nm) {
@@ -123,6 +139,8 @@ function main() {
   fs.mkdirSync(path.join(SITE, 'wasm'), { recursive: true });
   fs.rmSync(BUNDLES, { recursive: true, force: true });
   fs.mkdirSync(BUNDLES, { recursive: true });
+  fs.rmSync(SPINES, { recursive: true, force: true });
+  fs.mkdirSync(SPINES, { recursive: true });
 
   const wasmBuf = fs.readFileSync(WASM_SRC);
   fs.writeFileSync(path.join(SITE, 'wasm', 'libmathv.wasm'), wasmBuf);
@@ -145,6 +163,30 @@ function main() {
       { math: 'std/gps/chamber.math', spec: 'std/gps/chamber.mspec', domain: 'GPS', pick: ['gnomon_identity', 'pronic_chamber_split', 'double_chamber_span'] },
       { math: 'std/algebra/countermodels.math', spec: 'std/algebra/countermodels.mspec', domain: 'Countermodels', pick: ['cm_left_id_not_comm', 'cm_comm_not_assoc', 'cm_idemp_not_comm', 'cm_assoc_not_comm'] },
       { math: 'std/algebra/identities.math', spec: 'std/algebra/identities.mspec', domain: 'Ring Identities', pick: ['sophie_germain', 'brahmagupta_pos', 'euclid_pythagorean', 'lagrange_3sq_id'] },
+      {
+        math: 'std/algebra/ordered_ring.math',
+        spec: 'std/algebra/ordered_ring.mspec',
+        domain: 'Ordered Ring & Field',
+        descriptions: {
+          ord_am_gm: 'Linearly ordered commutative ring: 2ab <= a^2 + b^2 via SOS completing-the-square (ordered_ring;)',
+          ord_cauchy_schwarz_2: '2D Cauchy-Schwarz inequality proved automatically via Lagrange SOS residual (ad - bc)^2 >= 0',
+          ord_cyc_sq_3_doubled: 'Doubled cyclic inequality decomposed as (a - b)^2 + (b - c)^2 + (c - a)^2 >= 0',
+          ord_lin_combo_example: 'Exact BigRat Farkas linear-arithmetic certificate (linarith;): x <= 2y + 1, y <= z - 3 |- x <= 2z - 5',
+        },
+        pick: ['ord_am_gm', 'ord_cauchy_schwarz_2', 'ord_cyc_sq_3_doubled', 'ord_lin_combo_example'],
+      },
+      {
+        math: 'std/algebra/ordered_field.math',
+        spec: 'std/algebra/ordered_field.mspec',
+        domain: 'Ordered Ring & Field',
+        descriptions: {
+          f_rat_half_plus_third: 'Cleared-denominator rational arithmetic (field_simp;): 1/2 + 1/3 = 5/6',
+          f_bound_inv_sq_plus_one: 'Automatic SOS denominator positivity (0 < x^2 + 1) + cleared denominator bound 1/(x^2 + 1) <= 1',
+          f_hm_le_am: 'Harmonic mean <= arithmetic mean for positive a, b: 2/(1/a + 1/b) <= (a + b)/2 (field_simp;)',
+          f_cyc_sq_3: 'Cyclic inequality scaled via inv(4) > 0 into exact sum of squares (ordered_ring;)',
+        },
+        pick: ['f_rat_half_plus_third', 'f_bound_inv_sq_plus_one', 'f_hm_le_am', 'f_cyc_sq_3'],
+      },
       {
         math: 'examples/jacobian_2026.math',
         spec: 'examples/jacobian_2026.mspec',
@@ -240,10 +282,47 @@ function main() {
         },
         pick: ['det2_shear', 'z11_neg1_nsq_6', 'z11_neg1_nsq_7', 'z11_neg1_nsq_8', 'z11_neg1_nsq_9', 'z11_neg1_nsq_10'],
       },
+      {
+        math: 'examples/readable_spines.math',
+        spec: 'examples/readable_spines.mspec',
+        domain: 'Readable Spines',
+        isolated: true,
+        seed: { math: 'std/algebra/ring.math', spec: 'std/algebra/ring.mspec' },
+        descriptions: {
+          gnomon_identity_spine: 'Textbook-chunked gnomon square identity with @idea prose and named milestones (0 new axioms)',
+          det2_shear_spine: 'Textbook-chunked 2x2 determinant shear invariance with explicit expansion and cancellation steps (0 new axioms)',
+          brahmagupta_spine: 'Textbook-chunked Brahmagupta-Fibonacci identity exposing binomial expansions and cross-term cancellation (0 new axioms)',
+          sophie_germain_spine: 'Textbook-chunked Sophie Germain factorization via completing the square and difference of squares (0 new axioms)',
+        },
+        pick: ['gnomon_identity_spine', 'det2_shear_spine', 'brahmagupta_spine', 'sophie_germain_spine'],
+      },
+      {
+        math: 'examples/anti_slop_fixtures/opaque_lagrange.math',
+        spec: 'examples/anti_slop_fixtures/opaque_lagrange.mspec',
+        domain: 'Anti-Slop Fixture',
+        isolated: true,
+        seed: { math: 'std/algebra/ring.math', spec: 'std/algebra/ring.mspec' },
+        descriptions: {
+          opaque_lagrange_3sq: 'Intentionally monolithic unchunked ring; proof with zero @idea prose: passes WASM Layer 0 (ACCEPT) yet flagged OPAQUE by the Anti-Slop Readability Gate.',
+        },
+        pick: ['opaque_lagrange_3sq'],
+      },
     ];
 
+    // Seed std/algebra/ring.math into temp store for modules importing ring theorems
+    run(['check', 'std/algebra/ring.math', '--spec', 'std/algebra/ring.mspec', '--store', store]);
+    const reviewLock = fs.existsSync(REVIEW_LOCK)
+      ? JSON.parse(fs.readFileSync(REVIEW_LOCK, 'utf8'))
+      : { schema_version: 1, entries: {} };
+
     for (const mod of stdMods) {
-      const txtOut = run(['check', mod.math, '--spec', mod.spec, '--store', store]);
+      // Isolated store prevents content-addressed reuse of older unchunked proofs with identical theorem_hash
+      const modStore = mod.isolated ? path.join(tmp, 'iso_' + mod.domain.toLowerCase().replace(/[^a-z0-9]+/g, '_')) : store;
+      if (mod.isolated && mod.seed) {
+        fs.rmSync(modStore, { recursive: true, force: true });
+        run(['check', mod.seed.math, '--spec', mod.seed.spec, '--store', modStore]);
+      }
+      const txtOut = run(['check', mod.math, '--spec', mod.spec, '--store', modStore]);
       const rawMap = {};
       for (const ln of txtOut.split(/\r?\n/)) {
         const m = ln.match(/^ACCEPT\s+\S+\.(\S+)\s+.*bytes=(\d+)\s+\(raw=(\d+)/);
@@ -252,7 +331,7 @@ function main() {
       const hJ = JSON.parse(run(['hash', mod.spec, '--json']));
       const nameByH = {};
       for (const d of hJ.declarations) nameByH[d.hash] = d.name;
-      const aliases = JSON.parse(fs.readFileSync(path.join(store, 'aliases.json'), 'utf8'));
+      const aliases = JSON.parse(fs.readFileSync(path.join(modStore, 'aliases.json'), 'utf8'));
       const specSrc = fs.readFileSync(path.join(ROOT, mod.spec), 'utf8');
       const mathSrc = fs.readFileSync(path.join(ROOT, mod.math), 'utf8');
 
@@ -260,14 +339,39 @@ function main() {
         const fq = Object.keys(aliases).find(k => k.endsWith('.' + nm) && nameByH[aliases[k]] === nm);
         if (!fq) continue;
         const th = aliases[fq];
-        const rc = JSON.parse(fs.readFileSync(path.join(store, 'store', 'rcpt', th.slice(0, 2), th + '.json'), 'utf8'));
+        const rc = JSON.parse(fs.readFileSync(path.join(modStore, 'store', 'rcpt', th.slice(0, 2), th + '.json'), 'utf8'));
         const id = `${mod.domain.toLowerCase().replace(/\s+/g, '_')}_${nm}`;
-        const sp = fs.readFileSync(path.join(store, 'store', 'spec', rc.spec_hash.slice(0, 2), rc.spec_hash + '.mspb'));
-        const mp = fs.readFileSync(path.join(store, 'store', 'mpb', rc.proof_hash.slice(0, 2), rc.proof_hash + '.mpb'));
+        const sp = fs.readFileSync(path.join(modStore, 'store', 'spec', rc.spec_hash.slice(0, 2), rc.spec_hash + '.mspb'));
+        const mp = fs.readFileSync(path.join(modStore, 'store', 'mpb', rc.proof_hash.slice(0, 2), rc.proof_hash + '.mpb'));
         fs.writeFileSync(path.join(BUNDLES, id + '.mspb'), sp);
         fs.writeFileSync(path.join(BUNDLES, id + '.mpb'), mp);
         const rm = rawMap[nm] || { bytes: rc.byte_size, raw_bytes: rc.byte_size };
         const snippet = extractProofSnippet(specSrc, mathSrc, nm);
+        // Prefer compiled Proof Spine persisted by `math check` inside content-addressed store
+        const storeSpinePath = path.join(modStore, 'store', 'spine', rc.proof_hash.slice(0, 2), rc.proof_hash + '.spine.json');
+        let spineMeta = { review_state: 'MACHINE_PROVED_UNREAD' };
+        if (fs.existsSync(storeSpinePath)) {
+          const rawSp = JSON.parse(fs.readFileSync(storeSpinePath, 'utf8'));
+          const re = reviewLock.entries && reviewLock.entries[rc.theorem_hash];
+          const spObj = enrichSpine(rawSp, mod.math, re || null);
+          if (spObj.review_state === 'HUMAN_REVIEWED' && re) {
+            spObj.reviewer = re.reviewer || '';
+            spObj.reviewed_at = re.reviewed_at || '';
+            spObj.review_note = re.scope_note || re.note || '';
+            spObj.self_audit = Boolean(re.self_audit);
+          }
+          fs.writeFileSync(path.join(SPINES, id + '.spine.json'), JSON.stringify(spObj, null, 2) + '\n');
+          spineMeta = {
+            spine_file: `spines/${id}.spine.json`,
+            spine_hash: spObj.spine_hash,
+            audit_grade: spObj.audit_grade,
+            review_state: spObj.review_state || 'MACHINE_PROVED_UNREAD',
+            readability_status: spObj.readability ? spObj.readability.status : (spObj.metrics ? spObj.metrics.readability_status : 'REVIEWABLE'),
+            milestone_count: spObj.readability ? spObj.readability.chunk_count : (spObj.metrics ? spObj.metrics.milestone_count : 0),
+            max_unmilestoned_bytes: spObj.metrics ? spObj.metrics.max_unmilestoned_bytes : 0,
+            review_cone_reduction_pct: spObj.readability ? spObj.readability.review_cone_reduction_pct : 0,
+          };
+        }
         entries.push({
           id,
           name: nm,
@@ -280,6 +384,7 @@ function main() {
           kind: 'formal',
           spec_file: `bundles/${id}.mspb`,
           proof_file: `bundles/${id}.mpb`,
+          ...spineMeta,
           spec_hash: rc.spec_hash,
           theorem_hash: rc.theorem_hash,
           proof_hash: rc.proof_hash,
@@ -417,8 +522,8 @@ function main() {
       wasm_sha256: sha256(wasmBuf),
       opcodes: 17,
       summary: {
-        std_theorems: 124,
-        std_modules: 10,
+        std_theorems: 145,
+        std_modules: 12,
         setmm_theorems: 5340,
         setmm_helpers: 61,
         setmm_closed_proofs: 5401,
@@ -427,6 +532,9 @@ function main() {
       },
       entries,
     };
+    if (fs.existsSync(REVIEW_LOCK)) {
+      fs.copyFileSync(REVIEW_LOCK, path.join(SITE, 'reviews.lock.json'));
+    }
     fs.writeFileSync(path.join(SITE, 'index.json'), JSON.stringify(index, null, 2) + '\n');
     console.log(`Exported ${entries.length} preloaded bundles to site/index.json (wasm=${wasmBuf.length} B)`);
   } finally {

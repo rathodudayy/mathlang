@@ -1,0 +1,477 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "collision_p3_f1",
+  "idea": "",
+  "statement": "eq(add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))), neg(pow(h, succ(succ(zero)))))",
+  "spec_hash": "2893f6939b11a844273f406698f2e3a863436d778ae500c13fc5b784f509063e",
+  "theorem_hash": "d7a948211413ba812d25af2b2f185495733c17a76d20c5580eae5ea4028c272d",
+  "proof_hash": "4764f2549130147a80746f17d02a0c19bf6b30303932c0bf5dc1015ecec0edcd",
+  "byte_size": 4310,
+  "raw_bytes": 61443,
+  "ops_bytes": 3461,
+  "compression_pct": 92.9,
+  "direct_axioms": [
+    {
+      "name": "eq_cong_add",
+      "hash": "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5"
+    },
+    {
+      "name": "eq_cong_sub",
+      "hash": "17d75bfff6fdec50809b30c077f32e741d03197af903cde28be3b5966a06e251"
+    },
+    {
+      "name": "r_mul_neg_l",
+      "hash": "193cbbc3a589aaeb72343150ad4f8966bd038f9520422887057b6cbe7f8d9257"
+    },
+    {
+      "name": "eq_cong_neg",
+      "hash": "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e"
+    },
+    {
+      "name": "r_mul_add_r",
+      "hash": "2fc2c1b92c6a580723f508aec948375da679052001cee79f6f6bbb27e81fabf5"
+    },
+    {
+      "name": "eq_trans",
+      "hash": "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce"
+    },
+    {
+      "name": "r_one_mul",
+      "hash": "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce"
+    },
+    {
+      "name": "r_mul_add_l",
+      "hash": "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4"
+    },
+    {
+      "name": "r_mul_one",
+      "hash": "6ce4ab3670063a0e99e976c0bf39fa5a7f2ed53b9ff8a2e000f3d912e8fde4f6"
+    },
+    {
+      "name": "r_pow_succ",
+      "hash": "82608a37c78d76891ba3e75ecd44f52eb10e45ebc885c0447a5d0b564a7e6961"
+    },
+    {
+      "name": "r_mul_neg_r",
+      "hash": "82bf6b17d5d82e683c1815641fde637060d3c56f3b12971669ab30c8d32e3fb8"
+    },
+    {
+      "name": "r_mul_assoc",
+      "hash": "846e9a44228ed4ec8abc6ef1de5e5a6c5e5558f961e026c7a58feb6772e69894"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661"
+    },
+    {
+      "name": "r_mul_comm",
+      "hash": "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd"
+    },
+    {
+      "name": "eq_cong_mul",
+      "hash": "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584"
+    },
+    {
+      "name": "r_pow_zero",
+      "hash": "9ab363e086a1cef01fb33843eaf80cbbfe224f163863c6150813dc30a0c37888"
+    },
+    {
+      "name": "r_add_neg_r",
+      "hash": "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0"
+    },
+    {
+      "name": "r_add_assoc",
+      "hash": "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99"
+    },
+    {
+      "name": "r_sub_def",
+      "hash": "ba40a16209efd2b5b50ab02c902a0cc1cdf41fa25b6473495b9b9a3d89ac67c1"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127"
+    },
+    {
+      "name": "r_add_zero",
+      "hash": "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0"
+    },
+    {
+      "name": "r_zero_add",
+      "hash": "fc9c8f6539053be3a6c1a6da1d3631c098ecd29c32e8ee8127064e28ce495002"
+    }
+  ],
+  "direct_deps": [
+    {
+      "name": "add_sub_cancel_r",
+      "hash": "16edee14de567d365304ff29d473bed501f91fcea2b93128e279dc7738091bcd"
+    },
+    {
+      "name": "rem_p3_f1",
+      "hash": "50523a2766b398965e2f142a93058289c3d8ee68f3133dad5e81fe73337fca6e"
+    }
+  ],
+  "definitions": [],
+  "metrics": {
+    "milestone_count": 4,
+    "idea_count": 0,
+    "max_depth": 2,
+    "max_unmilestoned_bytes": 2900,
+    "max_unmilestoned_raw_bytes": 56534,
+    "max_unmilestoned_ops": 1387,
+    "readability_status": "OPAQUE",
+    "readability_reasons": [
+      "single un-milestoned segment emits 2900 op bytes (limit 2048)"
+    ]
+  },
+  "milestones": [
+    {
+      "kind": "calc",
+      "name": "",
+      "idea": "",
+      "statement": "eq(add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))), neg(pow(h, succ(succ(zero)))))",
+      "tactic": "calc (4 steps)",
+      "line": 287,
+      "depth": 0,
+      "byte_size": 3461,
+      "raw_bytes": 60594,
+      "op_count": 1708,
+      "children": [
+        {
+          "kind": "calc_step",
+          "name": "step_1",
+          "idea": "",
+          "statement": "add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))) = sub(add(add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))), pow(h, succ(succ(zero)))), pow(h, succ(succ(zero))))",
+          "tactic": "rw add_sub_cancel_r",
+          "line": 288,
+          "depth": 1,
+          "byte_size": 174,
+          "raw_bytes": 176,
+          "op_count": 101,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "add_sub_cancel_r",
+              "idea": "",
+              "statement": "eq(add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))), sub(add(add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))), pow(h, succ(succ(zero)))), pow(h, succ(succ(zero)))))",
+              "tactic": "rw add_sub_cancel_r",
+              "line": 289,
+              "depth": 2,
+              "byte_size": 174,
+              "raw_bytes": 176,
+              "op_count": 101,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_2",
+          "idea": "",
+          "statement": "sub(add(add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))), pow(h, succ(succ(zero)))), pow(h, succ(succ(zero)))) = sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), mul(succ(succ(zero)), h))), pow(h, succ(succ(zero))))",
+          "tactic": "rw rem_p3_f1",
+          "line": 290,
+          "depth": 1,
+          "byte_size": 305,
+          "raw_bytes": 1160,
+          "op_count": 178,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "rem_p3_f1",
+              "idea": "",
+              "statement": "eq(sub(add(add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))), pow(h, succ(succ(zero)))), pow(h, succ(succ(zero)))), sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), mul(succ(succ(zero)), h))), pow(h, succ(succ(zero)))))",
+              "tactic": "rw rem_p3_f1",
+              "line": 290,
+              "depth": 2,
+              "byte_size": 286,
+              "raw_bytes": 504,
+              "op_count": 168,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_3",
+          "idea": "",
+          "statement": "sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), mul(succ(succ(zero)), h))), pow(h, succ(succ(zero)))) = sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), succ(zero))), pow(h, succ(succ(zero))))",
+          "tactic": "rw h2",
+          "line": 291,
+          "depth": 1,
+          "byte_size": 73,
+          "raw_bytes": 2250,
+          "op_count": 38,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "h2",
+              "idea": "",
+              "statement": "eq(sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), mul(succ(succ(zero)), h))), pow(h, succ(succ(zero)))), sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), succ(zero))), pow(h, succ(succ(zero)))))",
+              "tactic": "rw h2",
+              "line": 291,
+              "depth": 2,
+              "byte_size": 58,
+              "raw_bytes": 1486,
+              "op_count": 30,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_4",
+          "idea": "",
+          "statement": "sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), succ(zero))), pow(h, succ(succ(zero)))) = neg(pow(h, succ(succ(zero))))",
+          "tactic": "ring",
+          "line": 292,
+          "depth": 1,
+          "byte_size": 2909,
+          "raw_bytes": 57008,
+          "op_count": 1391,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "",
+              "idea": "",
+              "statement": "eq(sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), succ(zero))), pow(h, succ(succ(zero)))), neg(pow(h, succ(succ(zero)))))",
+              "tactic": "ring",
+              "line": 292,
+              "depth": 2,
+              "byte_size": 2900,
+              "raw_bytes": 56534,
+              "op_count": 1387,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "step_gas_used": 13386,
+  "transitive_axioms": [
+    "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5",
+    "17d75bfff6fdec50809b30c077f32e741d03197af903cde28be3b5966a06e251",
+    "193cbbc3a589aaeb72343150ad4f8966bd038f9520422887057b6cbe7f8d9257",
+    "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e",
+    "2fc2c1b92c6a580723f508aec948375da679052001cee79f6f6bbb27e81fabf5",
+    "38c61d586f55e30dab4a9f33818141b6de7d86de4311febc1567c3c6c03ba798",
+    "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce",
+    "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce",
+    "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4",
+    "6ce4ab3670063a0e99e976c0bf39fa5a7f2ed53b9ff8a2e000f3d912e8fde4f6",
+    "7b58180f64d3658f4341c2e975c7da8b5227b9cbefc9550762fcbc6ee1b21483",
+    "82608a37c78d76891ba3e75ecd44f52eb10e45ebc885c0447a5d0b564a7e6961",
+    "82bf6b17d5d82e683c1815641fde637060d3c56f3b12971669ab30c8d32e3fb8",
+    "846e9a44228ed4ec8abc6ef1de5e5a6c5e5558f961e026c7a58feb6772e69894",
+    "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661",
+    "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd",
+    "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584",
+    "9ab363e086a1cef01fb33843eaf80cbbfe224f163863c6150813dc30a0c37888",
+    "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0",
+    "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99",
+    "ba40a16209efd2b5b50ab02c902a0cc1cdf41fa25b6473495b9b9a3d89ac67c1",
+    "d0469a19612064c3bbb40da07f9ab580a13adf37b449d73261c96cd855067a84",
+    "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127",
+    "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0",
+    "fc9c8f6539053be3a6c1a6da1d3631c098ecd29c32e8ee8127064e28ce495002"
+  ],
+  "trust_tier": "PARAMETRIC (RING)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "examples/jacobian_2026.math",
+  "semantic_surface": {
+    "target_statement": "eq(add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))), neg(pow(h, succ(succ(zero)))))",
+    "trust_tier": "PARAMETRIC (RING)",
+    "axioms": [
+      {
+        "name": "eq_cong_add",
+        "hash": "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5"
+      },
+      {
+        "name": "eq_cong_sub",
+        "hash": "17d75bfff6fdec50809b30c077f32e741d03197af903cde28be3b5966a06e251"
+      },
+      {
+        "name": "r_mul_neg_l",
+        "hash": "193cbbc3a589aaeb72343150ad4f8966bd038f9520422887057b6cbe7f8d9257"
+      },
+      {
+        "name": "eq_cong_neg",
+        "hash": "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e"
+      },
+      {
+        "name": "r_mul_add_r",
+        "hash": "2fc2c1b92c6a580723f508aec948375da679052001cee79f6f6bbb27e81fabf5"
+      },
+      {
+        "name": "eq_trans",
+        "hash": "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce"
+      },
+      {
+        "name": "r_one_mul",
+        "hash": "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce"
+      },
+      {
+        "name": "r_mul_add_l",
+        "hash": "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4"
+      },
+      {
+        "name": "r_mul_one",
+        "hash": "6ce4ab3670063a0e99e976c0bf39fa5a7f2ed53b9ff8a2e000f3d912e8fde4f6"
+      },
+      {
+        "name": "r_pow_succ",
+        "hash": "82608a37c78d76891ba3e75ecd44f52eb10e45ebc885c0447a5d0b564a7e6961"
+      },
+      {
+        "name": "r_mul_neg_r",
+        "hash": "82bf6b17d5d82e683c1815641fde637060d3c56f3b12971669ab30c8d32e3fb8"
+      },
+      {
+        "name": "r_mul_assoc",
+        "hash": "846e9a44228ed4ec8abc6ef1de5e5a6c5e5558f961e026c7a58feb6772e69894"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661"
+      },
+      {
+        "name": "r_mul_comm",
+        "hash": "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd"
+      },
+      {
+        "name": "eq_cong_mul",
+        "hash": "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584"
+      },
+      {
+        "name": "r_pow_zero",
+        "hash": "9ab363e086a1cef01fb33843eaf80cbbfe224f163863c6150813dc30a0c37888"
+      },
+      {
+        "name": "r_add_neg_r",
+        "hash": "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0"
+      },
+      {
+        "name": "r_add_assoc",
+        "hash": "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99"
+      },
+      {
+        "name": "r_sub_def",
+        "hash": "ba40a16209efd2b5b50ab02c902a0cc1cdf41fa25b6473495b9b9a3d89ac67c1"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127"
+      },
+      {
+        "name": "r_add_zero",
+        "hash": "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0"
+      },
+      {
+        "name": "r_zero_add",
+        "hash": "fc9c8f6539053be3a6c1a6da1d3631c098ecd29c32e8ee8127064e28ce495002"
+      }
+    ],
+    "definitions": [],
+    "statement_dependencies": [
+      {
+        "name": "add_sub_cancel_r",
+        "hash": "16edee14de567d365304ff29d473bed501f91fcea2b93128e279dc7738091bcd"
+      },
+      {
+        "name": "rem_p3_f1",
+        "hash": "50523a2766b398965e2f142a93058289c3d8ee68f3133dad5e81fe73337fca6e"
+      }
+    ]
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 13386,
+    "mpb_bytes": 4310,
+    "raw_bytes": 61443,
+    "compression_pct": 92.9,
+    "hidden_internal_deps": [
+      "add_sub_cancel_r",
+      "rem_p3_f1"
+    ],
+    "internal_steps_collapsed": 13363,
+    "review_cone_reduction_pct": 99.8
+  },
+  "spine_chunks": [
+    {
+      "id": "calc.step_1",
+      "kind": "calc_step",
+      "name": "step_1",
+      "idea": "",
+      "statement": "add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))) = sub(add(add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))), pow(h, succ(succ(zero)))), pow(h, succ(succ(zero))))",
+      "tactic": "rw add_sub_cancel_r",
+      "line": 288,
+      "byte_size": 174,
+      "raw_bytes": 176,
+      "kernel_step_count": 101,
+      "chunk_theorem_hash": "9fd64d9110b765066d88a9ffbaa68102d68183da3b08234e7ef5148ccd92179f"
+    },
+    {
+      "id": "calc.step_2",
+      "kind": "calc_step",
+      "name": "step_2",
+      "idea": "",
+      "statement": "sub(add(add(mul(pow(add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h))), succ(succ(succ(zero)))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), h)), mul(mul(pow(mul(succ(succ(succ(zero))), h), succ(succ(zero))), add(succ(zero), mul(neg(succ(zero)), mul(succ(succ(succ(zero))), h)))), add(succ(succ(succ(succ(zero)))), mul(mul(succ(succ(succ(zero))), neg(succ(zero))), mul(succ(succ(succ(zero))), h))))), pow(h, succ(succ(zero)))), pow(h, succ(succ(zero)))) = sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), mul(succ(succ(zero)), h))), pow(h, succ(succ(zero))))",
+      "tactic": "rw rem_p3_f1",
+      "line": 290,
+      "byte_size": 305,
+      "raw_bytes": 1160,
+      "kernel_step_count": 178,
+      "chunk_theorem_hash": "fa46864df5431d1599656bc698503036065f43a53d48377788699d04a4dbc293"
+    },
+    {
+      "id": "calc.step_3",
+      "kind": "calc_step",
+      "name": "step_3",
+      "idea": "",
+      "statement": "sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), mul(succ(succ(zero)), h))), pow(h, succ(succ(zero)))) = sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), succ(zero))), pow(h, succ(succ(zero))))",
+      "tactic": "rw h2",
+      "line": 291,
+      "byte_size": 73,
+      "raw_bytes": 2250,
+      "kernel_step_count": 38,
+      "chunk_theorem_hash": "3650d099ba653c6647f9aaba3f6195ccce2457fe996f43bdefa993f5e5873e01"
+    },
+    {
+      "id": "calc.step_4",
+      "kind": "calc_step",
+      "name": "step_4",
+      "idea": "",
+      "statement": "sub(mul(mul(h, add(sub(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), h)), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))))))))))))), pow(h, succ(succ(zero)))))), sub(succ(zero), succ(zero))), pow(h, succ(succ(zero)))) = neg(pow(h, succ(succ(zero))))",
+      "tactic": "ring",
+      "line": 292,
+      "byte_size": 2909,
+      "raw_bytes": 57008,
+      "kernel_step_count": 1391,
+      "chunk_theorem_hash": "3cc74d0a4606909444605e6b42f7fa915174a56956631584626064f5319a3c90"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 1391,
+    "max_chunk_bytes": 2909,
+    "missing_idea_count": 1,
+    "chunk_count": 4,
+    "max_dep_fanout": 24,
+    "review_cone_reduction_pct": 99.8,
+    "reasons": [
+      "chunk 'step_4' uses 1391 kernel steps (limit 1200)",
+      "chunk 'step_4' emits 2909 B (limit 2048 B)",
+      "max un-milestoned segment is 2900 B (limit 2048 B)",
+      "single un-milestoned segment emits 2900 op bytes (limit 2048)",
+      "missing top-level @idea explanation"
+    ]
+  },
+  "spine_hash": "6c2262f7f7422da9fe7eba8b76f8bb527e2d2283779ad492186c94d41174d19a",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

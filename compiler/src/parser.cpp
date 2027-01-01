@@ -20,7 +20,11 @@ public:
             expect(TokKind::Semi, "expected ';' after spec name");
         }
         while (!at(TokKind::End)) {
+            PresMeta leading;
+            if (at(TokKind::At)) leading = parse_pres_attrs();
             if (at(TokKind::KwImport)) {
+                if (!leading.idea.empty() || !leading.latex.empty() || !leading.mathml.empty() || leading.has_kbd)
+                    throw CompileError("attributes cannot be attached to 'import'", cur().loc);
                 adv();
                 if (at(TokKind::StrLit)) p.imports.push_back(adv().text);
                 else p.imports.push_back(parse_qual_ident());
@@ -28,30 +32,47 @@ public:
                 expect(TokKind::Semi, "expected ';'");
             } else if (is_notation_kw(cur().kind)) {
                 auto nd = parse_notation();
+                merge_meta(nd.meta, leading);
                 register_notation(nd);
                 p.notations.push_back(std::move(nd));
             } else if (at(TokKind::KwSort)) {
+                if (!leading.idea.empty() || !leading.latex.empty() || !leading.mathml.empty() || leading.has_kbd)
+                    throw CompileError("attributes cannot be attached to 'sort'", cur().loc);
                 if (!is_spec_) throw CompileError("'sort' is only allowed in .mspec files", cur().loc);
                 p.sorts.push_back(parse_sort());
             } else if (at(TokKind::KwTerm)) {
                 if (!is_spec_) throw CompileError("'term' is only allowed in .mspec files", cur().loc);
-                p.terms.push_back(parse_term());
+                auto t = parse_term();
+                merge_meta(t.meta, leading);
+                p.terms.push_back(std::move(t));
             } else if (at(TokKind::KwDef)) {
                 if (!is_spec_) throw CompileError("'def' is only allowed in .mspec files", cur().loc);
-                p.defs.push_back(parse_def());
+                auto d = parse_def();
+                merge_meta(d.meta, leading);
+                p.defs.push_back(std::move(d));
             } else if (at(TokKind::KwAxiom)) {
                 if (!is_spec_) throw CompileError("'axiom' is only allowed in .mspec files", cur().loc);
-                p.axioms.push_back(parse_stmt_sig(true));
+                auto ax = parse_stmt_sig(true);
+                merge_meta(ax.meta, leading);
+                p.axioms.push_back(std::move(ax));
             } else if (at(TokKind::KwTheorem)) {
                 if (!is_spec_) throw CompileError("'theorem' is only allowed in .mspec files", cur().loc);
-                p.theorems.push_back(parse_stmt_sig(false));
+                auto th = parse_stmt_sig(false);
+                merge_meta(th.meta, leading);
+                p.theorems.push_back(std::move(th));
             } else if (at(TokKind::KwProof)) {
                 if (is_spec_) throw CompileError("'proof' is forbidden in .mspec files", cur().loc);
-                p.proofs.push_back(parse_proof_stub());
+                auto pr = parse_proof_stub();
+                if (!leading.idea.empty() && pr.idea.empty()) pr.idea = leading.idea;
+                p.proofs.push_back(std::move(pr));
             } else if (at(TokKind::KwStruct)) {
+                if (!leading.idea.empty() || !leading.latex.empty() || !leading.mathml.empty() || leading.has_kbd)
+                    throw CompileError("attributes cannot be attached to 'struct'", cur().loc);
                 if (is_spec_) throw CompileError("'struct' is forbidden in .mspec files", cur().loc);
                 p.structs.push_back(parse_struct());
             } else if (at(TokKind::KwPure) || at(TokKind::KwFn)) {
+                if (!leading.idea.empty() || !leading.latex.empty() || !leading.mathml.empty() || leading.has_kbd)
+                    throw CompileError("attributes cannot be attached to 'fn'", cur().loc);
                 if (is_spec_) throw CompileError("'fn' is forbidden in .mspec files", cur().loc);
                 p.funcs.push_back(parse_fn());
             } else {
@@ -91,6 +112,12 @@ private:
         while (match(TokKind::Dot)) s += "." + expect(TokKind::Ident, "expected identifier after '.'").text;
         return s;
     }
+    static void merge_meta(PresMeta& dst, const PresMeta& src) {
+        if (dst.latex.empty() && !src.latex.empty()) dst.latex = src.latex;
+        if (dst.mathml.empty() && !src.mathml.empty()) dst.mathml = src.mathml;
+        if (dst.idea.empty() && !src.idea.empty()) dst.idea = src.idea;
+        if (!dst.has_kbd && src.has_kbd) { dst.has_kbd = true; dst.kbd = src.kbd; }
+    }
     PresMeta parse_pres_attrs() {
         PresMeta m;
         while (match(TokKind::At)) {
@@ -100,6 +127,8 @@ private:
                 m.latex = expect(TokKind::StrLit, "expected string in @latex(...)").text;
             } else if (tag.text == "mathml") {
                 m.mathml = expect(TokKind::StrLit, "expected string in @mathml(...)").text;
+            } else if (tag.text == "idea") {
+                m.idea = expect(TokKind::StrLit, "expected string in @idea(...)").text;
             } else if (tag.text == "kbd") {
                 m.has_kbd = true;
                 do {
@@ -320,6 +349,10 @@ private:
 
     TacticPtr parse_tactic_stmt() {
         auto ts = std::make_shared<TacticStep>();
+        if (at(TokKind::At)) {
+            PresMeta pm = parse_pres_attrs();
+            ts->idea = pm.idea;
+        }
         ts->loc = cur().loc;
         Token kw = expect(TokKind::Ident, "expected tactic name");
         if (kw.text == "refl") {
@@ -339,6 +372,15 @@ private:
             expect(TokKind::Semi, "expected ';'");
         } else if (kw.text == "decide_finite" || kw.text == "eval_table") {
             ts->kind = TacticStep::DecideFinite;
+            expect(TokKind::Semi, "expected ';'");
+        } else if (kw.text == "linarith") {
+            ts->kind = TacticStep::Linarith;
+            expect(TokKind::Semi, "expected ';'");
+        } else if (kw.text == "ordered_ring") {
+            ts->kind = TacticStep::OrderedRing;
+            expect(TokKind::Semi, "expected ';'");
+        } else if (kw.text == "field_simp") {
+            ts->kind = TacticStep::FieldSimp;
             expect(TokKind::Semi, "expected ';'");
         } else if (kw.text == "induction") {
             // induction n with { base => { ... }; step k ih => { ... }; };
@@ -413,8 +455,9 @@ private:
                 expect(TokKind::RParen, "expected ')'");
             }
             expect(TokKind::Semi, "expected ';'");
-        } else if (kw.text == "have") {
+        } else if (kw.text == "have" || kw.text == "step") {
             ts->kind = TacticStep::Have;
+            ts->is_step = (kw.text == "step");
             ts->name = expect(TokKind::Ident, "expected local lemma name").text;
             expect(TokKind::Colon, "expected ':'");
             ts->expr = parse_math_expr(0, -1, Fixity::InfixL, "");
@@ -433,7 +476,9 @@ private:
             expect(TokKind::LBrace, "expected '{' after calc");
             bool first = true;
             while (!at(TokKind::RBrace) && !at(TokKind::End)) {
-                CalcStep cs; cs.loc = cur().loc;
+                CalcStep cs;
+                if (at(TokKind::At)) cs.idea = parse_pres_attrs().idea;
+                cs.loc = cur().loc;
                 if (first) {
                     // Parse `lhs = rhs by { ... };` where '=' is top-level equality
                     FExprPtr eq_expr = parse_math_expr(0, -1, Fixity::InfixL, "");
@@ -475,6 +520,10 @@ private:
         }
         expect(TokKind::Turnstile, "expected '|-' in proof");
         ps.concl = parse_math_expr(0, -1, Fixity::InfixL, "");
+        if (at(TokKind::At)) {
+            PresMeta pm = parse_pres_attrs();
+            if (!pm.idea.empty()) ps.idea = pm.idea;
+        }
         expect(TokKind::ColonEq, "expected ':=' in proof");
         if (match(TokKind::KwBy)) {
             ps.is_by_block = true;

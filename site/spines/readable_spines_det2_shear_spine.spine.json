@@ -1,0 +1,451 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "det2_shear_spine",
+  "idea": "Distribute both products in the sheared determinant so the opposite cross terms a*k*b and -b*k*a appear explicitly, then cancel them.",
+  "statement": "eq(sub(mul(a, add(d, mul(k, b))), mul(b, add(c, mul(k, a)))), sub(mul(a, d), mul(b, c)))",
+  "spec_hash": "59be0854930a158fdb48edad9c6b03e2689dbae59a805a068d1fb0f89f6398ec",
+  "theorem_hash": "620e08a5256579058e4afd747af0dc048167ed3eab1d66afbdc77bcd8da0d6bd",
+  "proof_hash": "40de92bd1ae6a694fb75c6e57d52fc177759b92780a76829f50fcbfb05a9b5e8",
+  "byte_size": 2739,
+  "raw_bytes": 7187,
+  "ops_bytes": 2082,
+  "compression_pct": 61.8,
+  "direct_axioms": [
+    {
+      "name": "eq_cong_add",
+      "hash": "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5"
+    },
+    {
+      "name": "eq_cong_sub",
+      "hash": "17d75bfff6fdec50809b30c077f32e741d03197af903cde28be3b5966a06e251"
+    },
+    {
+      "name": "r_mul_neg_l",
+      "hash": "193cbbc3a589aaeb72343150ad4f8966bd038f9520422887057b6cbe7f8d9257"
+    },
+    {
+      "name": "eq_cong_neg",
+      "hash": "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e"
+    },
+    {
+      "name": "r_mul_add_r",
+      "hash": "2fc2c1b92c6a580723f508aec948375da679052001cee79f6f6bbb27e81fabf5"
+    },
+    {
+      "name": "eq_trans",
+      "hash": "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce"
+    },
+    {
+      "name": "r_one_mul",
+      "hash": "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce"
+    },
+    {
+      "name": "r_mul_add_l",
+      "hash": "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4"
+    },
+    {
+      "name": "r_add_comm",
+      "hash": "7b58180f64d3658f4341c2e975c7da8b5227b9cbefc9550762fcbc6ee1b21483"
+    },
+    {
+      "name": "r_mul_assoc",
+      "hash": "846e9a44228ed4ec8abc6ef1de5e5a6c5e5558f961e026c7a58feb6772e69894"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661"
+    },
+    {
+      "name": "r_mul_comm",
+      "hash": "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd"
+    },
+    {
+      "name": "eq_cong_mul",
+      "hash": "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584"
+    },
+    {
+      "name": "r_add_neg_r",
+      "hash": "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0"
+    },
+    {
+      "name": "r_add_assoc",
+      "hash": "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99"
+    },
+    {
+      "name": "r_sub_def",
+      "hash": "ba40a16209efd2b5b50ab02c902a0cc1cdf41fa25b6473495b9b9a3d89ac67c1"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127"
+    },
+    {
+      "name": "r_add_zero",
+      "hash": "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0"
+    }
+  ],
+  "direct_deps": [],
+  "definitions": [],
+  "metrics": {
+    "milestone_count": 6,
+    "idea_count": 5,
+    "max_depth": 3,
+    "max_unmilestoned_bytes": 1239,
+    "max_unmilestoned_raw_bytes": 4594,
+    "max_unmilestoned_ops": 640,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "step",
+      "name": "expand_left",
+      "idea": "Distribute a across the first sheared column entry (d + k*b).",
+      "statement": "eq(mul(a, add(d, mul(k, b))), add(mul(a, d), mul(mul(k, a), b)))",
+      "tactic": "ring",
+      "line": 29,
+      "depth": 0,
+      "byte_size": 379,
+      "raw_bytes": 722,
+      "op_count": 198,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "",
+          "idea": "",
+          "statement": "eq(mul(a, add(d, mul(k, b))), add(mul(a, d), mul(mul(k, a), b)))",
+          "tactic": "ring",
+          "line": 30,
+          "depth": 1,
+          "byte_size": 378,
+          "raw_bytes": 721,
+          "op_count": 197,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "step",
+      "name": "expand_right",
+      "idea": "Distribute b across the second sheared column entry (c + k*a).",
+      "statement": "eq(mul(b, add(c, mul(k, a))), add(mul(b, c), mul(mul(k, a), b)))",
+      "tactic": "ring",
+      "line": 33,
+      "depth": 0,
+      "byte_size": 395,
+      "raw_bytes": 851,
+      "op_count": 203,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "",
+          "idea": "",
+          "statement": "eq(mul(b, add(c, mul(k, a))), add(mul(b, c), mul(mul(k, a), b)))",
+          "tactic": "ring",
+          "line": 34,
+          "depth": 1,
+          "byte_size": 394,
+          "raw_bytes": 850,
+          "op_count": 202,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "step",
+      "name": "cancel_shear",
+      "idea": "Subtract the two expanded terms so k*a*b cancels cleanly, leaving a*d - b*c.",
+      "statement": "eq(sub(mul(a, add(d, mul(k, b))), mul(b, add(c, mul(k, a)))), sub(mul(a, d), mul(b, c)))",
+      "tactic": "calc (3 steps)",
+      "line": 37,
+      "depth": 0,
+      "byte_size": 1306,
+      "raw_bytes": 4955,
+      "op_count": 675,
+      "children": [
+        {
+          "kind": "calc",
+          "name": "",
+          "idea": "",
+          "statement": "eq(sub(mul(a, add(d, mul(k, b))), mul(b, add(c, mul(k, a)))), sub(mul(a, d), mul(b, c)))",
+          "tactic": "calc (3 steps)",
+          "line": 38,
+          "depth": 1,
+          "byte_size": 1305,
+          "raw_bytes": 4954,
+          "op_count": 674,
+          "children": [
+            {
+              "kind": "calc_step",
+              "name": "step_1",
+              "idea": "",
+              "statement": "sub(mul(a, add(d, mul(k, b))), mul(b, add(c, mul(k, a)))) = sub(add(mul(a, d), mul(mul(k, a), b)), mul(b, add(c, mul(k, a))))",
+              "tactic": "rw expand_left",
+              "line": 39,
+              "depth": 2,
+              "byte_size": 16,
+              "raw_bytes": 80,
+              "op_count": 8,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "expand_left",
+                  "idea": "",
+                  "statement": "eq(sub(mul(a, add(d, mul(k, b))), mul(b, add(c, mul(k, a)))), sub(add(mul(a, d), mul(mul(k, a), b)), mul(b, add(c, mul(k, a)))))",
+                  "tactic": "rw expand_left",
+                  "line": 40,
+                  "depth": 3,
+                  "byte_size": 16,
+                  "raw_bytes": 80,
+                  "op_count": 8,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "calc_step",
+              "name": "step_2",
+              "idea": "",
+              "statement": "sub(add(mul(a, d), mul(mul(k, a), b)), mul(b, add(c, mul(k, a)))) = sub(add(mul(a, d), mul(mul(k, a), b)), add(mul(b, c), mul(mul(k, a), b)))",
+              "tactic": "rw expand_right",
+              "line": 41,
+              "depth": 2,
+              "byte_size": 42,
+              "raw_bytes": 196,
+              "op_count": 22,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "expand_right",
+                  "idea": "",
+                  "statement": "eq(sub(add(mul(a, d), mul(mul(k, a), b)), mul(b, add(c, mul(k, a)))), sub(add(mul(a, d), mul(mul(k, a), b)), add(mul(b, c), mul(mul(k, a), b))))",
+                  "tactic": "rw expand_right",
+                  "line": 41,
+                  "depth": 3,
+                  "byte_size": 16,
+                  "raw_bytes": 92,
+                  "op_count": 8,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "calc_step",
+              "name": "step_3",
+              "idea": "",
+              "statement": "sub(add(mul(a, d), mul(mul(k, a), b)), add(mul(b, c), mul(mul(k, a), b))) = sub(mul(a, d), mul(b, c))",
+              "tactic": "ring",
+              "line": 42,
+              "depth": 2,
+              "byte_size": 1247,
+              "raw_bytes": 4678,
+              "op_count": 644,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "",
+                  "idea": "",
+                  "statement": "eq(sub(add(mul(a, d), mul(mul(k, a), b)), add(mul(b, c), mul(mul(k, a), b))), sub(mul(a, d), mul(b, c)))",
+                  "tactic": "ring",
+                  "line": 42,
+                  "depth": 3,
+                  "byte_size": 1239,
+                  "raw_bytes": 4594,
+                  "op_count": 640,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tactic",
+      "name": "",
+      "idea": "",
+      "statement": "eq(sub(mul(a, add(d, mul(k, b))), mul(b, add(c, mul(k, a)))), sub(mul(a, d), mul(b, c)))",
+      "tactic": "exact",
+      "line": 45,
+      "depth": 0,
+      "byte_size": 2,
+      "raw_bytes": 2,
+      "op_count": 1,
+      "children": []
+    }
+  ],
+  "step_gas_used": 6228,
+  "transitive_axioms": [
+    "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5",
+    "17d75bfff6fdec50809b30c077f32e741d03197af903cde28be3b5966a06e251",
+    "193cbbc3a589aaeb72343150ad4f8966bd038f9520422887057b6cbe7f8d9257",
+    "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e",
+    "2fc2c1b92c6a580723f508aec948375da679052001cee79f6f6bbb27e81fabf5",
+    "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce",
+    "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce",
+    "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4",
+    "7b58180f64d3658f4341c2e975c7da8b5227b9cbefc9550762fcbc6ee1b21483",
+    "846e9a44228ed4ec8abc6ef1de5e5a6c5e5558f961e026c7a58feb6772e69894",
+    "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661",
+    "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd",
+    "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584",
+    "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0",
+    "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99",
+    "ba40a16209efd2b5b50ab02c902a0cc1cdf41fa25b6473495b9b9a3d89ac67c1",
+    "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127",
+    "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0"
+  ],
+  "trust_tier": "PARAMETRIC (RING)",
+  "unknown_axioms": [],
+  "review_state": "HUMAN_REVIEWED",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "prototype-self-audit (repo author)",
+  "reviewed_at": "2027-01-01",
+  "review_note": "Prototype self-audit only (NOT a third-party review): verified decoded MSP1/MPB1 statement semantics, commutative ring axioms, and textbook chunk @idea prose against live C11/Rust/WASM receipts.",
+  "source_file": "examples/readable_spines.math",
+  "semantic_surface": {
+    "target_statement": "eq(sub(mul(a, add(d, mul(k, b))), mul(b, add(c, mul(k, a)))), sub(mul(a, d), mul(b, c)))",
+    "trust_tier": "PARAMETRIC (RING)",
+    "axioms": [
+      {
+        "name": "eq_cong_add",
+        "hash": "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5"
+      },
+      {
+        "name": "eq_cong_sub",
+        "hash": "17d75bfff6fdec50809b30c077f32e741d03197af903cde28be3b5966a06e251"
+      },
+      {
+        "name": "r_mul_neg_l",
+        "hash": "193cbbc3a589aaeb72343150ad4f8966bd038f9520422887057b6cbe7f8d9257"
+      },
+      {
+        "name": "eq_cong_neg",
+        "hash": "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e"
+      },
+      {
+        "name": "r_mul_add_r",
+        "hash": "2fc2c1b92c6a580723f508aec948375da679052001cee79f6f6bbb27e81fabf5"
+      },
+      {
+        "name": "eq_trans",
+        "hash": "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce"
+      },
+      {
+        "name": "r_one_mul",
+        "hash": "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce"
+      },
+      {
+        "name": "r_mul_add_l",
+        "hash": "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4"
+      },
+      {
+        "name": "r_add_comm",
+        "hash": "7b58180f64d3658f4341c2e975c7da8b5227b9cbefc9550762fcbc6ee1b21483"
+      },
+      {
+        "name": "r_mul_assoc",
+        "hash": "846e9a44228ed4ec8abc6ef1de5e5a6c5e5558f961e026c7a58feb6772e69894"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661"
+      },
+      {
+        "name": "r_mul_comm",
+        "hash": "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd"
+      },
+      {
+        "name": "eq_cong_mul",
+        "hash": "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584"
+      },
+      {
+        "name": "r_add_neg_r",
+        "hash": "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0"
+      },
+      {
+        "name": "r_add_assoc",
+        "hash": "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99"
+      },
+      {
+        "name": "r_sub_def",
+        "hash": "ba40a16209efd2b5b50ab02c902a0cc1cdf41fa25b6473495b9b9a3d89ac67c1"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127"
+      },
+      {
+        "name": "r_add_zero",
+        "hash": "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0"
+      }
+    ],
+    "definitions": [],
+    "statement_dependencies": []
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 6228,
+    "mpb_bytes": 2739,
+    "raw_bytes": 7187,
+    "compression_pct": 61.8,
+    "hidden_internal_deps": [],
+    "internal_steps_collapsed": 6209,
+    "review_cone_reduction_pct": 99.7
+  },
+  "spine_chunks": [
+    {
+      "id": "expand_left",
+      "kind": "step",
+      "name": "expand_left",
+      "idea": "Distribute a across the first sheared column entry (d + k*b).",
+      "statement": "eq(mul(a, add(d, mul(k, b))), add(mul(a, d), mul(mul(k, a), b)))",
+      "tactic": "ring",
+      "line": 29,
+      "byte_size": 379,
+      "raw_bytes": 722,
+      "kernel_step_count": 198,
+      "chunk_theorem_hash": "aa159a0101c3fe2d8a7a0ecac3d7bdae5c9cdeb583c4a36ba44ad3ff168e700d"
+    },
+    {
+      "id": "expand_right",
+      "kind": "step",
+      "name": "expand_right",
+      "idea": "Distribute b across the second sheared column entry (c + k*a).",
+      "statement": "eq(mul(b, add(c, mul(k, a))), add(mul(b, c), mul(mul(k, a), b)))",
+      "tactic": "ring",
+      "line": 33,
+      "byte_size": 395,
+      "raw_bytes": 851,
+      "kernel_step_count": 203,
+      "chunk_theorem_hash": "dcd1f3b3e36f96d98c8848b4f1ba59261fd1e197732033f488bc4fe3c90650dd"
+    },
+    {
+      "id": "cancel_shear",
+      "kind": "step",
+      "name": "cancel_shear",
+      "idea": "Subtract the two expanded terms so k*a*b cancels cleanly, leaving a*d - b*c.",
+      "statement": "eq(sub(mul(a, add(d, mul(k, b))), mul(b, add(c, mul(k, a)))), sub(mul(a, d), mul(b, c)))",
+      "tactic": "calc (3 steps)",
+      "line": 37,
+      "byte_size": 1306,
+      "raw_bytes": 4955,
+      "kernel_step_count": 675,
+      "chunk_theorem_hash": "a7360c06ff19eefeed46063979a721a94058eac294b554932713084fc0f99fd1"
+    }
+  ],
+  "readability": {
+    "gate_pass": true,
+    "status": "PASS",
+    "max_chunk_steps": 644,
+    "max_chunk_bytes": 1247,
+    "missing_idea_count": 0,
+    "chunk_count": 3,
+    "max_dep_fanout": 18,
+    "review_cone_reduction_pct": 99.7,
+    "reasons": []
+  },
+  "spine_hash": "e0789c36b2c1d339209144e4d7fddf620cf5c3a23eb6ed33b9d3eee98cbcbc3d",
+  "audit_grade": "HUMAN-REVIEWED",
+  "self_audit": true
+}

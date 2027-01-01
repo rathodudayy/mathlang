@@ -4,7 +4,10 @@
 #include <algorithm>
 #include <atomic>
 #include <cctype>
+#include <chrono>
+#include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #ifdef _WIN32
 #include <process.h>
 #else
@@ -582,6 +585,280 @@ Program load_math_with_imports(const std::string& path, const std::string& cli_r
     return merged;
 }
 
+static std::string json_esc_s(const std::string& s) {
+    std::string o; o.reserve(s.size() + 4);
+    for (unsigned char c : s) {
+        switch (c) {
+        case '"': o += "\\\""; break;
+        case '\\': o += "\\\\"; break;
+        case '\n': o += "\\n"; break;
+        case '\r': o += "\\r"; break;
+        case '\t': o += "\\t"; break;
+        default:
+            if (c < 0x20) { char b[8]; std::snprintf(b, sizeof(b), "\\u%04x", c); o += b; }
+            else o.push_back(char(c));
+        }
+    }
+    return o;
+}
+
+static std::string utc_now_iso() {
+    auto now = std::chrono::system_clock::now();
+    std::time_t t = std::chrono::system_clock::to_time_t(now);
+    std::tm tm_buf{};
+#ifdef _WIN32
+    gmtime_s(&tm_buf, &t);
+#else
+    gmtime_r(&t, &tm_buf);
+#endif
+    char buf[32];
+    std::strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%SZ", &tm_buf);
+    return std::string(buf);
+}
+
+// Strict minimal JSON string/object parser for reviews.lock.json (no external deps)
+struct ReviewEntry {
+    std::string state;
+    std::string theorem_name;
+    std::string spec_hash;
+    std::string theorem_hash;
+    std::string proof_hash;
+    std::string reviewer;
+    std::string reviewed_at;
+    std::string note;
+};
+
+static void j_skip_ws(const std::string& s, size_t& i) {
+    while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\r' || s[i] == '\n')) i++;
+}
+static std::string j_parse_str(const std::string& s, size_t& i) {
+    j_skip_ws(s, i);
+    if (i >= s.size() || s[i] != '"') throw CompileError("expected JSON string in reviews.lock.json");
+    i++;
+    std::string out;
+    while (i < s.size()) {
+        char c = s[i++];
+        if (c == '"') return out;
+        if (c == '\\' && i < s.size()) {
+            char e = s[i++];
+            if (e == '"') out.push_back('"');
+            else if (e == '\\') out.push_back('\\');
+            else if (e == '/') out.push_back('/');
+            else if (e == 'n') out.push_back('\n');
+            else if (e == 'r') out.push_back('\r');
+            else if (e == 't') out.push_back('\t');
+            else if (e == 'u' && i + 4 <= s.size()) {
+                unsigned code = 0;
+                for (int k = 0; k < 4; k++) {
+                    char h = s[i + k];
+                    code <<= 4;
+                    if (h >= '0' && h <= '9') code |= unsigned(h - '0');
+                    else if (h >= 'a' && h <= 'f') code |= unsigned(h - 'a' + 10);
+                    else if (h >= 'A' && h <= 'F') code |= unsigned(h - 'A' + 10);
+                }
+                i += 4;
+                if (code < 0x80) out.push_back(char(code));
+                else out.push_back('?');
+            } else out.push_back(e);
+        } else out.push_back(c);
+    }
+    throw CompileError("unterminated JSON string in reviews.lock.json");
+}
+static void j_skip_val(const std::string& s, size_t& i) {
+    j_skip_ws(s, i);
+    if (i >= s.size()) return;
+    if (s[i] == '"') { (void)j_parse_str(s, i); return; }
+    if (s[i] == '{' || s[i] == '[') {
+        char open = s[i++], close = (open == '{') ? '}' : ']';
+        int d = 1;
+        while (i < s.size() && d > 0) {
+            if (s[i] == '"') { (void)j_parse_str(s, i); continue; }
+            if (s[i] == open) d++;
+            else if (s[i] == close) d--;
+            i++;
+        }
+        return;
+    }
+    while (i < s.size() && s[i] != ',' && s[i] != '}' && s[i] != ']' && !std::isspace((unsigned char)s[i])) i++;
+}
+
+static std::map<std::string, ReviewEntry> load_review_lock(const std::string& lock_path) {
+    std::map<std::string, ReviewEntry> out;
+    if (lock_path.empty() || !fs::exists(lock_path)) return out;
+    std::string txt = read_text(lock_path);
+    size_t i = 0; j_skip_ws(txt, i);
+    if (i >= txt.size() || txt[i] != '{') throw CompileError("invalid reviews.lock.json (expected object)");
+    i++;
+    while (i < txt.size()) {
+        j_skip_ws(txt, i);
+        if (i < txt.size() && txt[i] == '}') { i++; break; }
+        std::string k = j_parse_str(txt, i);
+        j_skip_ws(txt, i);
+        if (i >= txt.size() || txt[i] != ':') throw CompileError("expected ':' in reviews.lock.json");
+        i++;
+        j_skip_ws(txt, i);
+        if (k == "entries" && i < txt.size() && txt[i] == '{') {
+            i++;
+            while (i < txt.size()) {
+                j_skip_ws(txt, i);
+                if (i < txt.size() && txt[i] == '}') { i++; break; }
+                std::string ek = j_parse_str(txt, i);
+                j_skip_ws(txt, i);
+                if (i >= txt.size() || txt[i] != ':') throw CompileError("expected ':' in entries");
+                i++; j_skip_ws(txt, i);
+                if (i >= txt.size() || txt[i] != '{') throw CompileError("expected entry object in reviews.lock.json");
+                i++;
+                ReviewEntry re;
+                while (i < txt.size()) {
+                    j_skip_ws(txt, i);
+                    if (i < txt.size() && txt[i] == '}') { i++; break; }
+                    std::string fk = j_parse_str(txt, i);
+                    j_skip_ws(txt, i);
+                    if (i >= txt.size() || txt[i] != ':') throw CompileError("expected ':' in review entry");
+                    i++; j_skip_ws(txt, i);
+                    if (i < txt.size() && txt[i] == '"') {
+                        std::string fv = j_parse_str(txt, i);
+                        if (fk == "state") re.state = fv;
+                        else if (fk == "theorem_name") re.theorem_name = fv;
+                        else if (fk == "spec_hash") re.spec_hash = fv;
+                        else if (fk == "theorem_hash") re.theorem_hash = fv;
+                        else if (fk == "proof_hash") re.proof_hash = fv;
+                        else if (fk == "reviewer") re.reviewer = fv;
+                        else if (fk == "reviewed_at") re.reviewed_at = fv;
+                        else if (fk == "note") re.note = fv;
+                    } else j_skip_val(txt, i);
+                    j_skip_ws(txt, i);
+                    if (i < txt.size() && txt[i] == ',') i++;
+                }
+                out[ek] = std::move(re);
+                j_skip_ws(txt, i);
+                if (i < txt.size() && txt[i] == ',') i++;
+            }
+        } else {
+            j_skip_val(txt, i);
+        }
+        j_skip_ws(txt, i);
+        if (i < txt.size() && txt[i] == ',') i++;
+    }
+    return out;
+}
+
+static void save_review_lock(const std::string& lock_path, const std::map<std::string, ReviewEntry>& entries) {
+    std::ostringstream o;
+    o << "{\n  \"schema_version\": 1,\n  \"entries\": {";
+    if (!entries.empty()) {
+        o << "\n";
+        bool first = true;
+        for (const auto& [k, re] : entries) {
+            if (!first) o << ",\n";
+            first = false;
+            o << "    \"" << json_esc_s(k) << "\": {\n"
+              << "      \"state\": \"" << json_esc_s(re.state) << "\",\n"
+              << "      \"theorem_name\": \"" << json_esc_s(re.theorem_name) << "\",\n"
+              << "      \"spec_hash\": \"" << json_esc_s(re.spec_hash) << "\",\n"
+              << "      \"theorem_hash\": \"" << json_esc_s(re.theorem_hash) << "\",\n"
+              << "      \"proof_hash\": \"" << json_esc_s(re.proof_hash) << "\",\n"
+              << "      \"reviewer\": \"" << json_esc_s(re.reviewer) << "\",\n"
+              << "      \"reviewed_at\": \"" << json_esc_s(re.reviewed_at) << "\",\n"
+              << "      \"note\": \"" << json_esc_s(re.note) << "\"\n"
+              << "    }";
+        }
+        o << "\n  ";
+    }
+    o << "}\n}\n";
+    fs::path p(lock_path);
+    if (p.has_parent_path()) fs::create_directories(p.parent_path());
+    write_text(p, o.str());
+}
+
+ReviewStatus resolve_review_status(const std::string& spec_hash,
+                                   const std::string& theorem_hash,
+                                   const std::string& proof_hash,
+                                   const std::string& theorem_name,
+                                   const std::string& lock_path) {
+    ReviewStatus rs;
+    rs.state = "MACHINE_PROVED_UNREAD";
+    std::string lp = lock_path;
+    if (lp.empty() && fs::exists("reviews.lock.json")) lp = "reviews.lock.json";
+    if (lp.empty() || !fs::exists(lp)) return rs;
+    auto entries = load_review_lock(lp);
+    auto it = entries.find(theorem_hash);
+    if (it != entries.end()) {
+        const auto& re = it->second;
+        if (re.state == "HUMAN_REVIEWED") {
+            std::vector<std::string> mm;
+            if (re.spec_hash != spec_hash) mm.push_back("spec_hash");
+            if (re.theorem_hash != theorem_hash) mm.push_back("theorem_hash");
+            if (re.proof_hash != proof_hash) mm.push_back("proof_hash");
+            if (mm.empty()) {
+                rs.state = "HUMAN_REVIEWED";
+                rs.reviewer = re.reviewer;
+                rs.reviewed_at = re.reviewed_at;
+                rs.note = re.note;
+            } else {
+                rs.state = "MACHINE_PROVED_UNREAD";
+                rs.demoted_from = "HUMAN_REVIEWED";
+                rs.mismatch_fields = std::move(mm);
+                rs.reviewer = re.reviewer;
+                rs.reviewed_at = re.reviewed_at;
+            }
+        }
+        return rs;
+    }
+    // Check if the same named theorem was previously HUMAN_REVIEWED under a different theorem_hash
+    if (!theorem_name.empty()) {
+        std::string short_nm = theorem_name;
+        auto dot = short_nm.rfind('.');
+        if (dot != std::string::npos) short_nm = short_nm.substr(dot + 1);
+        for (const auto& [k, re] : entries) {
+            if (re.state != "HUMAN_REVIEWED" || re.theorem_name.empty()) continue;
+            std::string rshort = re.theorem_name;
+            auto rd = rshort.rfind('.');
+            if (rd != std::string::npos) rshort = rshort.substr(rd + 1);
+            if (re.theorem_name == theorem_name || rshort == short_nm) {
+                rs.state = "MACHINE_PROVED_UNREAD";
+                rs.demoted_from = "HUMAN_REVIEWED";
+                if (re.spec_hash != spec_hash) rs.mismatch_fields.push_back("spec_hash");
+                rs.mismatch_fields.push_back("theorem_hash");
+                if (re.proof_hash != proof_hash) rs.mismatch_fields.push_back("proof_hash");
+                rs.reviewer = re.reviewer;
+                rs.reviewed_at = re.reviewed_at;
+                return rs;
+            }
+        }
+    }
+    return rs;
+}
+
+static std::string enrich_spine_json(const std::string& raw_spine,
+                                     uint64_t step_gas_used,
+                                     const std::vector<std::string>& trans_ax,
+                                     const TrustClassification& tc,
+                                     const ReviewStatus& rs) {
+    size_t close = raw_spine.rfind('}');
+    if (close == std::string::npos) return raw_spine;
+    std::ostringstream o;
+    o << raw_spine.substr(0, close) << ",\n";
+    o << "  \"step_gas_used\": " << step_gas_used << ",\n";
+    o << "  \"transitive_axioms\": [";
+    for (size_t i = 0; i < trans_ax.size(); i++) { if (i) o << ", "; o << "\"" << trans_ax[i] << "\""; }
+    o << "],\n";
+    o << "  \"trust_tier\": \"" << json_esc_s(tc.tier) << "\",\n";
+    o << "  \"unknown_axioms\": [";
+    for (size_t i = 0; i < tc.unknown_axioms.size(); i++) { if (i) o << ", "; o << "\"" << tc.unknown_axioms[i] << "\""; }
+    o << "],\n";
+    o << "  \"review_state\": \"" << json_esc_s(rs.state) << "\",\n";
+    o << "  \"demoted_from\": \"" << json_esc_s(rs.demoted_from) << "\",\n";
+    o << "  \"mismatch_fields\": [";
+    for (size_t i = 0; i < rs.mismatch_fields.size(); i++) { if (i) o << ", "; o << "\"" << rs.mismatch_fields[i] << "\""; }
+    o << "],\n";
+    o << "  \"reviewer\": \"" << json_esc_s(rs.reviewer) << "\",\n";
+    o << "  \"reviewed_at\": \"" << json_esc_s(rs.reviewed_at) << "\",\n";
+    o << "  \"review_note\": \"" << json_esc_s(rs.note) << "\"\n";
+    o << "}\n";
+    return o.str();
+}
+
 int cmd_check_file(const std::string& math_path, const std::string& spec_path,
                    const std::string& ml_dir, bool as_json, const std::string& cli_root) {
     Program spec = load_spec_with_imports(spec_path, cli_root);
@@ -623,6 +900,13 @@ int cmd_check_file(const std::string& math_path, const std::string& spec_path,
             write_text(rcpt_path(store_root, thx), rjson);
         }
         update_alias(ml_root, pr.name, thx);
+        // Persist compiled Proof Spine (mutable prose metadata, separate from immutable .mpb/.mspb/rcpt)
+        if (!ep.spine_json.empty()) {
+            TrustClassification tc_s = classify_trust_tier(tax);
+            ReviewStatus rv_s = resolve_review_status(shx, thx, phx, pr.name, "");
+            std::string enriched = enrich_spine_json(ep.spine_json, r.step_gas_used, tax, tc_s, rv_s);
+            write_text(store_root / "spine" / phx.substr(0, 2) / (phx + ".spine.json"), enriched);
+        }
 
         if (as_json) std::cout << rjson;
         else {
@@ -642,6 +926,242 @@ int cmd_check_file(const std::string& math_path, const std::string& spec_path,
         }
     }
     return overall;
+}
+
+int cmd_spine(const std::string& math_path, const std::string& spec_path,
+              const std::string& target_thm, const std::string& out_path,
+              const std::string& store_dir, const std::string& lock_path,
+              const std::string& cli_root) {
+    Program spec = load_spec_with_imports(spec_path, cli_root);
+    typecheck_program(spec);
+    Program pprog = parse_source_with_notations(read_text(math_path), false, spec.notations);
+    if (pprog.proofs.empty()) throw CompileError("no proof declarations found in " + math_path);
+
+    std::string tgt_short = target_thm;
+    auto tdot = tgt_short.rfind('.');
+    if (tdot != std::string::npos) tgt_short = tgt_short.substr(tdot + 1);
+
+    // Optional store lookup for transitive axioms; track in-session proofs as fallback
+    std::map<std::string, std::pair<std::vector<std::string>, std::vector<std::string>>> session_map;
+    bool use_disk_store = !store_dir.empty() && fs::exists(fs::path(store_dir) / "store");
+    fs::path store_root = fs::path(store_dir) / "store";
+
+    std::vector<std::string> emitted;
+    for (const auto& pr : pprog.proofs) {
+        std::string pshort = pr.name;
+        auto pd = pshort.rfind('.');
+        if (pd != std::string::npos) pshort = pshort.substr(pd + 1);
+        ElaboratedProof ep = elaborate_proof(spec, pprog, pr);
+        static uint8_t ax_out[1024][32], dp_out[1024][32];
+        VerifyReceipt r;
+        int verdict = run_c11_inproc(ep.msp1_bytes, ep.mpb1_bytes, r, ax_out, dp_out);
+        if (verdict != MATHV_VERDICT_ACCEPT) {
+            throw CompileError("REJECT " + pr.name + ": " + mathv_error_name(r.error_code) + " at offset " + std::to_string(r.error_offset));
+        }
+        std::vector<std::string> dax, ddp;
+        for (uint32_t i = 0; i < r.axiom_hashes_len; i++) dax.push_back(hex32(r.axiom_hashes[i]));
+        for (uint32_t i = 0; i < r.dependency_hashes_len; i++) ddp.push_back(hex32(r.dependency_hashes[i]));
+        std::string shx = hex32(r.spec_hash), thx = hex32(r.theorem_hash), phx = hex32(r.proof_hash);
+        session_map[thx] = {dax, ddp};
+
+        bool want = target_thm.empty() || pr.name == target_thm || pshort == tgt_short;
+        if (!want) continue;
+
+        std::vector<std::string> tax;
+        if (use_disk_store) {
+            try { tax = compute_transitive_axioms(store_root, thx, dax, ddp); }
+            catch (...) { tax.clear(); }
+        }
+        if (tax.empty()) {
+            std::set<std::string> ax_s(dax.begin(), dax.end());
+            std::set<std::string> vis;
+            std::vector<std::string> q = ddp;
+            while (!q.empty()) {
+                std::string dh = q.back(); q.pop_back();
+                if (vis.count(dh)) continue;
+                vis.insert(dh);
+                auto sit = session_map.find(dh);
+                if (sit != session_map.end()) {
+                    for (const auto& a : sit->second.first) ax_s.insert(a);
+                    for (const auto& nd : sit->second.second) if (!vis.count(nd)) q.push_back(nd);
+                } else if (use_disk_store && fs::exists(rcpt_path(store_root, dh))) {
+                    std::string rj = read_text(rcpt_path(store_root, dh).string());
+                    for (const auto& a : extract_json_hex_array(rj, "axiom_hashes")) ax_s.insert(a);
+                    for (const auto& nd : extract_json_hex_array(rj, "dependency_hashes")) if (!vis.count(nd)) q.push_back(nd);
+                }
+            }
+            tax.assign(ax_s.begin(), ax_s.end());
+        }
+        TrustClassification tc = classify_trust_tier(tax);
+        ReviewStatus rv = resolve_review_status(shx, thx, phx, pr.name, lock_path);
+        emitted.push_back(enrich_spine_json(ep.spine_json, r.step_gas_used, tax, tc, rv));
+    }
+    if (emitted.empty()) throw CompileError("target theorem '" + target_thm + "' not found in " + math_path);
+
+    std::string final_out;
+    if (emitted.size() == 1) {
+        final_out = emitted[0];
+    } else {
+        std::ostringstream o;
+        o << "[\n";
+        for (size_t i = 0; i < emitted.size(); i++) {
+            if (i) o << ",\n";
+            o << emitted[i];
+        }
+        o << "]\n";
+        final_out = o.str();
+    }
+    if (!out_path.empty()) write_text(fs::path(out_path), final_out);
+    else std::cout << final_out;
+    return 0;
+}
+
+static std::string review_status_json(const std::string& thm_name,
+                                      const std::string& shx,
+                                      const std::string& thx,
+                                      const std::string& phx,
+                                      const ReviewStatus& rs) {
+    std::ostringstream o;
+    o << "{\n"
+      << "  \"theorem_name\": \"" << json_esc_s(thm_name) << "\",\n"
+      << "  \"spec_hash\": \"" << shx << "\",\n"
+      << "  \"theorem_hash\": \"" << thx << "\",\n"
+      << "  \"proof_hash\": \"" << phx << "\",\n"
+      << "  \"review_state\": \"" << json_esc_s(rs.state) << "\",\n"
+      << "  \"demoted_from\": \"" << json_esc_s(rs.demoted_from) << "\",\n"
+      << "  \"mismatch_fields\": [";
+    for (size_t i = 0; i < rs.mismatch_fields.size(); i++) {
+        if (i) o << ", ";
+        o << "\"" << rs.mismatch_fields[i] << "\"";
+    }
+    o << "],\n"
+      << "  \"reviewer\": \"" << json_esc_s(rs.reviewer) << "\",\n"
+      << "  \"reviewed_at\": \"" << json_esc_s(rs.reviewed_at) << "\",\n"
+      << "  \"note\": \"" << json_esc_s(rs.note) << "\"\n"
+      << "}\n";
+    return o.str();
+}
+
+int cmd_review(const std::string& subcmd, const std::string& target_path,
+               const std::string& lock_path, const std::string& reviewer,
+               const std::string& note, const std::string& target_thm,
+               bool as_json, const std::string& cli_root) {
+    if (subcmd != "status" && subcmd != "approve") {
+        throw CompileError("unknown review subcommand '" + subcmd + "' (expected status|approve)");
+    }
+    std::string lp = lock_path.empty() ? "reviews.lock.json" : lock_path;
+    struct TargetItem { std::string name, shx, thx, phx; };
+    std::vector<TargetItem> items;
+
+    fs::path tp(target_path);
+    if (fs::is_directory(tp)) {
+        fs::path man_p = tp / "manifest.json";
+        if (!fs::exists(man_p)) throw CompileError("bundle directory missing manifest.json: " + man_p.string());
+        std::string man_txt = read_text(man_p.string());
+        auto tpos = man_txt.find("\"theorems\"");
+        if (tpos == std::string::npos) throw CompileError("manifest missing theorems array");
+        auto lb = man_txt.find('[', tpos);
+        auto rb = (lb != std::string::npos) ? man_txt.find(']', lb) : std::string::npos;
+        size_t i = (lb == std::string::npos) ? std::string::npos : lb + 1;
+        while (i != std::string::npos && i < rb) {
+            auto ob = man_txt.find('{', i); if (ob == std::string::npos || ob >= rb) break;
+            auto cb = man_txt.find('}', ob); if (cb == std::string::npos || cb >= rb) break;
+            std::string obj = man_txt.substr(ob, cb - ob + 1);
+            std::string nm = extract_json_string(obj, "name");
+            std::string spf = extract_json_string(obj, "spec_file");
+            std::string mpf = extract_json_string(obj, "proof_file");
+            if ((target_thm.empty() || nm == target_thm) && !spf.empty() && !mpf.empty()) {
+                std::vector<uint8_t> spb = read_bytes((tp / spf).string());
+                std::vector<uint8_t> mpb = read_bytes((tp / mpf).string());
+                static uint8_t ax_out[1024][32], dp_out[1024][32];
+                VerifyReceipt r;
+                if (run_c11_inproc(spb, mpb, r, ax_out, dp_out) != MATHV_VERDICT_ACCEPT) {
+                    throw CompileError("cannot review/approve rejected proof '" + nm + "': " + mathv_error_name(r.error_code));
+                }
+                bool div = false;
+                (void)maybe_cross_check_rust(fs::path(cli_root), spb, mpb, r, div);
+                if (div) throw CompileError("kernel divergence on '" + nm + "'");
+                items.push_back({nm, hex32(r.spec_hash), hex32(r.theorem_hash), hex32(r.proof_hash)});
+            }
+            i = cb + 1;
+        }
+    } else {
+        std::string rj = read_text(tp.string());
+        if (extract_json_string(rj, "verdict") != "ACCEPT") {
+            throw CompileError("receipt verdict is not ACCEPT: " + target_path);
+        }
+        std::string shx = extract_json_string(rj, "spec_hash");
+        std::string thx = extract_json_string(rj, "theorem_hash");
+        std::string phx = extract_json_string(rj, "proof_hash");
+        std::string nm = target_thm.empty() ? extract_json_string(rj, "theorem_name") : target_thm;
+        if (shx.size() != 64 || thx.size() != 64 || phx.size() != 64) {
+            throw CompileError("receipt missing valid 64-hex spec_hash/theorem_hash/proof_hash");
+        }
+        items.push_back({nm, shx, thx, phx});
+    }
+    if (items.empty()) throw CompileError("no matching verified proofs found at " + target_path);
+
+    if (subcmd == "approve") {
+        if (reviewer.empty()) throw CompileError("math review approve requires --reviewer <name>");
+        auto entries = load_review_lock(lp);
+        std::string ts = utc_now_iso();
+        for (const auto& it : items) {
+            ReviewEntry re;
+            re.state = "HUMAN_REVIEWED";
+            re.theorem_name = it.name;
+            re.spec_hash = it.shx;
+            re.theorem_hash = it.thx;
+            re.proof_hash = it.phx;
+            re.reviewer = reviewer;
+            re.reviewed_at = ts;
+            re.note = note;
+            entries[it.thx] = std::move(re);
+        }
+        save_review_lock(lp, entries);
+        if (as_json) {
+            ReviewStatus rs = {"HUMAN_REVIEWED", "", {}, reviewer, ts, note};
+            std::cout << review_status_json(items[0].name, items[0].shx, items[0].thx, items[0].phx, rs);
+        } else {
+            for (const auto& it : items) {
+                std::cout << "APPROVED HUMAN_REVIEWED " << (it.name.empty() ? it.thx.substr(0, 12) : it.name)
+                          << " | thm=" << it.thx.substr(0, 12)
+                          << " | reviewer=" << reviewer
+                          << " | lock=" << lp << "\n";
+            }
+        }
+        return 0;
+    }
+
+    // status
+    if (as_json) {
+        if (items.size() == 1) {
+            ReviewStatus rs = resolve_review_status(items[0].shx, items[0].thx, items[0].phx, items[0].name, lp);
+            std::cout << review_status_json(items[0].name, items[0].shx, items[0].thx, items[0].phx, rs);
+        } else {
+            std::cout << "[\n";
+            for (size_t i = 0; i < items.size(); i++) {
+                if (i) std::cout << ",\n";
+                ReviewStatus rs = resolve_review_status(items[i].shx, items[i].thx, items[i].phx, items[i].name, lp);
+                std::cout << review_status_json(items[i].name, items[i].shx, items[i].thx, items[i].phx, rs);
+            }
+            std::cout << "]\n";
+        }
+    } else {
+        for (const auto& it : items) {
+            ReviewStatus rs = resolve_review_status(it.shx, it.thx, it.phx, it.name, lp);
+            std::cout << rs.state << " " << (it.name.empty() ? it.thx.substr(0, 12) : it.name)
+                      << " | thm=" << it.thx.substr(0, 12);
+            if (!rs.demoted_from.empty()) {
+                std::cout << " | DEMOTED_FROM=" << rs.demoted_from << " (changed:";
+                for (size_t k = 0; k < rs.mismatch_fields.size(); k++) std::cout << (k ? "," : " ") << rs.mismatch_fields[k];
+                std::cout << ")";
+            } else if (!rs.reviewer.empty()) {
+                std::cout << " | reviewer=" << rs.reviewer;
+            }
+            std::cout << "\n";
+        }
+    }
+    return 0;
 }
 
 int cmd_verify_direct(const std::string& spec_path, const std::string& mpb_path,

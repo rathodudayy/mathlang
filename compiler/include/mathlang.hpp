@@ -57,6 +57,7 @@ struct KbdMeta {
 struct PresMeta {
     std::string latex;
     std::string mathml;
+    std::string idea;
     bool has_kbd = false;
     KbdMeta kbd;
 };
@@ -187,12 +188,15 @@ struct CalcStep {
     FExprPtr lhs; // empty on continuation `= rhs by { ... };`
     FExprPtr rhs;
     std::vector<TacticPtr> tactic;
+    std::string idea;
     SrcLoc loc;
 };
 
 struct TacticStep {
-    enum Kind { Exact, Apply, Have, Unfold, Refl, Symm, Trans, Cong, Rw, Calc, Ring, NatRing, NatBin, AcRefl, Induction, DecideFinite } kind = Refl;
+    enum Kind { Exact, Apply, Have, Unfold, Refl, Symm, Trans, Cong, Rw, Calc, Ring, NatRing, NatBin, AcRefl, Induction, DecideFinite, Linarith, OrderedRing, FieldSimp } kind = Refl;
     std::string name;              // lemma / def / hypothesis / local name
+    std::string idea;              // optional @idea("...") prose (excluded from hashes)
+    bool is_step = false;          // true when written with `step` milestone alias for `have`
     bool reverse = false;          // for `rw <- h`
     std::vector<FExprPtr> args;    // explicit term/proof args
     std::vector<std::string> dummies; // for `unfold d with v1, v2` or `induction n with k, ih`
@@ -212,6 +216,7 @@ struct ProofDeclStub {
     bool is_by_block = false;
     std::vector<TacticPtr> tactics;
     FExprPtr proof_expr;
+    std::string idea;              // optional @idea("...") prose (excluded from hashes)
     SrcLoc loc;
 };
 
@@ -281,6 +286,8 @@ struct ElaboratedProof {
     uint32_t store_expr_count = 0;
     uint32_t load_expr_count = 0;
     size_t raw_proof_bytes_no_dag = 0;
+    std::string spine_json;
+    std::string readability_status;
 };
 ElaboratedProof elaborate_proof(const Program& spec, const Program& proof_prog,
                                 const ProofDeclStub& proof,
@@ -293,9 +300,31 @@ struct TrustClassification {
 };
 TrustClassification classify_trust_tier(const std::vector<std::string>& ax_hashes);
 
+struct ReviewStatus {
+    std::string state = "MACHINE_PROVED_UNREAD"; // "EMPIRICAL" | "MACHINE_PROVED_UNREAD" | "HUMAN_REVIEWED"
+    std::string demoted_from;
+    std::vector<std::string> mismatch_fields;
+    std::string reviewer;
+    std::string reviewed_at;
+    std::string note;
+};
+ReviewStatus resolve_review_status(const std::string& spec_hash,
+                                   const std::string& theorem_hash,
+                                   const std::string& proof_hash,
+                                   const std::string& theorem_name,
+                                   const std::string& lock_path);
+
 // Content-addressed .mathlang/store/ manager & direct libmathv-c binding
 int cmd_check_file(const std::string& math_path, const std::string& spec_path,
                    const std::string& store_root, bool as_json, const std::string& cli_root);
+int cmd_spine(const std::string& math_path, const std::string& spec_path,
+              const std::string& target_thm, const std::string& out_path,
+              const std::string& store_root, const std::string& lock_path,
+              const std::string& cli_root);
+int cmd_review(const std::string& subcmd, const std::string& target_path,
+               const std::string& lock_path, const std::string& reviewer,
+               const std::string& note, const std::string& target_thm,
+               bool as_json, const std::string& cli_root);
 int cmd_verify_direct(const std::string& spec_path, const std::string& mpb_path,
                       bool as_json, const std::string& cli_root);
 int cmd_import_mm(const std::string& mm_path, const std::string& out_dir, size_t limit, const std::string& cli_root);

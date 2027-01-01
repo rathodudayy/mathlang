@@ -1,0 +1,234 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "cm_assoc_not_comm",
+  "idea": "",
+  "statement": "conj(forall_e(x, forall_e(y, forall_e(z, eq(op_lp(op_lp(x, y), z), op_lp(x, op_lp(y, z)))))), neg(forall_e(x, forall_e(y, eq(op_lp(x, y), op_lp(y, x))))))",
+  "spec_hash": "0bd66d4495b10c091687f235f9c86fb08a96ae592791cf0b8f316b113055019f",
+  "theorem_hash": "2208d947a2ca224b348f92ec6b75af4eea21f25dd13041c530c1bd5c550f9575",
+  "proof_hash": "b1fecc220a0e61e07d0d8ae9e92a5dff043ce56686631c0352d102e3cca1ed7a",
+  "byte_size": 1722,
+  "raw_bytes": 2183,
+  "ops_bytes": 1225,
+  "compression_pct": 21.1,
+  "direct_axioms": [
+    {
+      "name": "eq_trans",
+      "hash": "383fdaba2eae155807756b4a849a2397f908ae9f2f20cb374741c30d8ce26cce"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "50a97db9e44578b7918e41c29e9606816e3ec23ff909acdac9d60bfa95de1114"
+    },
+    {
+      "name": "nfa_lp_comm",
+      "hash": "52b216693fe3e8cf298a51c36b2653cda18cf93347c85acedc6fb32aa883caf7"
+    },
+    {
+      "name": "eq_cong_lp",
+      "hash": "5a7e45adcf4a3fb2b39f97e0644065c71871c51682551cd28ccd99a0d30e3287"
+    },
+    {
+      "name": "lp_11",
+      "hash": "605eafaa9ed99e2767f4a7502425e6d4cf85adf82d2a901736fe8429caf29b97"
+    },
+    {
+      "name": "e0_ne_e1",
+      "hash": "6dd0fd4d383ca64af44016e2d8016b99a05bde84376ec9f666717a3bfb5b74e3"
+    },
+    {
+      "name": "lp_00",
+      "hash": "8aa0993540cdcc5a89a90f6485bd1b5623a20ce2f885060ff41cdea4b7414249"
+    },
+    {
+      "name": "neq_cast",
+      "hash": "b54f8d7112e109d04911599f39591c286ce96c5618340cd37fa1eeac9ee19ca9"
+    },
+    {
+      "name": "and_intro",
+      "hash": "b60aa27417364c03ce08152f0bdb2db9c6accf1b66515222239e225470404325"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "b6f0ff4495df42a4d92a64617aaac2729f9cb18f008d0f853ba9fb5bde7efb48"
+    },
+    {
+      "name": "lp_01",
+      "hash": "d19ed821ffaad687fd18720e8e636022a22472acb3922140527477fb8425d9a9"
+    },
+    {
+      "name": "fa3_lp_assoc",
+      "hash": "d921225b4a0158bb8353f206ce30d9dffa1c1a854d6a8e87d30dafad442c1cab"
+    },
+    {
+      "name": "lp_10",
+      "hash": "deecd062033b17e0f45dc4fabfa9beec423a94d88ddc9b3f0f179e09dc1f07ce"
+    }
+  ],
+  "direct_deps": [],
+  "definitions": [],
+  "metrics": {
+    "milestone_count": 0,
+    "idea_count": 0,
+    "max_depth": 0,
+    "max_unmilestoned_bytes": 1225,
+    "max_unmilestoned_raw_bytes": 1686,
+    "max_unmilestoned_ops": 623,
+    "readability_status": "OPAQUE",
+    "readability_reasons": [
+      "proof emits 1225 op bytes with 0 named milestones"
+    ]
+  },
+  "milestones": [
+    {
+      "kind": "tactic",
+      "name": "",
+      "idea": "",
+      "statement": "conj(forall_e(x, forall_e(y, forall_e(z, eq(op_lp(op_lp(x, y), z), op_lp(x, op_lp(y, z)))))), neg(forall_e(x, forall_e(y, eq(op_lp(x, y), op_lp(y, x))))))",
+      "tactic": "decide_finite",
+      "line": 24,
+      "depth": 0,
+      "byte_size": 1225,
+      "raw_bytes": 1686,
+      "op_count": 623,
+      "children": []
+    }
+  ],
+  "step_gas_used": 4358,
+  "transitive_axioms": [
+    "383fdaba2eae155807756b4a849a2397f908ae9f2f20cb374741c30d8ce26cce",
+    "50a97db9e44578b7918e41c29e9606816e3ec23ff909acdac9d60bfa95de1114",
+    "52b216693fe3e8cf298a51c36b2653cda18cf93347c85acedc6fb32aa883caf7",
+    "5a7e45adcf4a3fb2b39f97e0644065c71871c51682551cd28ccd99a0d30e3287",
+    "605eafaa9ed99e2767f4a7502425e6d4cf85adf82d2a901736fe8429caf29b97",
+    "6dd0fd4d383ca64af44016e2d8016b99a05bde84376ec9f666717a3bfb5b74e3",
+    "8aa0993540cdcc5a89a90f6485bd1b5623a20ce2f885060ff41cdea4b7414249",
+    "b54f8d7112e109d04911599f39591c286ce96c5618340cd37fa1eeac9ee19ca9",
+    "b60aa27417364c03ce08152f0bdb2db9c6accf1b66515222239e225470404325",
+    "b6f0ff4495df42a4d92a64617aaac2729f9cb18f008d0f853ba9fb5bde7efb48",
+    "d19ed821ffaad687fd18720e8e636022a22472acb3922140527477fb8425d9a9",
+    "d921225b4a0158bb8353f206ce30d9dffa1c1a854d6a8e87d30dafad442c1cab",
+    "deecd062033b17e0f45dc4fabfa9beec423a94d88ddc9b3f0f179e09dc1f07ce"
+  ],
+  "trust_tier": "CUSTOM AXIOMS (+12 unknown)",
+  "unknown_axioms": [
+    "383fdaba2eae155807756b4a849a2397f908ae9f2f20cb374741c30d8ce26cce",
+    "50a97db9e44578b7918e41c29e9606816e3ec23ff909acdac9d60bfa95de1114",
+    "52b216693fe3e8cf298a51c36b2653cda18cf93347c85acedc6fb32aa883caf7",
+    "5a7e45adcf4a3fb2b39f97e0644065c71871c51682551cd28ccd99a0d30e3287",
+    "605eafaa9ed99e2767f4a7502425e6d4cf85adf82d2a901736fe8429caf29b97",
+    "6dd0fd4d383ca64af44016e2d8016b99a05bde84376ec9f666717a3bfb5b74e3",
+    "8aa0993540cdcc5a89a90f6485bd1b5623a20ce2f885060ff41cdea4b7414249",
+    "b54f8d7112e109d04911599f39591c286ce96c5618340cd37fa1eeac9ee19ca9",
+    "b6f0ff4495df42a4d92a64617aaac2729f9cb18f008d0f853ba9fb5bde7efb48",
+    "d19ed821ffaad687fd18720e8e636022a22472acb3922140527477fb8425d9a9",
+    "d921225b4a0158bb8353f206ce30d9dffa1c1a854d6a8e87d30dafad442c1cab",
+    "deecd062033b17e0f45dc4fabfa9beec423a94d88ddc9b3f0f179e09dc1f07ce"
+  ],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "std/algebra/countermodels.math",
+  "semantic_surface": {
+    "target_statement": "conj(forall_e(x, forall_e(y, forall_e(z, eq(op_lp(op_lp(x, y), z), op_lp(x, op_lp(y, z)))))), neg(forall_e(x, forall_e(y, eq(op_lp(x, y), op_lp(y, x))))))",
+    "trust_tier": "CUSTOM AXIOMS (+12 unknown)",
+    "axioms": [
+      {
+        "name": "eq_trans",
+        "hash": "383fdaba2eae155807756b4a849a2397f908ae9f2f20cb374741c30d8ce26cce"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "50a97db9e44578b7918e41c29e9606816e3ec23ff909acdac9d60bfa95de1114"
+      },
+      {
+        "name": "nfa_lp_comm",
+        "hash": "52b216693fe3e8cf298a51c36b2653cda18cf93347c85acedc6fb32aa883caf7"
+      },
+      {
+        "name": "eq_cong_lp",
+        "hash": "5a7e45adcf4a3fb2b39f97e0644065c71871c51682551cd28ccd99a0d30e3287"
+      },
+      {
+        "name": "lp_11",
+        "hash": "605eafaa9ed99e2767f4a7502425e6d4cf85adf82d2a901736fe8429caf29b97"
+      },
+      {
+        "name": "e0_ne_e1",
+        "hash": "6dd0fd4d383ca64af44016e2d8016b99a05bde84376ec9f666717a3bfb5b74e3"
+      },
+      {
+        "name": "lp_00",
+        "hash": "8aa0993540cdcc5a89a90f6485bd1b5623a20ce2f885060ff41cdea4b7414249"
+      },
+      {
+        "name": "neq_cast",
+        "hash": "b54f8d7112e109d04911599f39591c286ce96c5618340cd37fa1eeac9ee19ca9"
+      },
+      {
+        "name": "and_intro",
+        "hash": "b60aa27417364c03ce08152f0bdb2db9c6accf1b66515222239e225470404325"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "b6f0ff4495df42a4d92a64617aaac2729f9cb18f008d0f853ba9fb5bde7efb48"
+      },
+      {
+        "name": "lp_01",
+        "hash": "d19ed821ffaad687fd18720e8e636022a22472acb3922140527477fb8425d9a9"
+      },
+      {
+        "name": "fa3_lp_assoc",
+        "hash": "d921225b4a0158bb8353f206ce30d9dffa1c1a854d6a8e87d30dafad442c1cab"
+      },
+      {
+        "name": "lp_10",
+        "hash": "deecd062033b17e0f45dc4fabfa9beec423a94d88ddc9b3f0f179e09dc1f07ce"
+      }
+    ],
+    "definitions": [],
+    "statement_dependencies": []
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 4358,
+    "mpb_bytes": 1722,
+    "raw_bytes": 2183,
+    "compression_pct": 21.1,
+    "hidden_internal_deps": [],
+    "internal_steps_collapsed": 4344,
+    "review_cone_reduction_pct": 99.7
+  },
+  "spine_chunks": [
+    {
+      "id": "chunk_1",
+      "kind": "tactic",
+      "name": "decide_finite",
+      "idea": "",
+      "statement": "conj(forall_e(x, forall_e(y, forall_e(z, eq(op_lp(op_lp(x, y), z), op_lp(x, op_lp(y, z)))))), neg(forall_e(x, forall_e(y, eq(op_lp(x, y), op_lp(y, x))))))",
+      "tactic": "decide_finite",
+      "line": 24,
+      "byte_size": 1225,
+      "raw_bytes": 1686,
+      "kernel_step_count": 623,
+      "chunk_theorem_hash": "1e2bfd464a4dbfe218ac4afcd8e705fa128d0dacd0014a266a36a3bb6d968c2d"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 623,
+    "max_chunk_bytes": 1225,
+    "missing_idea_count": 1,
+    "chunk_count": 1,
+    "max_dep_fanout": 13,
+    "review_cone_reduction_pct": 99.7,
+    "reasons": [
+      "proof emits 1225 op bytes with 0 named milestones",
+      "missing top-level @idea explanation"
+    ]
+  },
+  "spine_hash": "447be671e7b220f3e97679e0bc5ddc54f8827d687c5cd14a114ba361bddbb0bd",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

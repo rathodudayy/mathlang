@@ -1,0 +1,373 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "bin_big_mul",
+  "idea": "",
+  "statement": "eq(mul(bit1(bit0(bit0(bit1(bit1(bit1(bit0(bit0(bit0(bit0(bit0(bit0(bit1(succ(zero)))))))))))))), bit0(bit1(bit0(bit0(bit1(bit1(bit0(bit0(bit1(bit0(bit0(bit1(bit0(bit0(bit0(bit0(succ(zero)))))))))))))))))), bit0(bit1(bit0(bit0(bit0(bit1(bit0(bit0(bit0(bit0(bit1(bit1(bit0(bit1(bit1(bit0(bit0(bit0(bit1(bit0(bit1(bit1(bit1(bit1(bit1(bit0(bit0(bit0(bit1(succ(zero)))))))))))))))))))))))))))))))",
+  "spec_hash": "de9e362aeb661e7e16e9c2309dd1713609cd22fea7cbfd0f651168aada87127a",
+  "theorem_hash": "056077ee930c11e884afaf603c9bb233ac2edd547106cc54aa20f8f7ffadeac8",
+  "proof_hash": "8e2435ef54d83cf78b76cc63d6668bb479cef6e0794d75add8989f942b2a029b",
+  "byte_size": 6231,
+  "raw_bytes": 33195,
+  "ops_bytes": 5350,
+  "compression_pct": 81.2,
+  "direct_axioms": [
+    {
+      "name": "eq_trans",
+      "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728"
+    },
+    {
+      "name": "eq_cong_mul",
+      "hash": "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+    }
+  ],
+  "direct_deps": [
+    {
+      "name": "succ_bit1",
+      "hash": "11092dd2665c83a381a12bd05a2a77af971e2890bb2fb6a4410e19deee928a96"
+    },
+    {
+      "name": "succ_bit0",
+      "hash": "1ee0b0f89eb69601cc0075a60373054f1969dba5e6ec360747d0d5f0d742877c"
+    },
+    {
+      "name": "mul_bit0_r",
+      "hash": "26b32dd75ccf0707959958411065ea4579d26b0e3185955d2f2dd01cf159c5a4"
+    },
+    {
+      "name": "mul_bit1_bit1",
+      "hash": "2bb013beff46abf232b70cf7a7d96577d262905947af64a2397906da9da615e9"
+    },
+    {
+      "name": "succ_add_bit1_bit0",
+      "hash": "490941b87620dea0995a8263a263f3d23baa93e5ab007904ca8d5821661da35c"
+    },
+    {
+      "name": "succ_add",
+      "hash": "502bb5b48b4fb70706e13d6f268999bf00daae102de6c0f9d35d6a80d2f1583a"
+    },
+    {
+      "name": "succ_add_bit0_bit1",
+      "hash": "604ac4f9ffdd657cb3c7b4430908109ac3c55dfbc3b9f361fc8d7ed33946cf5f"
+    },
+    {
+      "name": "add_bit0_bit1",
+      "hash": "76d81fda9c4c98c597f7dd7b9839fe6aadd27dfa2642055457d98da9eaffda98"
+    },
+    {
+      "name": "dec_2_bin",
+      "hash": "77826b230f91048e0a3067970c594d2261b53e10d73d35cc6554133c54c9a67d"
+    },
+    {
+      "name": "succ_add_zero_l",
+      "hash": "79cfcbebababbe740fd02636ebd6d7ebf6f481420235032bc6a006e5190b1187"
+    },
+    {
+      "name": "add_bit1_bit1",
+      "hash": "8a8719d5773bd1a8b665afa49c5a5051bdcced868ff8888878adc268c6bb82a4"
+    },
+    {
+      "name": "eq_cong_bit1",
+      "hash": "8e564e41a61cb04a2309469ce57cf50300b8f88399464ea22507f40dca3f5011"
+    },
+    {
+      "name": "eq_cong_succ",
+      "hash": "8f30df79b8761ef91f8eb9030e1b1c0eb98ff0c61395bd12a33268fc2fc2cdd0"
+    },
+    {
+      "name": "add_bit1_bit0",
+      "hash": "99ae0836115aa7cc1555bb29d012848e5be9f7ba2c5003f68b0c80c5ad7e2bb4"
+    },
+    {
+      "name": "add_bit0_bit0",
+      "hash": "a3c76fc55817771981f49ae8b41c6f7593e9d27f71d0b40eb210635efd49c110"
+    },
+    {
+      "name": "succ_add_bit0_bit0",
+      "hash": "c89d108832ed2d81a4710df338dcaf9879791cee0c04ef76ccca3328683d3325"
+    },
+    {
+      "name": "eq_cong_add",
+      "hash": "d343d6ade42bf807cdec7d0a0ccab5b624bc068098e16db0271da31c4e70e29f"
+    },
+    {
+      "name": "mul_bit0_l",
+      "hash": "e857c75fe8abfa5b5a89961bbb29bd50d69eec6a6c1988db184144663c77326d"
+    },
+    {
+      "name": "succ_add_bit1_bit1",
+      "hash": "f4749ab725561d5495f7df8b9c470abbdd48a3af0357a4926f1215d974daac28"
+    },
+    {
+      "name": "one_mul",
+      "hash": "f72ad869d371690ac5d622906cea406ec441b488e8d27d1d6a8d75258d340b71"
+    },
+    {
+      "name": "eq_cong_bit0",
+      "hash": "f8748b1dd2fb70a93f6a0719ab917b0af12cf88481ec8416330f945a01371ce6"
+    }
+  ],
+  "definitions": [
+    {
+      "name": "bit0",
+      "idea": ""
+    },
+    {
+      "name": "bit1",
+      "idea": ""
+    }
+  ],
+  "metrics": {
+    "milestone_count": 0,
+    "idea_count": 0,
+    "max_depth": 0,
+    "max_unmilestoned_bytes": 5350,
+    "max_unmilestoned_raw_bytes": 32314,
+    "max_unmilestoned_ops": 2538,
+    "readability_status": "OPAQUE",
+    "readability_reasons": [
+      "single un-milestoned segment emits 5350 op bytes (limit 2048)",
+      "proof emits 5350 op bytes with 0 named milestones"
+    ]
+  },
+  "milestones": [
+    {
+      "kind": "tactic",
+      "name": "",
+      "idea": "",
+      "statement": "eq(mul(bit1(bit0(bit0(bit1(bit1(bit1(bit0(bit0(bit0(bit0(bit0(bit0(bit1(succ(zero)))))))))))))), bit0(bit1(bit0(bit0(bit1(bit1(bit0(bit0(bit1(bit0(bit0(bit1(bit0(bit0(bit0(bit0(succ(zero)))))))))))))))))), bit0(bit1(bit0(bit0(bit0(bit1(bit0(bit0(bit0(bit0(bit1(bit1(bit0(bit1(bit1(bit0(bit0(bit0(bit1(bit0(bit1(bit1(bit1(bit1(bit1(bit0(bit0(bit0(bit1(succ(zero)))))))))))))))))))))))))))))))",
+      "tactic": "nat_bin",
+      "line": 16,
+      "depth": 0,
+      "byte_size": 5350,
+      "raw_bytes": 32314,
+      "op_count": 2538,
+      "children": []
+    }
+  ],
+  "step_gas_used": 13558,
+  "transitive_axioms": [
+    "13f38866348f81e179157a0ee3b6b1c882bef7276fe03db420d8f913cfd2dc66",
+    "1b47ed6db287fa4bfff064dfe1563da0dc20fac26a9717650622a5eff837f5d5",
+    "265938fb638494ff14c43c56ae3e903b7318c1254d736fe9f60778149b492327",
+    "28748c314b57677cc7d9b644cd6d685de7b84ce583561e50086c36daee3ca930",
+    "6b0e8ac4b85c79902d9e1887c836ec194a416b762f768715d60af508f4cb4f8c",
+    "6bdaf2d212b99724edeaed9a068ee3415871aa2756f67d0ad2dd77c22b91f0b6",
+    "7102c8df78aafee9caabcb93562ccb779e9f61d3f72f109db161264efd08e9ef",
+    "772ff71b791227ffe702e625eac06860159cf40592051c9bd61e623115d0a3fb",
+    "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119",
+    "8b49858f045a641804cd62c4fda55f8dc09a922d2e42e22220a2a1bdaac131f2",
+    "9bc1777ef8d485285d014405fe7fc26df3a3857e48695173bc4835756b47b84e",
+    "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8",
+    "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728",
+    "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f",
+    "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3",
+    "cc4370b169829e7d43f64b571a348d57526ada7b6b856cf9414f0e98d7029e9f",
+    "cf0fc6da8eb1aee9c9f49cd4937b5c56a6797c6514dbd82d589bfbe4f390ee53",
+    "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001",
+    "e3a60f09dbcface2bcdcc0f32e55ca6680c1641241d1697661abed44b51fd6db",
+    "fc0613006e066eb49d89e343140b1b1b916a88e57ba3c22ced2b98e7d06c64a1",
+    "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+  ],
+  "trust_tier": "CANONICAL (PEANO)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "examples/nat_bin_stress.math",
+  "semantic_surface": {
+    "target_statement": "eq(mul(bit1(bit0(bit0(bit1(bit1(bit1(bit0(bit0(bit0(bit0(bit0(bit0(bit1(succ(zero)))))))))))))), bit0(bit1(bit0(bit0(bit1(bit1(bit0(bit0(bit1(bit0(bit0(bit1(bit0(bit0(bit0(bit0(succ(zero)))))))))))))))))), bit0(bit1(bit0(bit0(bit0(bit1(bit0(bit0(bit0(bit0(bit1(bit1(bit0(bit1(bit1(bit0(bit0(bit0(bit1(bit0(bit1(bit1(bit1(bit1(bit1(bit0(bit0(bit0(bit1(succ(zero)))))))))))))))))))))))))))))))",
+    "trust_tier": "CANONICAL (PEANO)",
+    "axioms": [
+      {
+        "name": "eq_trans",
+        "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728"
+      },
+      {
+        "name": "eq_cong_mul",
+        "hash": "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+      }
+    ],
+    "definitions": [
+      {
+        "name": "bit0",
+        "idea": ""
+      },
+      {
+        "name": "bit1",
+        "idea": ""
+      }
+    ],
+    "statement_dependencies": [
+      {
+        "name": "succ_bit1",
+        "hash": "11092dd2665c83a381a12bd05a2a77af971e2890bb2fb6a4410e19deee928a96"
+      },
+      {
+        "name": "succ_bit0",
+        "hash": "1ee0b0f89eb69601cc0075a60373054f1969dba5e6ec360747d0d5f0d742877c"
+      },
+      {
+        "name": "mul_bit0_r",
+        "hash": "26b32dd75ccf0707959958411065ea4579d26b0e3185955d2f2dd01cf159c5a4"
+      },
+      {
+        "name": "mul_bit1_bit1",
+        "hash": "2bb013beff46abf232b70cf7a7d96577d262905947af64a2397906da9da615e9"
+      },
+      {
+        "name": "succ_add_bit1_bit0",
+        "hash": "490941b87620dea0995a8263a263f3d23baa93e5ab007904ca8d5821661da35c"
+      },
+      {
+        "name": "succ_add",
+        "hash": "502bb5b48b4fb70706e13d6f268999bf00daae102de6c0f9d35d6a80d2f1583a"
+      },
+      {
+        "name": "succ_add_bit0_bit1",
+        "hash": "604ac4f9ffdd657cb3c7b4430908109ac3c55dfbc3b9f361fc8d7ed33946cf5f"
+      },
+      {
+        "name": "add_bit0_bit1",
+        "hash": "76d81fda9c4c98c597f7dd7b9839fe6aadd27dfa2642055457d98da9eaffda98"
+      },
+      {
+        "name": "dec_2_bin",
+        "hash": "77826b230f91048e0a3067970c594d2261b53e10d73d35cc6554133c54c9a67d"
+      },
+      {
+        "name": "succ_add_zero_l",
+        "hash": "79cfcbebababbe740fd02636ebd6d7ebf6f481420235032bc6a006e5190b1187"
+      },
+      {
+        "name": "add_bit1_bit1",
+        "hash": "8a8719d5773bd1a8b665afa49c5a5051bdcced868ff8888878adc268c6bb82a4"
+      },
+      {
+        "name": "eq_cong_bit1",
+        "hash": "8e564e41a61cb04a2309469ce57cf50300b8f88399464ea22507f40dca3f5011"
+      },
+      {
+        "name": "eq_cong_succ",
+        "hash": "8f30df79b8761ef91f8eb9030e1b1c0eb98ff0c61395bd12a33268fc2fc2cdd0"
+      },
+      {
+        "name": "add_bit1_bit0",
+        "hash": "99ae0836115aa7cc1555bb29d012848e5be9f7ba2c5003f68b0c80c5ad7e2bb4"
+      },
+      {
+        "name": "add_bit0_bit0",
+        "hash": "a3c76fc55817771981f49ae8b41c6f7593e9d27f71d0b40eb210635efd49c110"
+      },
+      {
+        "name": "succ_add_bit0_bit0",
+        "hash": "c89d108832ed2d81a4710df338dcaf9879791cee0c04ef76ccca3328683d3325"
+      },
+      {
+        "name": "eq_cong_add",
+        "hash": "d343d6ade42bf807cdec7d0a0ccab5b624bc068098e16db0271da31c4e70e29f"
+      },
+      {
+        "name": "mul_bit0_l",
+        "hash": "e857c75fe8abfa5b5a89961bbb29bd50d69eec6a6c1988db184144663c77326d"
+      },
+      {
+        "name": "succ_add_bit1_bit1",
+        "hash": "f4749ab725561d5495f7df8b9c470abbdd48a3af0357a4926f1215d974daac28"
+      },
+      {
+        "name": "one_mul",
+        "hash": "f72ad869d371690ac5d622906cea406ec441b488e8d27d1d6a8d75258d340b71"
+      },
+      {
+        "name": "eq_cong_bit0",
+        "hash": "f8748b1dd2fb70a93f6a0719ab917b0af12cf88481ec8416330f945a01371ce6"
+      }
+    ]
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 13558,
+    "mpb_bytes": 6231,
+    "raw_bytes": 33195,
+    "compression_pct": 81.2,
+    "hidden_internal_deps": [
+      "succ_bit1",
+      "succ_bit0",
+      "mul_bit0_r",
+      "mul_bit1_bit1",
+      "succ_add_bit1_bit0",
+      "succ_add",
+      "succ_add_bit0_bit1",
+      "add_bit0_bit1",
+      "dec_2_bin",
+      "succ_add_zero_l",
+      "add_bit1_bit1",
+      "eq_cong_bit1",
+      "eq_cong_succ",
+      "add_bit1_bit0",
+      "add_bit0_bit0",
+      "succ_add_bit0_bit0",
+      "eq_cong_add",
+      "mul_bit0_l",
+      "succ_add_bit1_bit1",
+      "one_mul",
+      "eq_cong_bit0"
+    ],
+    "internal_steps_collapsed": 13551,
+    "review_cone_reduction_pct": 99.9
+  },
+  "spine_chunks": [
+    {
+      "id": "chunk_1",
+      "kind": "tactic",
+      "name": "nat_bin",
+      "idea": "",
+      "statement": "eq(mul(bit1(bit0(bit0(bit1(bit1(bit1(bit0(bit0(bit0(bit0(bit0(bit0(bit1(succ(zero)))))))))))))), bit0(bit1(bit0(bit0(bit1(bit1(bit0(bit0(bit1(bit0(bit0(bit1(bit0(bit0(bit0(bit0(succ(zero)))))))))))))))))), bit0(bit1(bit0(bit0(bit0(bit1(bit0(bit0(bit0(bit0(bit1(bit1(bit0(bit1(bit1(bit0(bit0(bit0(bit1(bit0(bit1(bit1(bit1(bit1(bit1(bit0(bit0(bit0(bit1(succ(zero)))))))))))))))))))))))))))))))",
+      "tactic": "nat_bin",
+      "line": 16,
+      "byte_size": 5350,
+      "raw_bytes": 32314,
+      "kernel_step_count": 2538,
+      "chunk_theorem_hash": "ce3065ac6c7a1c788aa429457bedec4539e082aaa11f293fbda5f025dd69afa8"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 2538,
+    "max_chunk_bytes": 5350,
+    "missing_idea_count": 1,
+    "chunk_count": 1,
+    "max_dep_fanout": 25,
+    "review_cone_reduction_pct": 99.9,
+    "reasons": [
+      "chunk 'nat_bin' uses 2538 kernel steps (limit 1200)",
+      "chunk 'nat_bin' emits 5350 B (limit 2048 B)",
+      "max un-milestoned segment is 5350 B (limit 2048 B)",
+      "single un-milestoned segment emits 5350 op bytes (limit 2048)",
+      "proof emits 5350 op bytes with 0 named milestones",
+      "missing top-level @idea explanation",
+      "dependency fanout is 25 (limit 24)"
+    ]
+  },
+  "spine_hash": "3a00df80406bec197b61a6737bb5aaa7a918a4192fb7180210b26cd23561ed69",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

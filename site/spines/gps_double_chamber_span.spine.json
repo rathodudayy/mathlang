@@ -1,0 +1,346 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "double_chamber_span",
+  "idea": "",
+  "statement": "eq(add(add(pow(s, succ(succ(zero))), gnomon(s)), gnomon(add(s, succ(zero)))), pow(add(s, succ(succ(zero))), succ(succ(zero))))",
+  "spec_hash": "59c3eb47a27828c824403239e012c546e02ce31e8c82585e6c173dec61214b8e",
+  "theorem_hash": "5df20927067b92f52f53879c987800f2003d0a919a239990c377325278d8f84e",
+  "proof_hash": "def1a868d7a2b5e17d6db36f6b2a2b3af60b539b1f788fc8ebf872a68f08a7aa",
+  "byte_size": 510,
+  "raw_bytes": 749,
+  "ops_bytes": 205,
+  "compression_pct": 31.9,
+  "direct_axioms": [
+    {
+      "name": "eq_trans",
+      "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+    },
+    {
+      "name": "eq_cong_pow",
+      "hash": "b057c7c2c8696ebf490bd6834a37d46ce181c1b78d677a887d562309679ecd74"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+    }
+  ],
+  "direct_deps": [
+    {
+      "name": "add_assoc",
+      "hash": "5403c560391b2d6dd22245b0547db3fa106b2d48e384cae054eb80f2b5d833c9"
+    },
+    {
+      "name": "add_one_eq_succ",
+      "hash": "76641a906f7be1bc99953a01a8d760a51b444911aeb977ffd3995799d341ceef"
+    },
+    {
+      "name": "gnomon_identity",
+      "hash": "b7f3f244e3548a6ccc09ef25df7332a32a183e8cf4dd67150072c046a8aa677b"
+    },
+    {
+      "name": "eq_cong_add",
+      "hash": "d343d6ade42bf807cdec7d0a0ccab5b624bc068098e16db0271da31c4e70e29f"
+    }
+  ],
+  "definitions": [
+    {
+      "name": "gnomon",
+      "idea": ""
+    }
+  ],
+  "metrics": {
+    "milestone_count": 4,
+    "idea_count": 0,
+    "max_depth": 2,
+    "max_unmilestoned_bytes": 66,
+    "max_unmilestoned_raw_bytes": 80,
+    "max_unmilestoned_ops": 37,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "calc",
+      "name": "",
+      "idea": "",
+      "statement": "eq(add(add(pow(s, succ(succ(zero))), gnomon(s)), gnomon(add(s, succ(zero)))), pow(add(s, succ(succ(zero))), succ(succ(zero))))",
+      "tactic": "calc (4 steps)",
+      "line": 63,
+      "depth": 0,
+      "byte_size": 205,
+      "raw_bytes": 444,
+      "op_count": 110,
+      "children": [
+        {
+          "kind": "calc_step",
+          "name": "step_1",
+          "idea": "",
+          "statement": "add(add(pow(s, succ(succ(zero))), gnomon(s)), gnomon(add(s, succ(zero)))) = add(pow(add(s, succ(zero)), succ(succ(zero))), gnomon(add(s, succ(zero))))",
+          "tactic": "rw gnomon_identity",
+          "line": 64,
+          "depth": 1,
+          "byte_size": 66,
+          "raw_bytes": 70,
+          "op_count": 37,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "gnomon_identity",
+              "idea": "",
+              "statement": "eq(add(add(pow(s, succ(succ(zero))), gnomon(s)), gnomon(add(s, succ(zero)))), add(pow(add(s, succ(zero)), succ(succ(zero))), gnomon(add(s, succ(zero)))))",
+              "tactic": "rw gnomon_identity",
+              "line": 65,
+              "depth": 2,
+              "byte_size": 66,
+              "raw_bytes": 70,
+              "op_count": 37,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_2",
+          "idea": "",
+          "statement": "add(pow(add(s, succ(zero)), succ(succ(zero))), gnomon(add(s, succ(zero)))) = pow(add(add(s, succ(zero)), succ(zero)), succ(succ(zero)))",
+          "tactic": "rw gnomon_identity",
+          "line": 66,
+          "depth": 1,
+          "byte_size": 37,
+          "raw_bytes": 90,
+          "op_count": 20,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "gnomon_identity",
+              "idea": "",
+              "statement": "eq(add(pow(add(s, succ(zero)), succ(succ(zero))), gnomon(add(s, succ(zero)))), pow(add(add(s, succ(zero)), succ(zero)), succ(succ(zero))))",
+              "tactic": "rw gnomon_identity",
+              "line": 66,
+              "depth": 2,
+              "byte_size": 4,
+              "raw_bytes": 10,
+              "op_count": 2,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_3",
+          "idea": "",
+          "statement": "pow(add(add(s, succ(zero)), succ(zero)), succ(succ(zero))) = pow(add(s, add(succ(zero), succ(zero))), succ(succ(zero)))",
+          "tactic": "rw add_assoc",
+          "line": 67,
+          "depth": 1,
+          "byte_size": 51,
+          "raw_bytes": 136,
+          "op_count": 27,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "add_assoc",
+              "idea": "",
+              "statement": "eq(pow(add(add(s, succ(zero)), succ(zero)), succ(succ(zero))), pow(add(s, add(succ(zero), succ(zero))), succ(succ(zero))))",
+              "tactic": "rw add_assoc",
+              "line": 67,
+              "depth": 2,
+              "byte_size": 36,
+              "raw_bytes": 62,
+              "op_count": 19,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_4",
+          "idea": "",
+          "statement": "pow(add(s, add(succ(zero), succ(zero))), succ(succ(zero))) = pow(add(s, succ(succ(zero))), succ(succ(zero)))",
+          "tactic": "rw add_one_eq_succ",
+          "line": 68,
+          "depth": 1,
+          "byte_size": 51,
+          "raw_bytes": 148,
+          "op_count": 26,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "add_one_eq_succ",
+              "idea": "",
+              "statement": "eq(pow(add(s, add(succ(zero), succ(zero))), succ(succ(zero))), pow(add(s, succ(succ(zero))), succ(succ(zero))))",
+              "tactic": "rw add_one_eq_succ",
+              "line": 68,
+              "depth": 2,
+              "byte_size": 39,
+              "raw_bytes": 78,
+              "op_count": 20,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "step_gas_used": 1344,
+  "transitive_axioms": [
+    "13f38866348f81e179157a0ee3b6b1c882bef7276fe03db420d8f913cfd2dc66",
+    "1b47ed6db287fa4bfff064dfe1563da0dc20fac26a9717650622a5eff837f5d5",
+    "1c1249269c4cc3210a8eef4a9a635e72b1a25fba503f12c24eb82b4bc66c10a1",
+    "265938fb638494ff14c43c56ae3e903b7318c1254d736fe9f60778149b492327",
+    "28748c314b57677cc7d9b644cd6d685de7b84ce583561e50086c36daee3ca930",
+    "46c3cf8cd9e3fb646d23be64634160c7697246c91301b6856d1150e281b6d017",
+    "6b0e8ac4b85c79902d9e1887c836ec194a416b762f768715d60af508f4cb4f8c",
+    "6bdaf2d212b99724edeaed9a068ee3415871aa2756f67d0ad2dd77c22b91f0b6",
+    "7102c8df78aafee9caabcb93562ccb779e9f61d3f72f109db161264efd08e9ef",
+    "772ff71b791227ffe702e625eac06860159cf40592051c9bd61e623115d0a3fb",
+    "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119",
+    "8b49858f045a641804cd62c4fda55f8dc09a922d2e42e22220a2a1bdaac131f2",
+    "9bc1777ef8d485285d014405fe7fc26df3a3857e48695173bc4835756b47b84e",
+    "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8",
+    "b057c7c2c8696ebf490bd6834a37d46ce181c1b78d677a887d562309679ecd74",
+    "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728",
+    "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f",
+    "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3",
+    "cc4370b169829e7d43f64b571a348d57526ada7b6b856cf9414f0e98d7029e9f",
+    "cf0fc6da8eb1aee9c9f49cd4937b5c56a6797c6514dbd82d589bfbe4f390ee53",
+    "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001",
+    "e3a60f09dbcface2bcdcc0f32e55ca6680c1641241d1697661abed44b51fd6db",
+    "fc0613006e066eb49d89e343140b1b1b916a88e57ba3c22ced2b98e7d06c64a1",
+    "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+  ],
+  "trust_tier": "CANONICAL (PEANO)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "std/gps/chamber.math",
+  "semantic_surface": {
+    "target_statement": "eq(add(add(pow(s, succ(succ(zero))), gnomon(s)), gnomon(add(s, succ(zero)))), pow(add(s, succ(succ(zero))), succ(succ(zero))))",
+    "trust_tier": "CANONICAL (PEANO)",
+    "axioms": [
+      {
+        "name": "eq_trans",
+        "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+      },
+      {
+        "name": "eq_cong_pow",
+        "hash": "b057c7c2c8696ebf490bd6834a37d46ce181c1b78d677a887d562309679ecd74"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+      }
+    ],
+    "definitions": [
+      {
+        "name": "gnomon",
+        "idea": ""
+      }
+    ],
+    "statement_dependencies": [
+      {
+        "name": "add_assoc",
+        "hash": "5403c560391b2d6dd22245b0547db3fa106b2d48e384cae054eb80f2b5d833c9"
+      },
+      {
+        "name": "add_one_eq_succ",
+        "hash": "76641a906f7be1bc99953a01a8d760a51b444911aeb977ffd3995799d341ceef"
+      },
+      {
+        "name": "gnomon_identity",
+        "hash": "b7f3f244e3548a6ccc09ef25df7332a32a183e8cf4dd67150072c046a8aa677b"
+      },
+      {
+        "name": "eq_cong_add",
+        "hash": "d343d6ade42bf807cdec7d0a0ccab5b624bc068098e16db0271da31c4e70e29f"
+      }
+    ]
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 1344,
+    "mpb_bytes": 510,
+    "raw_bytes": 749,
+    "compression_pct": 31.9,
+    "hidden_internal_deps": [
+      "add_assoc",
+      "add_one_eq_succ",
+      "gnomon_identity",
+      "eq_cong_add"
+    ],
+    "internal_steps_collapsed": 1339,
+    "review_cone_reduction_pct": 99.6
+  },
+  "spine_chunks": [
+    {
+      "id": "calc.step_1",
+      "kind": "calc_step",
+      "name": "step_1",
+      "idea": "",
+      "statement": "add(add(pow(s, succ(succ(zero))), gnomon(s)), gnomon(add(s, succ(zero)))) = add(pow(add(s, succ(zero)), succ(succ(zero))), gnomon(add(s, succ(zero))))",
+      "tactic": "rw gnomon_identity",
+      "line": 64,
+      "byte_size": 66,
+      "raw_bytes": 70,
+      "kernel_step_count": 37,
+      "chunk_theorem_hash": "e14a232756a466945ef89a1943eb8fc3a4471eb0318698f34451fd5053203a1c"
+    },
+    {
+      "id": "calc.step_2",
+      "kind": "calc_step",
+      "name": "step_2",
+      "idea": "",
+      "statement": "add(pow(add(s, succ(zero)), succ(succ(zero))), gnomon(add(s, succ(zero)))) = pow(add(add(s, succ(zero)), succ(zero)), succ(succ(zero)))",
+      "tactic": "rw gnomon_identity",
+      "line": 66,
+      "byte_size": 37,
+      "raw_bytes": 90,
+      "kernel_step_count": 20,
+      "chunk_theorem_hash": "23abe342fdf8e17dd86d406511ac207b78afb5ab0c42c3759e307faf62a1ba06"
+    },
+    {
+      "id": "calc.step_3",
+      "kind": "calc_step",
+      "name": "step_3",
+      "idea": "",
+      "statement": "pow(add(add(s, succ(zero)), succ(zero)), succ(succ(zero))) = pow(add(s, add(succ(zero), succ(zero))), succ(succ(zero)))",
+      "tactic": "rw add_assoc",
+      "line": 67,
+      "byte_size": 51,
+      "raw_bytes": 136,
+      "kernel_step_count": 27,
+      "chunk_theorem_hash": "7724d251a1695c10125177a6be3f404352a50cb9514718fc61747380c4a8e1a2"
+    },
+    {
+      "id": "calc.step_4",
+      "kind": "calc_step",
+      "name": "step_4",
+      "idea": "",
+      "statement": "pow(add(s, add(succ(zero), succ(zero))), succ(succ(zero))) = pow(add(s, succ(succ(zero))), succ(succ(zero)))",
+      "tactic": "rw add_one_eq_succ",
+      "line": 68,
+      "byte_size": 51,
+      "raw_bytes": 148,
+      "kernel_step_count": 26,
+      "chunk_theorem_hash": "1138628d9c613e38dc54e5a22b4468a6c2a622937576353909bfc7de764a3ede"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 37,
+    "max_chunk_bytes": 66,
+    "missing_idea_count": 1,
+    "chunk_count": 4,
+    "max_dep_fanout": 7,
+    "review_cone_reduction_pct": 99.6,
+    "reasons": [
+      "missing top-level @idea explanation"
+    ]
+  },
+  "spine_hash": "b96b01253852e4ed679574cab404f457ba46dee8556c1044fd6740c87b29b88d",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

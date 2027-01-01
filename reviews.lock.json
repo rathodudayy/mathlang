@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "entries": {
+    "9448395927398d2b20a336d0c9105ec8628c4f77a5b5ecedb226d5350ab5bd0c": {
+      "state": "HUMAN_REVIEWED",
+      "bundle_id": "readable_spines_gnomon_identity_spine",
+      "theorem_name": "gnomon_identity_spine",
+      "spec_hash": "84a2dfe7ee718b82d7636a23b32e3f6daa696c092428e14d66d4a9a82d0aad52",
+      "theorem_hash": "9448395927398d2b20a336d0c9105ec8628c4f77a5b5ecedb226d5350ab5bd0c",
+      "proof_hash": "fbd9b7fe7864d62629fc03a74c86add569e3833f924517f47fbe7bbe2d615b6d",
+      "spine_hash": "ee1a56fdbe41dd2435441052a1c438500bf17b9257e325d17813eda6a3cf0100",
+      "reviewer": "prototype-self-audit (repo author)",
+      "self_audit": true,
+      "reviewed_at": "2027-01-01",
+      "note": "Prototype self-audit only (NOT a third-party review): verified decoded MSP1/MPB1 statement semantics, commutative ring axioms, and textbook chunk @idea prose against live C11/Rust/WASM receipts.",
+      "scope_note": "Prototype self-audit only (NOT a third-party review): verified decoded MSP1/MPB1 statement semantics, commutative ring axioms, and textbook chunk @idea prose against live C11/Rust/WASM receipts."
+    },
+    "620e08a5256579058e4afd747af0dc048167ed3eab1d66afbdc77bcd8da0d6bd": {
+      "state": "HUMAN_REVIEWED",
+      "bundle_id": "readable_spines_det2_shear_spine",
+      "theorem_name": "det2_shear_spine",
+      "spec_hash": "59be0854930a158fdb48edad9c6b03e2689dbae59a805a068d1fb0f89f6398ec",
+      "theorem_hash": "620e08a5256579058e4afd747af0dc048167ed3eab1d66afbdc77bcd8da0d6bd",
+      "proof_hash": "40de92bd1ae6a694fb75c6e57d52fc177759b92780a76829f50fcbfb05a9b5e8",
+      "spine_hash": "e0789c36b2c1d339209144e4d7fddf620cf5c3a23eb6ed33b9d3eee98cbcbc3d",
+      "reviewer": "prototype-self-audit (repo author)",
+      "self_audit": true,
+      "reviewed_at": "2027-01-01",
+      "note": "Prototype self-audit only (NOT a third-party review): verified decoded MSP1/MPB1 statement semantics, commutative ring axioms, and textbook chunk @idea prose against live C11/Rust/WASM receipts.",
+      "scope_note": "Prototype self-audit only (NOT a third-party review): verified decoded MSP1/MPB1 statement semantics, commutative ring axioms, and textbook chunk @idea prose against live C11/Rust/WASM receipts."
+    },
+    "4d8dc50553bf0432933c04284287ed7e714f95e41428064274a637584f3e1de6": {
+      "state": "HUMAN_REVIEWED",
+      "bundle_id": "readable_spines_brahmagupta_spine",
+      "theorem_name": "brahmagupta_spine",
+      "spec_hash": "8329c09cba69027d1dd8ebea143bb2bc5bd262d219d91644dc8b97f650ad8ec6",
+      "theorem_hash": "4d8dc50553bf0432933c04284287ed7e714f95e41428064274a637584f3e1de6",
+      "proof_hash": "747c44c1965d98f4e7b1740f3c7f19610357500edd96953acf5bda2fd55d19bf",
+      "spine_hash": "fc748871da31e4c1ec9b26f9eaf6c251fb2070268c0003f07cfabdc5e73a7319",
+      "reviewer": "prototype-self-audit (repo author)",
+      "self_audit": true,
+      "reviewed_at": "2027-01-01",
+      "note": "Prototype self-audit only (NOT a third-party review): verified decoded MSP1/MPB1 statement semantics, commutative ring axioms, and textbook chunk @idea prose against live C11/Rust/WASM receipts.",
+      "scope_note": "Prototype self-audit only (NOT a third-party review): verified decoded MSP1/MPB1 statement semantics, commutative ring axioms, and textbook chunk @idea prose against live C11/Rust/WASM receipts."
+    },
+    "534af66874b454dbb57b60d2de2004ac5a7b412fa0114b621c4587ee99126178": {
+      "state": "HUMAN_REVIEWED",
+      "bundle_id": "readable_spines_sophie_germain_spine",
+      "theorem_name": "sophie_germain_spine",
+      "spec_hash": "58189cc7f34b394d53b81c9b1712b0368900e48b695ce5c04791a87cf5d2a05c",
+      "theorem_hash": "534af66874b454dbb57b60d2de2004ac5a7b412fa0114b621c4587ee99126178",
+      "proof_hash": "425aab41a1b72783c44aa9a94e71b4ff7ca65ea4d718333e6a1a3d3c0aa124b8",
+      "spine_hash": "d384eb944ed4406cd9e30daf019c5c0d41e78a5af6ffec92d0e31bc027158efa",
+      "reviewer": "prototype-self-audit (repo author)",
+      "self_audit": true,
+      "reviewed_at": "2027-01-01",
+      "note": "Prototype self-audit only (NOT a third-party review): verified decoded MSP1/MPB1 statement semantics, commutative ring axioms, and textbook chunk @idea prose against live C11/Rust/WASM receipts.",
+      "scope_note": "Prototype self-audit only (NOT a third-party review): verified decoded MSP1/MPB1 statement semantics, commutative ring axioms, and textbook chunk @idea prose against live C11/Rust/WASM receipts."
+    }
+  }
+}

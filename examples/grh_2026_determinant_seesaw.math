@@ -1,0 +1,153 @@
+import "examples/grh_2026_determinant_seesaw.mspec";
+
+proof examples.grh_2026_determinant_seesaw.eq_cong_succ (a: R) (b: R) [h: a = b] |- succ(a) = succ(b) := by {
+    calc { succ(a) = a + 1 by { rw r_succ_eq; }; = b + 1 by { rw h; }; = succ(b) by { rw <- r_succ_eq; }; };
+};
+
+proof examples.grh_2026_determinant_seesaw.r_add_succ (a: R) (b: R) |- a + succ(b) = succ(a + b) := by {
+    calc {
+        a + succ(b) = a + (b + 1) by { rw r_succ_eq; };
+                    = (a + b) + 1 by { rw <- r_add_assoc; };
+                    = succ(a + b) by { rw <- r_succ_eq; };
+    };
+};
+
+proof examples.grh_2026_determinant_seesaw.r_mul_succ (a: R) (b: R) |- a * succ(b) = a * b + a := by {
+    calc {
+        a * succ(b) = a * (b + 1) by { rw r_succ_eq; };
+                    = a * b + a * 1 by { rw r_mul_add_l; };
+                    = a * b + a by { rw r_mul_one; };
+    };
+};
+
+proof examples.grh_2026_determinant_seesaw.r_add_10 (a: R)
+    |- a + 10 = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) := by {
+    calc {
+        a + 10 = succ(a + 9) by { rw r_add_succ; };
+               = succ(succ(a + 8)) by { rw r_add_succ; };
+               = succ(succ(succ(a + 7))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(a + 6)))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(a + 5))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(a + 4)))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(a + 3))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(a + 2)))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 1))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 0)))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) by { rw r_add_zero; };
+    };
+};
+
+proof examples.grh_2026_determinant_seesaw.chain_group_order_cancel
+    (idx: R) (gamma_Nl: R) (gf_m: R) (Nm: R) (N0: R) (N1_m: R)
+    (matC_m: R) (cf_m: R) (tf_m: R)
+    [hidx: idx * (N0 * N1_m) = gamma_Nl * gf_m * Nm]
+    [hfac: gf_m = matC_m * cf_m * tf_m]
+    |- idx * (N0 * N1_m) = gamma_Nl * Nm * matC_m * (cf_m * tf_m) := by {
+    calc {
+        idx * (N0 * N1_m) = gamma_Nl * gf_m * Nm by { rw hidx; };
+                          = gamma_Nl * (matC_m * cf_m * tf_m) * Nm by { rw hfac; };
+                          = gamma_Nl * Nm * matC_m * (cf_m * tf_m) by { ring; };
+    };
+};
+
+proof examples.grh_2026_determinant_seesaw.chain_lift_rallis_cancel
+    (c: R) (cQ_m: R) (rallisDet: R) (A_inv: R) (A_prod: R)
+    [hA: A_inv * A_prod = 1]
+    |- c * cQ_m * rallisDet = (c * A_inv) * (A_prod * cQ_m * rallisDet) := by {
+    calc {
+        c * cQ_m * rallisDet = 1 * (c * cQ_m * rallisDet) by { ring; };
+                             = (A_inv * A_prod) * (c * cQ_m * rallisDet) by { rw <- hA; };
+                             = (c * A_inv) * (A_prod * cQ_m * rallisDet) by { ring; };
+    };
+};
+
+proof examples.grh_2026_determinant_seesaw.chain_det_ratio_cancel (C: R) (r_t: R) (r_1: R) (lift_t: R) (lift_1: R)
+    |- (C * r_t * lift_t) * (r_1 * lift_1) = (C * r_1 * lift_1) * (r_t * lift_t) := by { ring; };
+
+proof examples.grh_2026_determinant_seesaw.card_pairs_le_sq (m: R)
+    |- m * (m - 1) + m = m^2 := by { ring; };
+
+proof examples.grh_2026_determinant_seesaw.colength_mat2_assoc_00
+    (a11: R) (a12: R) (b11: R) (b12: R) (b21: R) (b22: R) (c11: R) (c21: R)
+    |- (a11 * b11 + a12 * b21) * c11 + (a11 * b12 + a12 * b22) * c21
+       = a11 * (b11 * c11 + b12 * c21) + a12 * (b21 * c11 + b22 * c21) := by { ring; };
+
+proof examples.grh_2026_determinant_seesaw.colength_mat2_snf_det
+    (g11: R) (g12: R) (g21: R) (g22: R) (d1: R) (d2: R) (h11: R) (h12: R) (h21: R) (h22: R)
+    |- ((g11 * d1) * h11 + (g12 * d2) * h21) * ((g21 * d1) * h12 + (g22 * d2) * h22)
+       - ((g11 * d1) * h12 + (g12 * d2) * h22) * ((g21 * d1) * h11 + (g22 * d2) * h21)
+       = (g11 * g22 - g12 * g21) * (d1 * d2) * (h11 * h22 - h12 * h21) := by { ring; };
+
+proof examples.grh_2026_determinant_seesaw.det_3x3_row1_add_linear
+    (a1: R) (a2: R) (a3: R) (b1: R) (b2: R) (b3: R)
+    (r21: R) (r22: R) (r23: R) (r31: R) (r32: R) (r33: R)
+    |- (a1 + b1) * (r22 * r33 - r23 * r32) - (a2 + b2) * (r21 * r33 - r23 * r31) + (a3 + b3) * (r21 * r32 - r22 * r31)
+       = (a1 * (r22 * r33 - r23 * r32) - a2 * (r21 * r33 - r23 * r31) + a3 * (r21 * r32 - r22 * r31))
+         + (b1 * (r22 * r33 - r23 * r32) - b2 * (r21 * r33 - r23 * r31) + b3 * (r21 * r32 - r22 * r31)) := by { ring; };
+
+proof examples.grh_2026_determinant_seesaw.det_3x3_col1_scale
+    (c: R) (a11: R) (a12: R) (a13: R) (a21: R) (a22: R) (a23: R) (a31: R) (a32: R) (a33: R)
+    |- (c * a11) * (a22 * a33 - a23 * a32) - a12 * ((c * a21) * a33 - a23 * (c * a31)) + a13 * ((c * a21) * a32 - a22 * (c * a31))
+       = c * (a11 * (a22 * a33 - a23 * a32) - a12 * (a21 * a33 - a23 * a31) + a13 * (a21 * a32 - a22 * a31)) := by { ring; };
+
+proof examples.grh_2026_determinant_seesaw.det_3x3_zero_row
+    (r21: R) (r22: R) (r23: R) (r31: R) (r32: R) (r33: R)
+    |- 0 * (r22 * r33 - r23 * r32) - 0 * (r21 * r33 - r23 * r31) + 0 * (r21 * r32 - r22 * r31) = 0 := by { ring; };
+
+proof examples.grh_2026_determinant_seesaw.det_3x3_two_eq_rows
+    (r1: R) (r2: R) (r3: R) (s1: R) (s2: R) (s3: R)
+    |- r1 * (r2 * s3 - r3 * s2) - r2 * (r1 * s3 - r3 * s1) + r3 * (r1 * s2 - r2 * s1) = 0 := by { ring; };
+
+proof examples.grh_2026_determinant_seesaw.det_3x3_row1_add_mul_row2
+    (c: R) (a1: R) (a2: R) (a3: R) (b1: R) (b2: R) (b3: R) (d1: R) (d2: R) (d3: R)
+    |- (a1 + c * b1) * (b2 * d3 - b3 * d2) - (a2 + c * b2) * (b1 * d3 - b3 * d1) + (a3 + c * b3) * (b1 * d2 - b2 * d1)
+       = a1 * (b2 * d3 - b3 * d2) - a2 * (b1 * d3 - b3 * d1) + a3 * (b1 * d2 - b2 * d1) := by { ring; };
+
+proof examples.grh_2026_determinant_seesaw.m_star_m_3x3_cross (k11: R) (k21: R) (k31: R) [hcol: k11^2 + k21^2 + k31^2 = 1]
+    |- 1 - k11^2 = k21^2 + k31^2 := by {
+    calc {
+        1 - k11^2 = (k11^2 + k21^2 + k31^2) - k11^2 by { rw <- hcol; };
+                  = k21^2 + k31^2 by { ring; };
+    };
+};
+
+proof examples.grh_2026_determinant_seesaw.norm_lie_sq_3x3_cross (k11: R) (k12: R) (k13: R) (k21: R) (k31: R)
+    [hrow: k11^2 + k12^2 + k13^2 = 1]
+    [hcol: k11^2 + k21^2 + k31^2 = 1]
+    |- (k12^2 + k13^2) + (k21^2 + k31^2) = 2 * (k21^2 + k31^2) := by {
+    have hr: k12^2 + k13^2 = k21^2 + k31^2 := by {
+        calc {
+            k12^2 + k13^2 = (k11^2 + k12^2 + k13^2) - k11^2 by { ring; };
+                          = 1 - k11^2 by { rw hrow; };
+                          = (k11^2 + k21^2 + k31^2) - k11^2 by { rw <- hcol; };
+                          = k21^2 + k31^2 by { ring; };
+        };
+    };
+    calc {
+        (k12^2 + k13^2) + (k21^2 + k31^2) = (k21^2 + k31^2) + (k21^2 + k31^2) by { rw hr; };
+                                          = 2 * (k21^2 + k31^2) by { ring; };
+    };
+};
+
+proof examples.grh_2026_determinant_seesaw.seesaw_period_factor_cancel (css: R) (css_inv: R) (comp: R) (low: R)
+    [hinv: css_inv * css = 1]
+    [hs: low = css * comp]
+    |- css_inv * low = comp := by {
+    calc {
+        css_inv * low = css_inv * (css * comp) by { rw hs; };
+                      = (css_inv * css) * comp by { ring; };
+                      = 1 * comp by { rw hinv; };
+                      = comp by { ring; };
+    };
+};
+
+proof examples.grh_2026_determinant_seesaw.legendre_sum_slack (p1: R) (card_s: R) (log_p: R) (deg: R) (val_sum: R) (s: R)
+    [h: deg + s = p1 * (val_sum + card_s * (log_p + 1))]
+    |- p1 * (card_s * (log_p + 1)) - deg = s - p1 * val_sum := by {
+    calc {
+        p1 * (card_s * (log_p + 1)) - deg
+            = (p1 * (val_sum + card_s * (log_p + 1)) - deg) - p1 * val_sum by { ring; };
+            = (deg + s - deg) - p1 * val_sum by { rw <- h; };
+            = s - p1 * val_sum by { ring; };
+    };
+};

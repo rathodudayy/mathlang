@@ -12,7 +12,8 @@ Every theorem below is machine-checked into canonical `.mpb` bytecode and indepe
 
 $$\mathrm{gnomon}(s) := 2s + 1, \qquad \mathrm{pronic}(s) := s(s + 1), \qquad \mathrm{chamber}(s) := \left[s^2,\; (s+1)^2\right]$$
 
-$$\text{lower\_half\_width}(s) := s, \qquad \text{upper\_half\_width}(s) := s + 1$$
+- `lower_half_width`$(s) := s$
+- `upper_half_width`$(s) := s + 1$
 
 **Theorem (`gnomon_identity`):** For every natural number $s$,
 
@@ -20,7 +21,8 @@ $$s^2 + \mathrm{gnomon}(s) = (s + 1)^2$$
 
 **Proof (step-by-step `calc` from `std/gps/chamber.math`, verified in 922 bytes):**
 
-$$\begin{aligned}
+```math
+\begin{aligned}
 s^2 + \mathrm{gnomon}(s)
   &= s^2 + (2s + 1) && \text{(definition of gnomon)} \\
   &= s \cdot s + (2s + 1) && \text{(} s^2 = s \cdot s \text{)} \\
@@ -33,19 +35,30 @@ s^2 + \mathrm{gnomon}(s)
   &= s(s + 1) + 1 \cdot (s + 1) && \text{(} s + 1 = 1 \cdot (s + 1) \text{)} \\
   &= (s + 1)(s + 1) && \text{(right distributivity)} \\
   &= (s + 1)^2 && \text{(} (s + 1)^2 = (s + 1)(s + 1) \text{)}
-\end{aligned}$$
+\end{aligned}
+```
 
 **Additional verified GPS theorems (0 custom GPS axioms):**
 
-$$\mathrm{pronic}(s) + (s + 1) = (s + 1)^2 \qquad (\texttt{pronic\_chamber\_split})$$
+- `pronic_chamber_split`:
 
-$$s \mid \mathrm{pronic}(s) \qquad (\texttt{pronic\_div\_left}), \qquad (s + 1) \mid \mathrm{pronic}(s) \qquad (\texttt{pronic\_div\_right})$$
+  $$\mathrm{pronic}(s) + (s + 1) = (s + 1)^2$$
 
-$$\mathrm{gnomon}(s + 1) = \mathrm{gnomon}(s) + 2 \qquad (\texttt{gnomon\_step})$$
+- `pronic_div_left` and `pronic_div_right`:
 
-$$\mathrm{pronic}(s + 1) = \mathrm{pronic}(s) + 2(s + 1) \qquad (\texttt{pronic\_step})$$
+  $$s \mid \mathrm{pronic}(s), \qquad (s + 1) \mid \mathrm{pronic}(s)$$
 
-$$s^2 + \mathrm{gnomon}(s) + \mathrm{gnomon}(s + 1) = (s + 2)^2 \qquad (\texttt{double\_chamber\_span})$$
+- `gnomon_step`:
+
+  $$\mathrm{gnomon}(s + 1) = \mathrm{gnomon}(s) + 2$$
+
+- `pronic_step`:
+
+  $$\mathrm{pronic}(s + 1) = \mathrm{pronic}(s) + 2(s + 1)$$
+
+- `double_chamber_span`:
+
+  $$s^2 + \mathrm{gnomon}(s) + \mathrm{gnomon}(s + 1) = (s + 2)^2$$
 
 ---
 

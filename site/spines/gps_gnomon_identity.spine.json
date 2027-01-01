@@ -1,0 +1,634 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "gnomon_identity",
+  "idea": "",
+  "statement": "eq(add(pow(s, succ(succ(zero))), gnomon(s)), pow(add(s, succ(zero)), succ(succ(zero))))",
+  "spec_hash": "a285642c49a9972f761c7a832297cc1a5cf51421872ba0690cb2b3b83de466ed",
+  "theorem_hash": "b7f3f244e3548a6ccc09ef25df7332a32a183e8cf4dd67150072c046a8aa677b",
+  "proof_hash": "029eed4073f4ecec37c485a7db2a09018067c134036a2c23860fd769b0d79ae1",
+  "byte_size": 922,
+  "raw_bytes": 1860,
+  "ops_bytes": 489,
+  "compression_pct": 50.4,
+  "direct_axioms": [
+    {
+      "name": "eq_trans",
+      "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+    }
+  ],
+  "direct_deps": [
+    {
+      "name": "mul_add_left",
+      "hash": "0b87c5757473333a4fe8a2cb4d49b47db0e84594ff4b99bc14f9beb816861df8"
+    },
+    {
+      "name": "two_mul",
+      "hash": "289454753522b2bcb620a41628e304dcc65e1a5ba3efe193b299076ef97a9f93"
+    },
+    {
+      "name": "add_assoc",
+      "hash": "5403c560391b2d6dd22245b0547db3fa106b2d48e384cae054eb80f2b5d833c9"
+    },
+    {
+      "name": "mul_one",
+      "hash": "715c30f84acb95f9e5b2dfc6861c6812e1241145079bbac4ffbb6e46383cd12b"
+    },
+    {
+      "name": "mul_add_right",
+      "hash": "9f9f794f477daaea601f6e8ce63e46e4e88d822b2bdd98523b6ba84ce42650b8"
+    },
+    {
+      "name": "eq_cong_add",
+      "hash": "d343d6ade42bf807cdec7d0a0ccab5b624bc068098e16db0271da31c4e70e29f"
+    },
+    {
+      "name": "pow_two",
+      "hash": "e5723730cf4bcd845d40f7d6a8df0a45d7837dcb469b0026885a2cec993866d5"
+    },
+    {
+      "name": "one_mul",
+      "hash": "f72ad869d371690ac5d622906cea406ec441b488e8d27d1d6a8d75258d340b71"
+    }
+  ],
+  "definitions": [
+    {
+      "name": "gnomon",
+      "idea": ""
+    }
+  ],
+  "metrics": {
+    "milestone_count": 10,
+    "idea_count": 0,
+    "max_depth": 2,
+    "max_unmilestoned_bytes": 56,
+    "max_unmilestoned_raw_bytes": 102,
+    "max_unmilestoned_ops": 31,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "tactic",
+      "name": "gnomon",
+      "idea": "",
+      "statement": "eq(add(pow(s, succ(succ(zero))), gnomon(s)), pow(add(s, succ(zero)), succ(succ(zero))))",
+      "tactic": "unfold gnomon",
+      "line": 7,
+      "depth": 0,
+      "byte_size": 0,
+      "raw_bytes": 0,
+      "op_count": 0,
+      "children": []
+    },
+    {
+      "kind": "calc",
+      "name": "",
+      "idea": "",
+      "statement": "eq(add(pow(s, succ(succ(zero))), add(mul(succ(succ(zero)), s), succ(zero))), pow(add(s, succ(zero)), succ(succ(zero))))",
+      "tactic": "calc (10 steps)",
+      "line": 8,
+      "depth": 0,
+      "byte_size": 468,
+      "raw_bytes": 1384,
+      "op_count": 247,
+      "children": [
+        {
+          "kind": "calc_step",
+          "name": "step_1",
+          "idea": "",
+          "statement": "add(pow(s, succ(succ(zero))), add(mul(succ(succ(zero)), s), succ(zero))) = add(mul(s, s), add(mul(succ(succ(zero)), s), succ(zero)))",
+          "tactic": "rw pow_two",
+          "line": 9,
+          "depth": 1,
+          "byte_size": 56,
+          "raw_bytes": 72,
+          "op_count": 31,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "pow_two",
+              "idea": "",
+              "statement": "eq(add(pow(s, succ(succ(zero))), add(mul(succ(succ(zero)), s), succ(zero))), add(mul(s, s), add(mul(succ(succ(zero)), s), succ(zero))))",
+              "tactic": "rw pow_two",
+              "line": 9,
+              "depth": 2,
+              "byte_size": 56,
+              "raw_bytes": 72,
+              "op_count": 31,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_2",
+          "idea": "",
+          "statement": "add(mul(s, s), add(mul(succ(succ(zero)), s), succ(zero))) = add(mul(s, s), add(add(s, s), succ(zero)))",
+          "tactic": "rw two_mul",
+          "line": 10,
+          "depth": 1,
+          "byte_size": 72,
+          "raw_bytes": 160,
+          "op_count": 38,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "two_mul",
+              "idea": "",
+              "statement": "eq(add(mul(s, s), add(mul(succ(succ(zero)), s), succ(zero))), add(mul(s, s), add(add(s, s), succ(zero))))",
+              "tactic": "rw two_mul",
+              "line": 10,
+              "depth": 2,
+              "byte_size": 46,
+              "raw_bytes": 86,
+              "op_count": 24,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_3",
+          "idea": "",
+          "statement": "add(mul(s, s), add(add(s, s), succ(zero))) = add(add(mul(s, s), add(s, s)), succ(zero))",
+          "tactic": "rw <- add_assoc",
+          "line": 11,
+          "depth": 1,
+          "byte_size": 36,
+          "raw_bytes": 130,
+          "op_count": 19,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "add_assoc",
+              "idea": "",
+              "statement": "eq(add(mul(s, s), add(add(s, s), succ(zero))), add(add(mul(s, s), add(s, s)), succ(zero)))",
+              "tactic": "rw <- add_assoc",
+              "line": 11,
+              "depth": 2,
+              "byte_size": 28,
+              "raw_bytes": 60,
+              "op_count": 15,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_4",
+          "idea": "",
+          "statement": "add(add(mul(s, s), add(s, s)), succ(zero)) = add(add(add(mul(s, s), s), s), succ(zero))",
+          "tactic": "rw <- add_assoc",
+          "line": 12,
+          "depth": 1,
+          "byte_size": 57,
+          "raw_bytes": 156,
+          "op_count": 30,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "add_assoc",
+              "idea": "",
+              "statement": "eq(add(add(mul(s, s), add(s, s)), succ(zero)), add(add(add(mul(s, s), s), s), succ(zero)))",
+              "tactic": "rw <- add_assoc",
+              "line": 12,
+              "depth": 2,
+              "byte_size": 42,
+              "raw_bytes": 86,
+              "op_count": 22,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_5",
+          "idea": "",
+          "statement": "add(add(add(mul(s, s), s), s), succ(zero)) = add(add(mul(s, s), s), add(s, succ(zero)))",
+          "tactic": "rw add_assoc",
+          "line": 13,
+          "depth": 1,
+          "byte_size": 30,
+          "raw_bytes": 88,
+          "op_count": 16,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "add_assoc",
+              "idea": "",
+              "statement": "eq(add(add(add(mul(s, s), s), s), succ(zero)), add(add(mul(s, s), s), add(s, succ(zero))))",
+              "tactic": "rw add_assoc",
+              "line": 13,
+              "depth": 2,
+              "byte_size": 8,
+              "raw_bytes": 18,
+              "op_count": 4,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_6",
+          "idea": "",
+          "statement": "add(add(mul(s, s), s), add(s, succ(zero))) = add(add(mul(s, s), mul(s, succ(zero))), add(s, succ(zero)))",
+          "tactic": "rw <- mul_one",
+          "line": 14,
+          "depth": 1,
+          "byte_size": 67,
+          "raw_bytes": 178,
+          "op_count": 35,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "mul_one",
+              "idea": "",
+              "statement": "eq(add(add(mul(s, s), s), add(s, succ(zero))), add(add(mul(s, s), mul(s, succ(zero))), add(s, succ(zero))))",
+              "tactic": "rw <- mul_one",
+              "line": 14,
+              "depth": 2,
+              "byte_size": 52,
+              "raw_bytes": 102,
+              "op_count": 27,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_7",
+          "idea": "",
+          "statement": "add(add(mul(s, s), mul(s, succ(zero))), add(s, succ(zero))) = add(mul(s, add(s, succ(zero))), add(s, succ(zero)))",
+          "tactic": "rw <- mul_add_left",
+          "line": 15,
+          "depth": 1,
+          "byte_size": 50,
+          "raw_bytes": 174,
+          "op_count": 26,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "mul_add_left",
+              "idea": "",
+              "statement": "eq(add(add(mul(s, s), mul(s, succ(zero))), add(s, succ(zero))), add(mul(s, add(s, succ(zero))), add(s, succ(zero))))",
+              "tactic": "rw <- mul_add_left",
+              "line": 15,
+              "depth": 2,
+              "byte_size": 35,
+              "raw_bytes": 96,
+              "op_count": 18,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_8",
+          "idea": "",
+          "statement": "add(mul(s, add(s, succ(zero))), add(s, succ(zero))) = add(mul(s, add(s, succ(zero))), mul(succ(zero), add(s, succ(zero))))",
+          "tactic": "rw <- one_mul",
+          "line": 16,
+          "depth": 1,
+          "byte_size": 46,
+          "raw_bytes": 176,
+          "op_count": 24,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "one_mul",
+              "idea": "",
+              "statement": "eq(add(mul(s, add(s, succ(zero))), add(s, succ(zero))), add(mul(s, add(s, succ(zero))), mul(succ(zero), add(s, succ(zero)))))",
+              "tactic": "rw <- one_mul",
+              "line": 16,
+              "depth": 2,
+              "byte_size": 31,
+              "raw_bytes": 96,
+              "op_count": 16,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_9",
+          "idea": "",
+          "statement": "add(mul(s, add(s, succ(zero))), mul(succ(zero), add(s, succ(zero)))) = mul(add(s, succ(zero)), add(s, succ(zero)))",
+          "tactic": "rw <- mul_add_right",
+          "line": 17,
+          "depth": 1,
+          "byte_size": 29,
+          "raw_bytes": 140,
+          "op_count": 15,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "mul_add_right",
+              "idea": "",
+              "statement": "eq(add(mul(s, add(s, succ(zero))), mul(succ(zero), add(s, succ(zero)))), mul(add(s, succ(zero)), add(s, succ(zero))))",
+              "tactic": "rw <- mul_add_right",
+              "line": 17,
+              "depth": 2,
+              "byte_size": 21,
+              "raw_bytes": 64,
+              "op_count": 11,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "calc_step",
+          "name": "step_10",
+          "idea": "",
+          "statement": "mul(add(s, succ(zero)), add(s, succ(zero))) = pow(add(s, succ(zero)), succ(succ(zero)))",
+          "tactic": "rw <- pow_two",
+          "line": 18,
+          "depth": 1,
+          "byte_size": 25,
+          "raw_bytes": 110,
+          "op_count": 13,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "pow_two",
+              "idea": "",
+              "statement": "eq(mul(add(s, succ(zero)), add(s, succ(zero))), pow(add(s, succ(zero)), succ(succ(zero))))",
+              "tactic": "rw <- pow_two",
+              "line": 18,
+              "depth": 2,
+              "byte_size": 17,
+              "raw_bytes": 46,
+              "op_count": 9,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "step_gas_used": 2011,
+  "transitive_axioms": [
+    "13f38866348f81e179157a0ee3b6b1c882bef7276fe03db420d8f913cfd2dc66",
+    "1b47ed6db287fa4bfff064dfe1563da0dc20fac26a9717650622a5eff837f5d5",
+    "1c1249269c4cc3210a8eef4a9a635e72b1a25fba503f12c24eb82b4bc66c10a1",
+    "265938fb638494ff14c43c56ae3e903b7318c1254d736fe9f60778149b492327",
+    "28748c314b57677cc7d9b644cd6d685de7b84ce583561e50086c36daee3ca930",
+    "46c3cf8cd9e3fb646d23be64634160c7697246c91301b6856d1150e281b6d017",
+    "6b0e8ac4b85c79902d9e1887c836ec194a416b762f768715d60af508f4cb4f8c",
+    "6bdaf2d212b99724edeaed9a068ee3415871aa2756f67d0ad2dd77c22b91f0b6",
+    "7102c8df78aafee9caabcb93562ccb779e9f61d3f72f109db161264efd08e9ef",
+    "772ff71b791227ffe702e625eac06860159cf40592051c9bd61e623115d0a3fb",
+    "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119",
+    "8b49858f045a641804cd62c4fda55f8dc09a922d2e42e22220a2a1bdaac131f2",
+    "9bc1777ef8d485285d014405fe7fc26df3a3857e48695173bc4835756b47b84e",
+    "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8",
+    "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728",
+    "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f",
+    "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3",
+    "cc4370b169829e7d43f64b571a348d57526ada7b6b856cf9414f0e98d7029e9f",
+    "cf0fc6da8eb1aee9c9f49cd4937b5c56a6797c6514dbd82d589bfbe4f390ee53",
+    "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001",
+    "e3a60f09dbcface2bcdcc0f32e55ca6680c1641241d1697661abed44b51fd6db",
+    "fc0613006e066eb49d89e343140b1b1b916a88e57ba3c22ced2b98e7d06c64a1",
+    "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+  ],
+  "trust_tier": "CANONICAL (PEANO)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "std/gps/chamber.math",
+  "semantic_surface": {
+    "target_statement": "eq(add(pow(s, succ(succ(zero))), gnomon(s)), pow(add(s, succ(zero)), succ(succ(zero))))",
+    "trust_tier": "CANONICAL (PEANO)",
+    "axioms": [
+      {
+        "name": "eq_trans",
+        "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+      }
+    ],
+    "definitions": [
+      {
+        "name": "gnomon",
+        "idea": ""
+      }
+    ],
+    "statement_dependencies": [
+      {
+        "name": "mul_add_left",
+        "hash": "0b87c5757473333a4fe8a2cb4d49b47db0e84594ff4b99bc14f9beb816861df8"
+      },
+      {
+        "name": "two_mul",
+        "hash": "289454753522b2bcb620a41628e304dcc65e1a5ba3efe193b299076ef97a9f93"
+      },
+      {
+        "name": "add_assoc",
+        "hash": "5403c560391b2d6dd22245b0547db3fa106b2d48e384cae054eb80f2b5d833c9"
+      },
+      {
+        "name": "mul_one",
+        "hash": "715c30f84acb95f9e5b2dfc6861c6812e1241145079bbac4ffbb6e46383cd12b"
+      },
+      {
+        "name": "mul_add_right",
+        "hash": "9f9f794f477daaea601f6e8ce63e46e4e88d822b2bdd98523b6ba84ce42650b8"
+      },
+      {
+        "name": "eq_cong_add",
+        "hash": "d343d6ade42bf807cdec7d0a0ccab5b624bc068098e16db0271da31c4e70e29f"
+      },
+      {
+        "name": "pow_two",
+        "hash": "e5723730cf4bcd845d40f7d6a8df0a45d7837dcb469b0026885a2cec993866d5"
+      },
+      {
+        "name": "one_mul",
+        "hash": "f72ad869d371690ac5d622906cea406ec441b488e8d27d1d6a8d75258d340b71"
+      }
+    ]
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 2011,
+    "mpb_bytes": 922,
+    "raw_bytes": 1860,
+    "compression_pct": 50.4,
+    "hidden_internal_deps": [
+      "mul_add_left",
+      "two_mul",
+      "add_assoc",
+      "mul_one",
+      "mul_add_right",
+      "eq_cong_add",
+      "pow_two",
+      "one_mul"
+    ],
+    "internal_steps_collapsed": 2006,
+    "review_cone_reduction_pct": 99.8
+  },
+  "spine_chunks": [
+    {
+      "id": "calc.step_1",
+      "kind": "calc_step",
+      "name": "step_1",
+      "idea": "",
+      "statement": "add(pow(s, succ(succ(zero))), add(mul(succ(succ(zero)), s), succ(zero))) = add(mul(s, s), add(mul(succ(succ(zero)), s), succ(zero)))",
+      "tactic": "rw pow_two",
+      "line": 9,
+      "byte_size": 56,
+      "raw_bytes": 72,
+      "kernel_step_count": 31,
+      "chunk_theorem_hash": "38cf3e520ec603085f3b2c06899799012a8884397f10fb3e63cf12293a603d4e"
+    },
+    {
+      "id": "calc.step_2",
+      "kind": "calc_step",
+      "name": "step_2",
+      "idea": "",
+      "statement": "add(mul(s, s), add(mul(succ(succ(zero)), s), succ(zero))) = add(mul(s, s), add(add(s, s), succ(zero)))",
+      "tactic": "rw two_mul",
+      "line": 10,
+      "byte_size": 72,
+      "raw_bytes": 160,
+      "kernel_step_count": 38,
+      "chunk_theorem_hash": "67cabffb0ccf4cd99140ce7ce9073027ea35c6540cade83833062bc4e45b0510"
+    },
+    {
+      "id": "calc.step_3",
+      "kind": "calc_step",
+      "name": "step_3",
+      "idea": "",
+      "statement": "add(mul(s, s), add(add(s, s), succ(zero))) = add(add(mul(s, s), add(s, s)), succ(zero))",
+      "tactic": "rw <- add_assoc",
+      "line": 11,
+      "byte_size": 36,
+      "raw_bytes": 130,
+      "kernel_step_count": 19,
+      "chunk_theorem_hash": "b9ba5b1e12bc4ad73d473c9d4a421fbcbad02621543eb44b54958d7f5828ef7f"
+    },
+    {
+      "id": "calc.step_4",
+      "kind": "calc_step",
+      "name": "step_4",
+      "idea": "",
+      "statement": "add(add(mul(s, s), add(s, s)), succ(zero)) = add(add(add(mul(s, s), s), s), succ(zero))",
+      "tactic": "rw <- add_assoc",
+      "line": 12,
+      "byte_size": 57,
+      "raw_bytes": 156,
+      "kernel_step_count": 30,
+      "chunk_theorem_hash": "40ca834495fb1af3d123c2e973424fb72e2055c0ad6fa5d0b23175a9515bcecf"
+    },
+    {
+      "id": "calc.step_5",
+      "kind": "calc_step",
+      "name": "step_5",
+      "idea": "",
+      "statement": "add(add(add(mul(s, s), s), s), succ(zero)) = add(add(mul(s, s), s), add(s, succ(zero)))",
+      "tactic": "rw add_assoc",
+      "line": 13,
+      "byte_size": 30,
+      "raw_bytes": 88,
+      "kernel_step_count": 16,
+      "chunk_theorem_hash": "568b45d1d5f071675a5050c5dec1dbbd4dbe8549745bd0f0610224a5a4a9cfc3"
+    },
+    {
+      "id": "calc.step_6",
+      "kind": "calc_step",
+      "name": "step_6",
+      "idea": "",
+      "statement": "add(add(mul(s, s), s), add(s, succ(zero))) = add(add(mul(s, s), mul(s, succ(zero))), add(s, succ(zero)))",
+      "tactic": "rw <- mul_one",
+      "line": 14,
+      "byte_size": 67,
+      "raw_bytes": 178,
+      "kernel_step_count": 35,
+      "chunk_theorem_hash": "c3e386c81997136a0820c2321e61a29243eeb26840ad378a45d3eccaeb6cdb6c"
+    },
+    {
+      "id": "calc.step_7",
+      "kind": "calc_step",
+      "name": "step_7",
+      "idea": "",
+      "statement": "add(add(mul(s, s), mul(s, succ(zero))), add(s, succ(zero))) = add(mul(s, add(s, succ(zero))), add(s, succ(zero)))",
+      "tactic": "rw <- mul_add_left",
+      "line": 15,
+      "byte_size": 50,
+      "raw_bytes": 174,
+      "kernel_step_count": 26,
+      "chunk_theorem_hash": "4c110201401564223fe88a19d8613a2390e81aa9d4e8f7195ab2479b74dda7ff"
+    },
+    {
+      "id": "calc.step_8",
+      "kind": "calc_step",
+      "name": "step_8",
+      "idea": "",
+      "statement": "add(mul(s, add(s, succ(zero))), add(s, succ(zero))) = add(mul(s, add(s, succ(zero))), mul(succ(zero), add(s, succ(zero))))",
+      "tactic": "rw <- one_mul",
+      "line": 16,
+      "byte_size": 46,
+      "raw_bytes": 176,
+      "kernel_step_count": 24,
+      "chunk_theorem_hash": "b39ffc7548168058b222209608d2567f22c35f184c2c834e03a49e2fe22430ed"
+    },
+    {
+      "id": "calc.step_9",
+      "kind": "calc_step",
+      "name": "step_9",
+      "idea": "",
+      "statement": "add(mul(s, add(s, succ(zero))), mul(succ(zero), add(s, succ(zero)))) = mul(add(s, succ(zero)), add(s, succ(zero)))",
+      "tactic": "rw <- mul_add_right",
+      "line": 17,
+      "byte_size": 29,
+      "raw_bytes": 140,
+      "kernel_step_count": 15,
+      "chunk_theorem_hash": "9aa7a4a77d76b270832e43ee32bff6eee8867a385813531dfcd7d3d568d628da"
+    },
+    {
+      "id": "calc.step_10",
+      "kind": "calc_step",
+      "name": "step_10",
+      "idea": "",
+      "statement": "mul(add(s, succ(zero)), add(s, succ(zero))) = pow(add(s, succ(zero)), succ(succ(zero)))",
+      "tactic": "rw <- pow_two",
+      "line": 18,
+      "byte_size": 25,
+      "raw_bytes": 110,
+      "kernel_step_count": 13,
+      "chunk_theorem_hash": "f5aa52fcf7c7d9b0ecf467b5f4c7514949e98d74f9ed3b6ace882a582e9ca670"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 38,
+    "max_chunk_bytes": 72,
+    "missing_idea_count": 1,
+    "chunk_count": 10,
+    "max_dep_fanout": 11,
+    "review_cone_reduction_pct": 99.8,
+    "reasons": [
+      "missing top-level @idea explanation"
+    ]
+  },
+  "spine_hash": "0eab9bae406056d68383d287249e9b4771dbc36e02789104be4abc3b668a7a12",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

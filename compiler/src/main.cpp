@@ -34,6 +34,8 @@ static void print_help() {
               << "  math run <file.math> [--bench]\n"
               << "  math build <file.math> -o <out>\n"
               << "  math check <file.math> --spec <file.mspec> [--store <dir>] [--json]\n"
+              << "  math spine <file.math> --spec <file.mspec> [--target <thm>] [--out <file>] [--store <dir>] [--lock <reviews.lock.json>]\n"
+              << "  math review status|approve <receipt.json|bundle_dir> [--lock <reviews.lock.json>] [--reviewer <name>] [--note <text>] [--target <thm>] [--json]\n"
               << "  math verify <spec.mspec|spec.mspb> <proof.mpb> [--json]\n"
               << "  math verify-bundle <bundle_dir> [--json]\n"
               << "  math disasm <proof.mpb> [spec.mspb]\n"
@@ -87,6 +89,36 @@ int main(int argc, char** argv) {
             }
             if (spec_path.empty()) throw CompileError("missing --spec <file.mspec>");
             return cmd_check_file(math_path, spec_path, store_dir, as_json, cli_root);
+        }
+        if (cmd == "spine") {
+            if (argc < 3) throw CompileError("usage: math spine <file.math> --spec <file.mspec> [--target <thm>] [--out <file>] [--store <dir>] [--lock <reviews.lock.json>]");
+            std::string math_path = argv[2], spec_path, target_thm, out_path, store_dir, lock_path;
+            for (int i = 3; i < argc; i++) {
+                std::string a = argv[i];
+                if (a == "--spec" && i + 1 < argc) spec_path = argv[++i];
+                else if (a == "--target" && i + 1 < argc) target_thm = argv[++i];
+                else if ((a == "--out" || a == "-o") && i + 1 < argc) out_path = argv[++i];
+                else if (a == "--store" && i + 1 < argc) store_dir = argv[++i];
+                else if (a == "--lock" && i + 1 < argc) lock_path = argv[++i];
+                else throw CompileError("unknown flag: " + a);
+            }
+            if (spec_path.empty()) throw CompileError("missing --spec <file.mspec>");
+            return cmd_spine(math_path, spec_path, target_thm, out_path, store_dir, lock_path, cli_root);
+        }
+        if (cmd == "review") {
+            if (argc < 4) throw CompileError("usage: math review status|approve <receipt.json|bundle_dir> [--lock <reviews.lock.json>] [--reviewer <name>] [--note <text>] [--target <thm>] [--json]");
+            std::string sub = argv[2], tpath = argv[3], lock_path, reviewer, note, target_thm;
+            bool as_json = false;
+            for (int i = 4; i < argc; i++) {
+                std::string a = argv[i];
+                if (a == "--lock" && i + 1 < argc) lock_path = argv[++i];
+                else if (a == "--reviewer" && i + 1 < argc) reviewer = argv[++i];
+                else if (a == "--note" && i + 1 < argc) note = argv[++i];
+                else if (a == "--target" && i + 1 < argc) target_thm = argv[++i];
+                else if (a == "--json") as_json = true;
+                else throw CompileError("unknown flag: " + a);
+            }
+            return cmd_review(sub, tpath, lock_path, reviewer, note, target_thm, as_json, cli_root);
         }
         if (cmd == "verify") {
             if (argc < 4) throw CompileError("usage: math verify <spec.mspec|spec.mspb> <proof.mpb> [--json]");
@@ -264,6 +296,8 @@ int main(int argc, char** argv) {
                 "tests/notebook_tests/run_v02_tests.js",
                 "tests/mathir_tests/lift_audit.js",
                 "tests/studio_tests/run_phase5_tests.js",
+                "tests/spine_tests/run_pillar1_tests.js",
+                "tests/order_tests/run_pillar2_tests.js",
             };
             for (const char* s : suites) {
                 fs::path sp = fs::path(cli_root) / s;

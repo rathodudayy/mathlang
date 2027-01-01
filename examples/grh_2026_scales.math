@@ -1,0 +1,268 @@
+import "examples/grh_2026_scales.mspec";
+
+// Fixed-exponent power laws without sb_pow (zero new axioms).
+proof examples.grh_2026_scales.pow_add_2 (a: Nat) (m: Nat) |- a ^ (m + 2) = a ^ m * a ^ 2 := by {
+    calc {
+        a ^ (m + 2) = a ^ succ(m + 1) by { rw add_succ; };
+                    = a ^ (m + 1) * a by { rw pow_succ; };
+                    = a ^ succ(m) * a by { rw add_one_eq_succ; };
+                    = (a ^ m * a) * a by { rw pow_succ; };
+                    = a ^ m * (a * a) by { rw mul_assoc; };
+                    = a ^ m * a ^ 2 by { rw <- pow_two; };
+    };
+};
+
+// General pow_add_nat / pow_mul_nat require sb_pow in std/core/nat.mspec (documented gap, NOT faked).
+proof examples.grh_2026_scales.const_22_mul_27_eq_594 |- 22 * 27 = 10 * (10 * 5 + 9) + 4 := by {
+    calc {
+        22 * 27 = 22 * (10 * 2 + 7) by { have ha: 27 = 10 * 2 + 7 := by { nat_ring; }; rw ha; };
+                = 22 * (10 * 2) + 22 * 7 by { rw mul_add_left; };
+                = 10 * (22 * 2) + 22 * 7 by { have h: 22 * (10 * 2) = 10 * (22 * 2) := by { calc { 22 * (10 * 2) = (22 * 10) * 2 by { rw <- mul_assoc; }; = (10 * 22) * 2 by { rw mul_comm(22, 10); }; = 10 * (22 * 2) by { rw mul_assoc; }; }; }; rw h; };
+                = 10 * 44 + 22 * 7 by { have h1: 22 * 2 = 44 := by { nat_ring; }; rw h1; };
+                = 10 * 44 + (10 * 2 + 2) * 7 by { have h: 22 = 10 * 2 + 2 := by { nat_ring; }; rw h; };
+                = 10 * 44 + ((10 * 2) * 7 + 2 * 7) by { rw mul_add_right; };
+                = 10 * 44 + (10 * (2 * 7) + 2 * 7) by { rw mul_assoc(10, 2, 7); };
+                = 10 * 44 + (10 * 14 + 2 * 7) by { have h: 2 * 7 = 14 := by { nat_ring; }; rw h; };
+                = 10 * 44 + (10 * 14 + 14) by { have h: 2 * 7 = 14 := by { nat_ring; }; rw h; };
+                = 10 * 44 + (10 * 14 + (10 * 1 + 4)) by { have h: 14 = 10 * 1 + 4 := by { nat_ring; }; rw h; };
+                = 10 * 44 + ((10 * 14 + 10 * 1) + 4) by { rw <- add_assoc; };
+                = 10 * 44 + (10 * (14 + 1) + 4) by { rw <- mul_add_left; };
+                = 10 * 44 + (10 * 15 + 4) by { have h: 14 + 1 = 15 := by { nat_ring; }; rw h; };
+                = (10 * 44 + 10 * 15) + 4 by { rw <- add_assoc; };
+                = 10 * (44 + 15) + 4 by { rw <- mul_add_left; };
+                = 10 * (10 * 5 + 9) + 4 by { have h3: 44 + 15 = 10 * 5 + 9 := by { nat_ring; }; rw h3; };
+    };
+};
+
+proof examples.grh_2026_scales.const_18480_eq
+    |- 16 * 3 * 5 * 7 * 11 = 10 * (10 * (10 * 18 + 4) + 8) := by {
+    calc {
+        16 * 3 * 5 * 7 * 11 = 48 * 5 * 7 * 11 by { have h: 16 * 3 = 48 := by { nat_ring; }; rw h; };
+                            = (10 * 24) * 7 * 11 by { have h: 48 * 5 = 10 * 24 := by { calc { 48 * 5 = (10 * 4 + 8) * 5 by { have h48: 48 = 10 * 4 + 8 := by { nat_ring; }; rw h48; }; = (10 * 4) * 5 + 8 * 5 by { rw mul_add_right; }; = 10 * (4 * 5) + 8 * 5 by { rw mul_assoc(10, 4, 5); }; = 10 * 20 + 8 * 5 by { have h4: 4 * 5 = 20 := by { nat_ring; }; rw h4; }; = 10 * 20 + 10 * 4 by { have h8: 8 * 5 = 10 * 4 := by { nat_ring; }; rw h8; }; = 10 * (20 + 4) by { rw <- mul_add_left; }; = 10 * 24 by { have h24: 20 + 4 = 24 := by { nat_ring; }; rw h24; }; }; }; rw h; };
+                            = 10 * (24 * 7) * 11 by { rw mul_assoc(10, 24, 7); };
+                            = 10 * (10 * 16 + 8) * 11 by { have h: 24 * 7 = 10 * 16 + 8 := by { calc { 24 * 7 = (10 * 2 + 4) * 7 by { have h24: 24 = 10 * 2 + 4 := by { nat_ring; }; rw h24; }; = (10 * 2) * 7 + 4 * 7 by { rw mul_add_right; }; = 10 * (2 * 7) + 4 * 7 by { rw mul_assoc(10, 2, 7); }; = 10 * 14 + 4 * 7 by { have ha: 2 * 7 = 14 := by { nat_ring; }; rw ha; }; = 10 * 14 + (10 * 2 + 8) by { have hb: 4 * 7 = 10 * 2 + 8 := by { nat_ring; }; rw hb; }; = (10 * 14 + 10 * 2) + 8 by { rw <- add_assoc; }; = 10 * (14 + 2) + 8 by { rw <- mul_add_left; }; = 10 * 16 + 8 by { have hc: 14 + 2 = 16 := by { nat_ring; }; rw hc; }; }; }; rw h; };
+                            = 10 * ((10 * 16 + 8) * 11) by { rw mul_assoc(10, 10 * 16 + 8, 11); };
+                            = 10 * ((10 * 16) * 11 + 8 * 11) by { rw mul_add_right; };
+                            = 10 * (10 * (16 * 11) + 8 * 11) by { rw mul_assoc(10, 16, 11); };
+                            = 10 * (10 * (10 * 17 + 6) + 8 * 11) by { have h1: 16 * 11 = 10 * 17 + 6 := by { calc { 16 * 11 = 16 * (10 + 1) by { have h11: 11 = 10 + 1 := by { nat_ring; }; rw h11; }; = 16 * 10 + 16 * 1 by { rw mul_add_left; }; = 10 * 16 + 16 * 1 by { rw mul_comm(16, 10); }; = 10 * 16 + (10 * 1 + 6) by { have hy: 16 * 1 = 10 * 1 + 6 := by { nat_ring; }; rw hy; }; = (10 * 16 + 10 * 1) + 6 by { rw <- add_assoc; }; = 10 * (16 + 1) + 6 by { rw <- mul_add_left; }; = 10 * 17 + 6 by { have hz: 16 + 1 = 17 := by { nat_ring; }; rw hz; }; }; }; rw h1; };
+                            = 10 * (10 * (10 * 17 + 6) + (10 * 8 + 8)) by { have h2: 8 * 11 = 10 * 8 + 8 := by { nat_ring; }; rw h2; };
+                            = 10 * ((10 * (10 * 17 + 6) + 10 * 8) + 8) by { rw <- add_assoc; };
+                            = 10 * (10 * ((10 * 17 + 6) + 8) + 8) by { rw <- mul_add_left; };
+                            = 10 * (10 * (10 * 18 + 4) + 8) by { have h: (10 * 17 + 6) + 8 = 10 * 18 + 4 := by { calc { (10 * 17 + 6) + 8 = 10 * 17 + (6 + 8) by { rw add_assoc; }; = 10 * 17 + (10 * 1 + 4) by { have ha: 6 + 8 = 10 * 1 + 4 := by { nat_ring; }; rw ha; }; = (10 * 17 + 10 * 1) + 4 by { rw <- add_assoc; }; = 10 * (17 + 1) + 4 by { rw <- mul_add_left; }; = 10 * 18 + 4 by { have hb: 17 + 1 = 18 := by { nat_ring; }; rw hb; }; }; }; rw h; };
+    };
+};
+
+proof examples.grh_2026_scales.const_5040_eq
+    |- 16 * 9 * 5 * 7 = 10 * (10 * 50 + 4) := by {
+    calc {
+        16 * 9 * 5 * 7 = 16 * (9 * 5) * 7 by { rw mul_assoc(16, 9, 5); };
+                       = 16 * 45 * 7 by { have h: 9 * 5 = 45 := by { nat_ring; }; rw h; };
+                       = 16 * (10 * 4 + 5) * 7 by { have h: 45 = 10 * 4 + 5 := by { nat_ring; }; rw h; };
+                       = (16 * (10 * 4) + 16 * 5) * 7 by { rw mul_add_left; };
+                       = (10 * (16 * 4) + 16 * 5) * 7 by { have h1: 16 * (10 * 4) = 10 * (16 * 4) := by { calc { 16 * (10 * 4) = (16 * 10) * 4 by { rw <- mul_assoc; }; = (10 * 16) * 4 by { rw mul_comm(16, 10); }; = 10 * (16 * 4) by { rw mul_assoc; }; }; }; rw h1; };
+                       = (10 * (16 * 4) + 10 * 8) * 7 by { have h2: 16 * 5 = 10 * 8 := by { nat_ring; }; rw h2; };
+                       = (10 * (16 * 4 + 8)) * 7 by { rw <- mul_add_left; };
+                       = (10 * 72) * 7 by { have h: 16 * 4 + 8 = 72 := by { nat_ring; }; rw h; };
+                       = 10 * (72 * 7) by { rw mul_assoc(10, 72, 7); };
+                       = 10 * ((10 * 7 + 2) * 7) by { have h: 72 = 10 * 7 + 2 := by { nat_ring; }; rw h; };
+                       = 10 * ((10 * 7) * 7 + 2 * 7) by { rw mul_add_right; };
+                       = 10 * (10 * (7 * 7) + 2 * 7) by { rw mul_assoc(10, 7, 7); };
+                       = 10 * (10 * 49 + 2 * 7) by { have h: 7 * 7 = 49 := by { nat_ring; }; rw h; };
+                       = 10 * (10 * 49 + (10 * 1 + 4)) by { have h: 2 * 7 = 10 * 1 + 4 := by { nat_ring; }; rw h; };
+                       = 10 * ((10 * 49 + 10 * 1) + 4) by { rw <- add_assoc; };
+                       = 10 * (10 * (49 + 1) + 4) by { rw <- mul_add_left; };
+                       = 10 * (10 * 50 + 4) by { have h: 49 + 1 = 50 := by { nat_ring; }; rw h; };
+    };
+};
+
+proof examples.grh_2026_scales.d_add_one_mod8 (q0: Nat) (u: Nat) (d: Nat) (v: Nat)
+    [hq: q0 = 16 * u]
+    [hd: 2 * (d + 1) = q0 * (2 * v + 1)]
+    |- 2 * (d + 1) = 2 * (8 * (u * (2 * v + 1))) := by {
+    calc {
+        2 * (d + 1) = q0 * (2 * v + 1) by { rw hd; };
+                    = (16 * u) * (2 * v + 1) by { rw hq; };
+                    = 2 * (8 * (u * (2 * v + 1))) by { nat_ring; };
+    };
+};
+
+proof examples.grh_2026_scales.m_pow_22_of_sq_chain (a: Nat) (m: Nat)
+    [h2: m ^ 2 = a]
+    |- (m ^ 2) * (m ^ 2) = a * a := by {
+    calc {
+        (m ^ 2) * (m ^ 2) = a * a by { rw h2; };
+    };
+};
+
+proof examples.grh_2026_scales.r_le_two_mul_k_witness (r: Nat) (k: Nat) (m: Nat) (u: Nat)
+    [hr: r + 1 = k + m]
+    [hk: k = 100 * m + u]
+    |- r + (99 * m + u + 1) = 2 * k := by {
+    calc {
+        r + (99 * m + u + 1) = (r + 1) + (99 * m + u) by { nat_ring; };
+                             = (k + m) + (99 * m + u) by { rw hr; };
+                             = k + (100 * m + u) by { nat_ring; };
+                             = k + k by { rw <- hk; };
+                             = 2 * k by { rw <- two_mul; };
+    };
+};
+
+proof examples.grh_2026_scales.rank_n_even_witness (k: Nat) (kh: Nat) (t: Nat) (th: Nat) (j: Nat)
+    [hk: k = 2 * kh]
+    [ht: t = 2 * th + 1]
+    |- is_even(rank_n(k, j, t)) := by {
+    unfold is_even with w;
+    have h1: sb_nat(w, kh + j * (th + 1), rank_n(k, j, t)) = rank_n(k, j, t) := by {
+        apply sb_const(w, kh + j * (th + 1), rank_n(k, j, t));
+    };
+    have h2: sb_nat(w, kh + j * (th + 1), 2 * w) = 2 * (kh + j * (th + 1)) := by {
+        calc {
+            sb_nat(w, kh + j * (th + 1), 2 * w)
+                = sb_nat(w, kh + j * (th + 1), 2) * sb_nat(w, kh + j * (th + 1), w) by { rw sb_mul; };
+                = 2 * sb_nat(w, kh + j * (th + 1), w) by { rw sb_const; };
+                = 2 * (kh + j * (th + 1)) by { rw sb_var; };
+        };
+    };
+    have h3: rank_n(k, j, t) = 2 * (kh + j * (th + 1)) := by {
+        unfold rank_n;
+        calc {
+            k + j * (t + 1) = (2 * kh) + j * (t + 1) by { rw hk; };
+                            = (2 * kh) + j * ((2 * th + 1) + 1) by { rw ht; };
+                            = 2 * (kh + j * (th + 1)) by { nat_ring; };
+        };
+    };
+    have h4: sb_nat(w, kh + j * (th + 1), rank_n(k, j, t)) = sb_nat(w, kh + j * (th + 1), 2 * w) := by {
+        trans rank_n(k, j, t); exact h1; trans 2 * (kh + j * (th + 1)); exact h3; symm; exact h2;
+    };
+    have h5: sb_prop(kh + j * (th + 1), w, rank_n(k, j, t) = 2 * w) := by {
+        apply sb_eq_intro(w, kh + j * (th + 1), rank_n(k, j, t), 2 * w) using h4;
+    };
+    apply ex_intro(w, rank_n(k, j, t) = 2 * w, kh + j * (th + 1)) using h5;
+};
+
+proof examples.grh_2026_scales.rank_n_m_expand (k: Nat) (m: Nat) (r: Nat)
+    |- rank_n(k, m, 5 * r) = k + m * (5 * r + 1) := by {
+    unfold rank_n; refl;
+};
+
+proof examples.grh_2026_scales.gap_even_witness (r: Nat) |- is_even(gap_fn(r)) := by {
+    unfold is_even with w;
+    have h1: sb_nat(w, r ^ 8, gap_fn(r)) = gap_fn(r) := by {
+        apply sb_const(w, r ^ 8, gap_fn(r));
+    };
+    have h2: sb_nat(w, r ^ 8, 2 * w) = 2 * r ^ 8 := by {
+        calc {
+            sb_nat(w, r ^ 8, 2 * w)
+                = sb_nat(w, r ^ 8, 2) * sb_nat(w, r ^ 8, w) by { rw sb_mul; };
+                = 2 * sb_nat(w, r ^ 8, w) by { rw sb_const; };
+                = 2 * r ^ 8 by { rw sb_var; };
+        };
+    };
+    have h3: gap_fn(r) = 2 * r ^ 8 := by { unfold gap_fn; refl; };
+    have h4: sb_nat(w, r ^ 8, gap_fn(r)) = sb_nat(w, r ^ 8, 2 * w) := by {
+        trans gap_fn(r); exact h1; trans 2 * r ^ 8; exact h3; symm; exact h2;
+    };
+    have h5: sb_prop(r ^ 8, w, gap_fn(r) = 2 * w) := by {
+        apply sb_eq_intro(w, r ^ 8, gap_fn(r), 2 * w) using h4;
+    };
+    apply ex_intro(w, gap_fn(r) = 2 * w, r ^ 8) using h5;
+};
+
+proof examples.grh_2026_scales.f_even_witness (l0: Nat) (s: Nat) (phi: Nat)
+    |- is_even((3 * l0 * 2 ^ (s + 1)) * phi) := by {
+    unfold is_even with w;
+    have h1: sb_nat(w, (3 * l0 * 2 ^ s) * phi, (3 * l0 * 2 ^ (s + 1)) * phi) = (3 * l0 * 2 ^ (s + 1)) * phi := by {
+        apply sb_const(w, (3 * l0 * 2 ^ s) * phi, (3 * l0 * 2 ^ (s + 1)) * phi);
+    };
+    have h2: sb_nat(w, (3 * l0 * 2 ^ s) * phi, 2 * w) = 2 * ((3 * l0 * 2 ^ s) * phi) := by {
+        calc {
+            sb_nat(w, (3 * l0 * 2 ^ s) * phi, 2 * w)
+                = sb_nat(w, (3 * l0 * 2 ^ s) * phi, 2) * sb_nat(w, (3 * l0 * 2 ^ s) * phi, w) by { rw sb_mul; };
+                = 2 * sb_nat(w, (3 * l0 * 2 ^ s) * phi, w) by { rw sb_const; };
+                = 2 * ((3 * l0 * 2 ^ s) * phi) by { rw sb_var; };
+        };
+    };
+    have h3: (3 * l0 * 2 ^ (s + 1)) * phi = 2 * ((3 * l0 * 2 ^ s) * phi) := by {
+        calc {
+            (3 * l0 * 2 ^ (s + 1)) * phi = (3 * l0 * 2 ^ succ(s)) * phi by { rw add_one_eq_succ; };
+                                         = (3 * l0 * (2 ^ s * 2)) * phi by { rw pow_succ; };
+                                         = 2 * ((3 * l0 * 2 ^ s) * phi) by { nat_ring; };
+        };
+    };
+    have h4: sb_nat(w, (3 * l0 * 2 ^ s) * phi, (3 * l0 * 2 ^ (s + 1)) * phi) = sb_nat(w, (3 * l0 * 2 ^ s) * phi, 2 * w) := by {
+        trans (3 * l0 * 2 ^ (s + 1)) * phi; exact h1; trans 2 * ((3 * l0 * 2 ^ s) * phi); exact h3; symm; exact h2;
+    };
+    have h5: sb_prop((3 * l0 * 2 ^ s) * phi, w, (3 * l0 * 2 ^ (s + 1)) * phi = 2 * w) := by {
+        apply sb_eq_intro(w, (3 * l0 * 2 ^ s) * phi, (3 * l0 * 2 ^ (s + 1)) * phi, 2 * w) using h4;
+    };
+    apply ex_intro(w, (3 * l0 * 2 ^ (s + 1)) * phi = 2 * w, (3 * l0 * 2 ^ s) * phi) using h5;
+};
+
+proof examples.grh_2026_scales.log_x_to_b_chain (lx: Nat) (lx1: Nat) (lb: Nat) (m1: Nat) (m2: Nat)
+    [h1: lx1 = m1 * lx]
+    [h2: lb = m2 * lx1]
+    |- lb = (m2 * m1) * lx := by {
+    calc {
+        lb = m2 * lx1 by { rw h2; };
+           = m2 * (m1 * lx) by { rw h1; };
+           = (m2 * m1) * lx by { rw <- mul_assoc; };
+    };
+};
+
+proof examples.grh_2026_scales.a_div_x1_lower_log (lx: Nat) (lx1: Nat) (lb: Nat) (u: Nat) (v: Nat)
+    [h1: lx1 = 1000 * lx + u]
+    [h2: lb = lx1 + v]
+    |- lx + lb = 1000 * lx + (lx + v + u) := by {
+    calc {
+        lx + lb = lx + (lx1 + v) by { rw h2; };
+                = lx + ((1000 * lx + u) + v) by { rw h1; };
+                = lx + (1000 * lx + (u + v)) by { rw add_assoc(1000 * lx, u, v); };
+                = (lx + 1000 * lx) + (u + v) by { rw <- add_assoc(lx, 1000 * lx, u + v); };
+                = (1000 * lx + lx) + (u + v) by { rw add_comm(lx, 1000 * lx); };
+                = 1000 * lx + (lx + (u + v)) by { rw add_assoc(1000 * lx, lx, u + v); };
+                = 1000 * lx + (lx + (v + u)) by { rw add_comm(u, v); };
+                = 1000 * lx + ((lx + v) + u) by { rw <- add_assoc(lx, v, u); };
+    };
+};
+
+proof examples.grh_2026_scales.a_div_x1_upper_log (lx: Nat) (lx1: Nat) (lb: Nat) (u: Nat)
+    [h1: lx1 = 1000 * lx + u]
+    |- (lx + lb) + 999 * lx + u = lb + lx1 := by {
+    have h1000: 999 + 1 = 1000 := by { exact add_one_eq_succ(999); };
+    calc {
+        (lx + lb) + 999 * lx + u = (lb + lx) + 999 * lx + u by { rw add_comm(lx, lb); };
+                                 = (lb + (lx + 999 * lx)) + u by { rw add_assoc(lb, lx, 999 * lx); };
+                                 = (lb + (999 * lx + lx)) + u by { rw add_comm(lx, 999 * lx); };
+                                 = (lb + (999 * lx + 1 * lx)) + u by { rw <- one_mul(lx); };
+                                 = (lb + (999 + 1) * lx) + u by { rw <- mul_add_right(999, 1, lx); };
+                                 = (lb + 1000 * lx) + u by { rw h1000; };
+                                 = lb + (1000 * lx + u) by { rw add_assoc(lb, 1000 * lx, u); };
+                                 = lb + lx1 by { rw <- h1; };
+    };
+};
+
+proof examples.grh_2026_scales.log_M_div_omega_lower_log (lM: Nat) (lb: Nat) (u: Nat) (w: Nat)
+    [hM: lM = 20 * lb + u]
+    |- lM + w = 20 * lb + (u + w) := by {
+    calc {
+        lM + w = (20 * lb + u) + w by { rw hM; };
+               = 20 * lb + (u + w) by { rw add_assoc; };
+    };
+};
+
+proof examples.grh_2026_scales.tower_deg_succ (l0: Nat) (s: Nat)
+    |- 3 * l0 * 2 ^ (s + 1) = 2 * (3 * l0 * 2 ^ s) := by {
+    calc {
+        3 * l0 * 2 ^ (s + 1) = 3 * l0 * 2 ^ succ(s) by { rw add_one_eq_succ; };
+                             = 3 * l0 * (2 ^ s * 2) by { rw pow_succ; };
+                             = 2 * (3 * l0 * 2 ^ s) by { nat_ring; };
+    };
+};
+
+proof examples.grh_2026_scales.card_places_total (ta: Nat) (phi: Nat) (ta2: Nat) [h: ta2 = 2 * ta]
+    |- ta2 * phi = 2 * (ta * phi) := by {
+    calc {
+        ta2 * phi = (2 * ta) * phi by { rw h; };
+                  = 2 * (ta * phi) by { rw mul_assoc; };
+    };
+};

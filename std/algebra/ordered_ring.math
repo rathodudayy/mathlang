@@ -1,0 +1,68 @@
+import "std/algebra/ordered_ring.mspec";
+
+@idea("Combine strict positivity 0 < 1 with ord_lt_imp_le.")
+proof std.algebra.ordered_ring.ord_zero_le_one |- 0 <= 1 := by {
+    step h01: 0 < 1 := by {
+        apply ord_zero_lt_one;
+    };
+    apply ord_lt_imp_le(0, 1) using h01;
+};
+
+@idea("Add a to both sides of 0 <= b and chain from 0 <= a.")
+proof std.algebra.ordered_ring.ord_add_nonneg (a: R) (b: R) [h1: 0 <= a] [h2: 0 <= b] |- 0 <= a + b := by {
+    linarith;
+};
+
+@idea("Both summands are strictly positive, so their sum is strictly positive.")
+proof std.algebra.ordered_ring.ord_pos_add_pos (a: R) (b: R) [h1: 0 < a] [h2: 0 < b] |- 0 < a + b := by {
+    linarith;
+};
+
+@idea("Weaken the second strict inequality to <= and apply ord_lt_trans_l.")
+proof std.algebra.ordered_ring.ord_lt_trans (a: R) (b: R) (c: R) [h1: a < b] [h2: b < c] |- a < c := by {
+    step hbc: b <= c := by {
+        apply ord_lt_imp_le(b, c) using h2;
+    };
+    apply ord_lt_trans_l(a, b, c) using h1, hbc;
+};
+
+@idea("Unfold a^2 to a * a and apply ord_sq_nonneg.")
+proof std.algebra.ordered_ring.ord_sq_pow_nonneg (a: R) |- 0 <= a ^ 2 := by {
+    ordered_ring;
+};
+
+@idea("Since x^2 >= 0 and 1 > 0, their sum is strictly positive.")
+proof std.algebra.ordered_ring.ord_sq_add_one_pos (x: R) |- 0 < x ^ 2 + 1 := by {
+    ordered_ring;
+};
+
+@idea("Rewrite difference as (a - b)^2 >= 0.")
+proof std.algebra.ordered_ring.ord_am_gm (a: R) (b: R) |- 2 * a * b <= a ^ 2 + b ^ 2 := by {
+    ordered_ring;
+};
+
+@idea("Lagrange identity reduces difference to (a * d - b * c)^2 >= 0.")
+proof std.algebra.ordered_ring.ord_cauchy_schwarz_2 (a: R) (b: R) (c: R) (d: R)
+    |- (a * c + b * d) ^ 2 <= (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) := by {
+    ordered_ring;
+};
+
+@idea("Doubled cyclic inequality decomposes as (a - b)^2 + (b - c)^2 + (c - a)^2 >= 0.")
+proof std.algebra.ordered_ring.ord_cyc_sq_3_doubled (a: R) (b: R) (c: R)
+    |- 2 * (a * b + b * c + c * a) <= 2 * (a ^ 2 + b ^ 2 + c ^ 2) := by {
+    ordered_ring;
+};
+
+@idea("Combine h1 + 2 * h2 via Farkas linear combination.")
+proof std.algebra.ordered_ring.ord_lin_combo_example (x: R) (y: R) (z: R)
+    [h1: x <= 2 * y + 1] [h2: y <= z - 3]
+    |- x <= 2 * z - 5 := by {
+    linarith;
+};
+
+@idea("Strict inequality follows from adding h1 and h2.")
+proof std.algebra.ordered_ring.ord_lin_strict_example (x: R) (y: R)
+    [h1: x < y] [h2: y <= x + 5]
+    |- 0 < 5 := by {
+    linarith;
+};

@@ -1,0 +1,568 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "cantor_even_ex_even",
+  "idea": "",
+  "statement": "is_even(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)))",
+  "spec_hash": "39601d425b006af7179a91ab4c51e2b66de39e788a0ee12ed6a04855b4cd3d82",
+  "theorem_hash": "0aaa5bd0d02104cb494d6422549c4f7c60d0a44b60fbb65cf379d8d9354bddfc",
+  "proof_hash": "e624c378db0f1bf82c76b8e29e06b1c8118821e7cc0dda02242ca751b3766fcd",
+  "byte_size": 671,
+  "raw_bytes": 1592,
+  "ops_bytes": 270,
+  "compression_pct": 57.8,
+  "direct_axioms": [
+    {
+      "name": "sb_eq_intro",
+      "hash": "1f780801f69d2b8a0de8914012e283a2f00ab02a6c0ec553202bf529cbd9dea9"
+    },
+    {
+      "name": "sb_var",
+      "hash": "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119"
+    },
+    {
+      "name": "ex_intro",
+      "hash": "a84090137a42150481a3a4c8ee3734e93d3def703fadc1c9663698c9568a7445"
+    },
+    {
+      "name": "eq_trans",
+      "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728"
+    },
+    {
+      "name": "sb_const",
+      "hash": "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f"
+    },
+    {
+      "name": "eq_cong_mul",
+      "hash": "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3"
+    },
+    {
+      "name": "sb_mul",
+      "hash": "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+    }
+  ],
+  "direct_deps": [
+    {
+      "name": "cantor_even_even_sum",
+      "hash": "b0dab919ee6eeb430767f66172fe420fbd7c93e1a19b63d4c1edd3cf27087175"
+    }
+  ],
+  "definitions": [
+    {
+      "name": "is_even",
+      "idea": ""
+    }
+  ],
+  "metrics": {
+    "milestone_count": 8,
+    "idea_count": 0,
+    "max_depth": 3,
+    "max_unmilestoned_bytes": 67,
+    "max_unmilestoned_raw_bytes": 184,
+    "max_unmilestoned_ops": 38,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "tactic",
+      "name": "is_even",
+      "idea": "",
+      "statement": "is_even(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)))",
+      "tactic": "unfold is_even",
+      "line": 39,
+      "depth": 0,
+      "byte_size": 2,
+      "raw_bytes": 2,
+      "op_count": 1,
+      "children": []
+    },
+    {
+      "kind": "have",
+      "name": "h1",
+      "idea": "",
+      "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y))), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)))",
+      "tactic": "apply sb_const",
+      "line": 40,
+      "depth": 0,
+      "byte_size": 68,
+      "raw_bytes": 69,
+      "op_count": 39,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "sb_const",
+          "idea": "",
+          "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y))), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)))",
+          "tactic": "apply sb_const",
+          "line": 41,
+          "depth": 1,
+          "byte_size": 67,
+          "raw_bytes": 68,
+          "op_count": 38,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h2",
+      "idea": "",
+      "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)), mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y)))",
+      "tactic": "calc (3 steps)",
+      "line": 43,
+      "depth": 0,
+      "byte_size": 121,
+      "raw_bytes": 563,
+      "op_count": 64,
+      "children": [
+        {
+          "kind": "calc",
+          "name": "",
+          "idea": "",
+          "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)), mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y)))",
+          "tactic": "calc (3 steps)",
+          "line": 44,
+          "depth": 1,
+          "byte_size": 120,
+          "raw_bytes": 562,
+          "op_count": 63,
+          "children": [
+            {
+              "kind": "calc_step",
+              "name": "step_1",
+              "idea": "",
+              "statement": "sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)) = mul(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), succ(succ(zero))), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k))",
+              "tactic": "rw sb_mul",
+              "line": 45,
+              "depth": 2,
+              "byte_size": 10,
+              "raw_bytes": 36,
+              "op_count": 5,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "sb_mul",
+                  "idea": "",
+                  "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)), mul(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), succ(succ(zero))), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k)))",
+                  "tactic": "rw sb_mul",
+                  "line": 46,
+                  "depth": 3,
+                  "byte_size": 10,
+                  "raw_bytes": 36,
+                  "op_count": 5,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "calc_step",
+              "name": "step_2",
+              "idea": "",
+              "statement": "mul(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), succ(succ(zero))), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k)) = mul(succ(succ(zero)), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k))",
+              "tactic": "rw sb_const",
+              "line": 47,
+              "depth": 2,
+              "byte_size": 75,
+              "raw_bytes": 312,
+              "op_count": 40,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "sb_const",
+                  "idea": "",
+                  "statement": "eq(mul(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), succ(succ(zero))), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k)), mul(succ(succ(zero)), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k)))",
+                  "tactic": "rw sb_const",
+                  "line": 47,
+                  "depth": 3,
+                  "byte_size": 40,
+                  "raw_bytes": 168,
+                  "op_count": 21,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "calc_step",
+              "name": "step_3",
+              "idea": "",
+              "statement": "mul(succ(succ(zero)), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k)) = mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y))",
+              "tactic": "rw sb_var",
+              "line": 48,
+              "depth": 2,
+              "byte_size": 35,
+              "raw_bytes": 214,
+              "op_count": 18,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "sb_var",
+                  "idea": "",
+                  "statement": "eq(mul(succ(succ(zero)), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k)), mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y)))",
+                  "tactic": "rw sb_var",
+                  "line": 48,
+                  "depth": 3,
+                  "byte_size": 20,
+                  "raw_bytes": 104,
+                  "op_count": 10,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h3",
+      "idea": "",
+      "statement": "eq(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)), mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y)))",
+      "tactic": "apply cantor_even_even_sum",
+      "line": 51,
+      "depth": 0,
+      "byte_size": 7,
+      "raw_bytes": 7,
+      "op_count": 4,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "cantor_even_even_sum",
+          "idea": "",
+          "statement": "eq(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)), mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y)))",
+          "tactic": "apply cantor_even_even_sum",
+          "line": 52,
+          "depth": 1,
+          "byte_size": 6,
+          "raw_bytes": 6,
+          "op_count": 3,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h4",
+      "idea": "",
+      "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y))), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)))",
+      "tactic": "trans; ... (6 tactics)",
+      "line": 54,
+      "depth": 0,
+      "byte_size": 35,
+      "raw_bytes": 339,
+      "op_count": 18,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "",
+          "idea": "",
+          "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y))), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)))",
+          "tactic": "trans",
+          "line": 55,
+          "depth": 1,
+          "byte_size": 34,
+          "raw_bytes": 338,
+          "op_count": 17,
+          "children": [
+            {
+              "kind": "tactic",
+              "name": "",
+              "idea": "",
+              "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y))), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)))",
+              "tactic": "exact",
+              "line": 56,
+              "depth": 2,
+              "byte_size": 2,
+              "raw_bytes": 2,
+              "op_count": 1,
+              "children": []
+            },
+            {
+              "kind": "tactic",
+              "name": "",
+              "idea": "",
+              "statement": "eq(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)))",
+              "tactic": "trans",
+              "line": 57,
+              "depth": 2,
+              "byte_size": 18,
+              "raw_bytes": 188,
+              "op_count": 9,
+              "children": [
+                {
+                  "kind": "tactic",
+                  "name": "",
+                  "idea": "",
+                  "statement": "eq(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)), mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y)))",
+                  "tactic": "exact",
+                  "line": 58,
+                  "depth": 3,
+                  "byte_size": 2,
+                  "raw_bytes": 2,
+                  "op_count": 1,
+                  "children": []
+                },
+                {
+                  "kind": "tactic",
+                  "name": "",
+                  "idea": "",
+                  "statement": "eq(mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y)), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)))",
+                  "tactic": "symm",
+                  "line": 59,
+                  "depth": 3,
+                  "byte_size": 0,
+                  "raw_bytes": 0,
+                  "op_count": 0,
+                  "children": []
+                },
+                {
+                  "kind": "tactic",
+                  "name": "",
+                  "idea": "",
+                  "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)), mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y)))",
+                  "tactic": "exact",
+                  "line": 60,
+                  "depth": 3,
+                  "byte_size": 2,
+                  "raw_bytes": 2,
+                  "op_count": 1,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "h5",
+      "idea": "",
+      "statement": "sb_prop(add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k, eq(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)), mul(succ(succ(zero)), k)))",
+      "tactic": "apply sb_eq_intro",
+      "line": 62,
+      "depth": 0,
+      "byte_size": 13,
+      "raw_bytes": 81,
+      "op_count": 7,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "sb_eq_intro",
+          "idea": "",
+          "statement": "sb_prop(add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k, eq(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)), mul(succ(succ(zero)), k)))",
+          "tactic": "apply sb_eq_intro",
+          "line": 63,
+          "depth": 1,
+          "byte_size": 12,
+          "raw_bytes": 80,
+          "op_count": 6,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "tactic",
+      "name": "ex_intro",
+      "idea": "",
+      "statement": "exists_nat(k, eq(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)), mul(succ(succ(zero)), k)))",
+      "tactic": "apply ex_intro",
+      "line": 65,
+      "depth": 0,
+      "byte_size": 14,
+      "raw_bytes": 82,
+      "op_count": 7,
+      "children": []
+    }
+  ],
+  "step_gas_used": 1886,
+  "transitive_axioms": [
+    "13f38866348f81e179157a0ee3b6b1c882bef7276fe03db420d8f913cfd2dc66",
+    "1b47ed6db287fa4bfff064dfe1563da0dc20fac26a9717650622a5eff837f5d5",
+    "1f780801f69d2b8a0de8914012e283a2f00ab02a6c0ec553202bf529cbd9dea9",
+    "265938fb638494ff14c43c56ae3e903b7318c1254d736fe9f60778149b492327",
+    "28748c314b57677cc7d9b644cd6d685de7b84ce583561e50086c36daee3ca930",
+    "6b0e8ac4b85c79902d9e1887c836ec194a416b762f768715d60af508f4cb4f8c",
+    "6bdaf2d212b99724edeaed9a068ee3415871aa2756f67d0ad2dd77c22b91f0b6",
+    "7102c8df78aafee9caabcb93562ccb779e9f61d3f72f109db161264efd08e9ef",
+    "772ff71b791227ffe702e625eac06860159cf40592051c9bd61e623115d0a3fb",
+    "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119",
+    "8b49858f045a641804cd62c4fda55f8dc09a922d2e42e22220a2a1bdaac131f2",
+    "9bc1777ef8d485285d014405fe7fc26df3a3857e48695173bc4835756b47b84e",
+    "a84090137a42150481a3a4c8ee3734e93d3def703fadc1c9663698c9568a7445",
+    "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8",
+    "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728",
+    "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f",
+    "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3",
+    "cc4370b169829e7d43f64b571a348d57526ada7b6b856cf9414f0e98d7029e9f",
+    "cf0fc6da8eb1aee9c9f49cd4937b5c56a6797c6514dbd82d589bfbe4f390ee53",
+    "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001",
+    "e3a60f09dbcface2bcdcc0f32e55ca6680c1641241d1697661abed44b51fd6db",
+    "fc0613006e066eb49d89e343140b1b1b916a88e57ba3c22ced2b98e7d06c64a1",
+    "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+  ],
+  "trust_tier": "CANONICAL (PEANO)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "examples/zf_157_core.math",
+  "semantic_surface": {
+    "target_statement": "is_even(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)))",
+    "trust_tier": "CANONICAL (PEANO)",
+    "axioms": [
+      {
+        "name": "sb_eq_intro",
+        "hash": "1f780801f69d2b8a0de8914012e283a2f00ab02a6c0ec553202bf529cbd9dea9"
+      },
+      {
+        "name": "sb_var",
+        "hash": "77c6753449322471b2e4f02282661b34461fde742d6c315ec9385a4d50f02119"
+      },
+      {
+        "name": "ex_intro",
+        "hash": "a84090137a42150481a3a4c8ee3734e93d3def703fadc1c9663698c9568a7445"
+      },
+      {
+        "name": "eq_trans",
+        "hash": "acd8f2236f022f00cf1bf846081fafaf1661c3d1cc7ef40665160c49fc4418c8"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "b794784c6002d4c508e7c620c6f99d65d05f32f0fc1c84de96800e3d6f6f2728"
+      },
+      {
+        "name": "sb_const",
+        "hash": "ba99658d877df6a31ca2868131988a20078f3c0d89b89f81a309863fa538d45f"
+      },
+      {
+        "name": "eq_cong_mul",
+        "hash": "c2498cb0d4f16ad7382e51de6c5f4d1ffe7694ecbe82db819b52026ec1ae87b3"
+      },
+      {
+        "name": "sb_mul",
+        "hash": "df20d5dde228a977f9d37ade0dfceac69a6b72b2df84ced7608ba46d94227001"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "fe361a27e4c1266f63c7b7f463f6e004b39ebda195f2414893c6fb6b6cbfa8e6"
+      }
+    ],
+    "definitions": [
+      {
+        "name": "is_even",
+        "idea": ""
+      }
+    ],
+    "statement_dependencies": [
+      {
+        "name": "cantor_even_even_sum",
+        "hash": "b0dab919ee6eeb430767f66172fe420fbd7c93e1a19b63d4c1edd3cf27087175"
+      }
+    ]
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 1886,
+    "mpb_bytes": 671,
+    "raw_bytes": 1592,
+    "compression_pct": 57.8,
+    "hidden_internal_deps": [
+      "cantor_even_even_sum"
+    ],
+    "internal_steps_collapsed": 1875,
+    "review_cone_reduction_pct": 99.4
+  },
+  "spine_chunks": [
+    {
+      "id": "h1",
+      "kind": "have",
+      "name": "h1",
+      "idea": "",
+      "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y))), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)))",
+      "tactic": "apply sb_const",
+      "line": 40,
+      "byte_size": 68,
+      "raw_bytes": 69,
+      "kernel_step_count": 39,
+      "chunk_theorem_hash": "6b9c8335b04cf9490429974cd182e6416189933a25fb8a1502e06d7770fed6ea"
+    },
+    {
+      "id": "h2",
+      "kind": "have",
+      "name": "h2",
+      "idea": "",
+      "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)), mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y)))",
+      "tactic": "calc (3 steps)",
+      "line": 43,
+      "byte_size": 121,
+      "raw_bytes": 563,
+      "kernel_step_count": 64,
+      "chunk_theorem_hash": "db80a68f31fb23ecf9f009702f404fa5c29a89b3533d5c102376c066cd5d51eb"
+    },
+    {
+      "id": "h3",
+      "kind": "have",
+      "name": "h3",
+      "idea": "",
+      "statement": "eq(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)), mul(succ(succ(zero)), add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y)))",
+      "tactic": "apply cantor_even_even_sum",
+      "line": 51,
+      "byte_size": 7,
+      "raw_bytes": 7,
+      "kernel_step_count": 4,
+      "chunk_theorem_hash": "8680cc5b4412667b75683e190a0a90bd8f9fbeab2387b07315d56af91c886909"
+    },
+    {
+      "id": "h4",
+      "kind": "have",
+      "name": "h4",
+      "idea": "",
+      "statement": "eq(sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y))), sb_nat(k, add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), mul(succ(succ(zero)), k)))",
+      "tactic": "trans; ... (6 tactics)",
+      "line": 54,
+      "byte_size": 35,
+      "raw_bytes": 339,
+      "kernel_step_count": 18,
+      "chunk_theorem_hash": "8d72dee4dbd23cdebc02f2dcabd4cb891a60f306d8b78ffab22d84465129bddd"
+    },
+    {
+      "id": "h5",
+      "kind": "have",
+      "name": "h5",
+      "idea": "",
+      "statement": "sb_prop(add(mul(q, add(mul(succ(succ(zero)), q), succ(zero))), y), k, eq(add(mul(mul(succ(succ(zero)), q), add(mul(succ(succ(zero)), q), succ(zero))), mul(succ(succ(zero)), y)), mul(succ(succ(zero)), k)))",
+      "tactic": "apply sb_eq_intro",
+      "line": 62,
+      "byte_size": 13,
+      "raw_bytes": 81,
+      "kernel_step_count": 7,
+      "chunk_theorem_hash": "4967f94fff2085c35761691255a0c833ca8a1f58d7abe0781455a622039b7140"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 40,
+    "max_chunk_bytes": 75,
+    "missing_idea_count": 6,
+    "chunk_count": 5,
+    "max_dep_fanout": 10,
+    "review_cone_reduction_pct": 99.4,
+    "reasons": [
+      "missing top-level @idea explanation",
+      "one or more named step milestones lack an @idea explanation"
+    ]
+  },
+  "spine_hash": "d8bdae9c2730d76488921d08da4d63358d544a990e8e276f82e8deef18f60cf5",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

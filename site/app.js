@@ -11,6 +11,7 @@
   const views = {
     verifier: { el: document.getElementById('view-verifier'), h1: document.getElementById('verifier-h1'), title: 'MathLang | Browser WASM Verifier & Playground' },
     visuals: { el: document.getElementById('view-visuals'), h1: document.getElementById('visuals-h1'), title: 'Visual Proofs | MathLang' },
+    audit: { el: document.getElementById('view-audit'), h1: document.getElementById('audit-h1'), title: 'Audit & Proof Spines | MathLang' },
     playground: { el: document.getElementById('view-playground'), h1: document.getElementById('playground-h1'), title: 'Playground | MathLang' },
     guide: { el: document.getElementById('view-guide'), h1: document.getElementById('guide-h1'), title: 'Guide | MathLang' },
   };
@@ -344,6 +345,7 @@
     'GPS': 'Discrete geometric prime-spacing identities (gnomons and pronic midpoints).',
     'Number Theory': 'Fundamental divisibility and pronic number identities in Peano arithmetic.',
     'Ring Identities': 'Classic polynomial identities over any commutative ring.',
+    'Ordered Ring & Field': 'Certified inequalities, exact Farkas linear arithmetic, SOS squares, and cleared-denominator rational proofs (linarith;, ordered_ring;, field_simp;).',
     'Peano': 'Core addition and multiplication laws proved from Peano induction.',
     'Core': 'Minimal Hilbert-style propositional logic theorems.',
     'Countermodels': 'Finite magma witness tables proving algebraic axioms are independent.',
@@ -369,7 +371,227 @@
 
   window.MathLangTrust = { classify: classifyTrust };
 
-  function showReceipt(container, title, r, entry) {
+  function resolveReviewFromLock(r, spineObj, lockObj, entry) {
+    if (entry && entry.kind === 'empirical') {
+      return { state: 'EMPIRICAL', label: 'EMPIRICAL (NOT A PROOF)', cls: 'badge-warn', demoted_from: '', mismatch_fields: [], reviewer: '', note: '' };
+    }
+    const base = {
+      state: 'MACHINE_PROVED_UNREAD',
+      label: 'MACHINE-PROVED (UNREAD)',
+      cls: 'badge-neutral',
+      demoted_from: '',
+      mismatch_fields: [],
+      reviewer: '',
+      reviewed_at: '',
+      note: '',
+    };
+    const thmName = (spineObj && spineObj.theorem_name) || (entry && entry.name) || '';
+    if (lockObj && lockObj.entries && typeof lockObj.entries === 'object') {
+      const re = lockObj.entries[r.theorem_hash];
+      if (re && re.state === 'HUMAN_REVIEWED') {
+        const mm = [];
+        if (re.spec_hash !== r.spec_hash) mm.push('spec_hash');
+        if (re.theorem_hash !== r.theorem_hash) mm.push('theorem_hash');
+        if (re.proof_hash !== r.proof_hash) mm.push('proof_hash');
+        if (mm.length === 0) {
+          return {
+            state: 'HUMAN_REVIEWED',
+            label: 'HUMAN-REVIEWED',
+            cls: 'badge-accept',
+            demoted_from: '',
+            mismatch_fields: [],
+            reviewer: re.reviewer || '',
+            reviewed_at: re.reviewed_at || '',
+            note: re.note || '',
+          };
+        }
+        return { ...base, label: 'MACHINE-PROVED (DEMOTED)', cls: 'badge-warn', demoted_from: 'HUMAN_REVIEWED', mismatch_fields: mm, reviewer: re.reviewer || '' };
+      }
+      if (thmName) {
+        for (const k of Object.keys(lockObj.entries)) {
+          const e2 = lockObj.entries[k];
+          if (e2 && e2.state === 'HUMAN_REVIEWED' && e2.theorem_name === thmName) {
+            return { ...base, label: 'MACHINE-PROVED (DEMOTED)', cls: 'badge-warn', demoted_from: 'HUMAN_REVIEWED', mismatch_fields: ['theorem_hash'], reviewer: e2.reviewer || '' };
+          }
+        }
+      }
+      return base;
+    }
+    if (spineObj && spineObj.review_state === 'HUMAN_REVIEWED') {
+      if (spineObj.spec_hash === r.spec_hash && spineObj.theorem_hash === r.theorem_hash && spineObj.proof_hash === r.proof_hash) {
+        return {
+          state: 'HUMAN_REVIEWED',
+          label: 'HUMAN-REVIEWED',
+          cls: 'badge-accept',
+          demoted_from: '',
+          mismatch_fields: [],
+          reviewer: spineObj.reviewer || '',
+          reviewed_at: spineObj.reviewed_at || '',
+          note: spineObj.review_note || '',
+        };
+      }
+    }
+    if (spineObj && spineObj.demoted_from === 'HUMAN_REVIEWED') {
+      return { ...base, label: 'MACHINE-PROVED (DEMOTED)', cls: 'badge-warn', demoted_from: 'HUMAN_REVIEWED', mismatch_fields: spineObj.mismatch_fields || [] };
+    }
+    return base;
+  }
+
+  function buildSpineNodeEl(node, totalOpBytes) {
+    const hasBody = Boolean(node.idea || node.statement || (Array.isArray(node.children) && node.children.length > 0));
+    const byteTxt = node.byte_size.toLocaleString() + ' B' +
+      (totalOpBytes > 0 ? ' (' + Math.round((node.byte_size / totalOpBytes) * 100) + '%)' : '');
+    if (!hasBody) {
+      const leaf = mk('div', 'spine-node spine-node-leaf', '');
+      leaf.appendChild(mk('span', 'spine-node-kind', node.kind || 'tactic'));
+      leaf.appendChild(mk('span', 'spine-node-name', node.name || node.tactic || 'step'));
+      leaf.appendChild(mk('span', 'spine-node-bytes mono', byteTxt));
+      return leaf;
+    }
+    const det = mk('details', 'spine-node', '');
+    if (node.kind === 'step' || node.kind === 'have' || node.kind === 'calc') det.open = true;
+    const sum = mk('summary', 'spine-node-summary', '');
+    sum.appendChild(mk('span', 'spine-node-kind', node.kind || 'step'));
+    sum.appendChild(mk('span', 'spine-node-name', node.name || node.tactic || 'step'));
+    if (node.tactic && node.name) sum.appendChild(mk('span', 'muted small mono', '[' + node.tactic + ']'));
+    sum.appendChild(mk('span', 'spine-node-bytes mono', byteTxt));
+    det.appendChild(sum);
+
+    const body = mk('div', 'spine-node-body', '');
+    if (node.idea) body.appendChild(mk('div', 'spine-node-idea', node.idea));
+    if (node.statement) body.appendChild(mk('div', 'spine-stmt-box', node.statement));
+    if (node.line > 0) body.appendChild(mk('div', 'muted small mono', 'line ' + node.line + ' | raw ' + (node.raw_bytes || 0).toLocaleString() + ' B | ops ' + (node.op_count || 0).toLocaleString()));
+    if (Array.isArray(node.children) && node.children.length > 0) {
+      const chWrap = mk('div', 'spine-node-children', '');
+      for (const ch of node.children) chWrap.appendChild(buildSpineNodeEl(ch, totalOpBytes));
+      body.appendChild(chWrap);
+    }
+    det.appendChild(body);
+    return det;
+  }
+
+  function buildSpinePanel(spineObj, r, trust, rev) {
+    const wrap = mk('div', 'spine-wrap', '');
+    if (!spineObj) {
+      wrap.appendChild(mk('p', 'muted small',
+        'No compiled Proof Spine (.spine.json) attached to this certificate. Generate one locally with "math spine <file.math> --spec <file.mspec> -o proof.spine.json" and drop it alongside .mspb + .mpb.'));
+      return wrap;
+    }
+
+    const hashMatch = spineObj.spec_hash === r.spec_hash &&
+                      spineObj.theorem_hash === r.theorem_hash &&
+                      spineObj.proof_hash === r.proof_hash;
+    if (!hashMatch) {
+      wrap.appendChild(mk('div', 'spine-alert',
+        'WARNING: Attached .spine.json hashes do not match the live WASM-verified .mspb/.mpb certificate. Do not trust this prose overlay.'));
+    }
+
+    const metaRow = mk('div', 'spine-meta-row', '');
+    metaRow.appendChild(mk('span', 'badge ' + rev.cls, rev.label));
+    const m = spineObj.metrics || {};
+    const isRev = m.readability_status === 'REVIEWABLE';
+    metaRow.appendChild(mk('span', 'badge ' + (isRev ? 'badge-accept' : 'badge-warn'),
+      (isRev ? 'REVIEWABLE' : 'OPAQUE') + ' (max segment ' + (m.max_unmilestoned_bytes || 0).toLocaleString() + ' B)'));
+    metaRow.appendChild(mk('span', 'badge badge-neutral', (m.milestone_count || 0) + ' milestone(s)'));
+    metaRow.appendChild(mk('span', 'badge badge-neutral', (m.idea_count || 0) + ' @idea note(s)'));
+    wrap.appendChild(metaRow);
+
+    if (rev.demoted_from === 'HUMAN_REVIEWED') {
+      wrap.appendChild(mk('div', 'spine-alert',
+        'Auto-demoted from HUMAN_REVIEWED because ' + (rev.mismatch_fields || []).join(', ') + ' changed since last approval.'));
+    } else if (rev.state === 'HUMAN_REVIEWED' && rev.reviewer) {
+      wrap.appendChild(mk('p', 'muted small',
+        'Approved by ' + rev.reviewer + (rev.reviewed_at ? ' on ' + rev.reviewed_at : '') + (rev.note ? ' ("' + rev.note + '")' : '') + ' for this exact (spec, theorem, proof) hash triple.'));
+    }
+
+    if (Array.isArray(m.readability_reasons) && m.readability_reasons.length > 0) {
+      const rList = mk('ul', 'spine-reasons', '');
+      for (const reason of m.readability_reasons) rList.appendChild(mk('li', '', reason));
+      wrap.appendChild(rList);
+    }
+
+    if (spineObj.idea) wrap.appendChild(mk('div', 'spine-idea-card', spineObj.idea));
+    if (spineObj.statement) wrap.appendChild(mk('div', 'spine-stmt-box', spineObj.statement));
+
+    // Semantic surface: definitions and axioms
+    const surf = mk('div', 'spine-surface', '');
+    const defBox = mk('div', 'spine-surface-box', '');
+    defBox.appendChild(mk('div', 'spine-surface-title', 'Definitions Used'));
+    if (Array.isArray(spineObj.definitions) && spineObj.definitions.length > 0) {
+      const cl = mk('div', 'spine-chip-list', '');
+      for (const d of spineObj.definitions) {
+        const chip = mk('span', 'badge badge-neutral mono', d.name);
+        if (d.idea) chip.title = d.idea;
+        cl.appendChild(chip);
+      }
+      defBox.appendChild(cl);
+    } else {
+      defBox.appendChild(mk('span', 'muted small', 'None (primitive terms only)'));
+    }
+    surf.appendChild(defBox);
+
+    const axBox = mk('div', 'spine-surface-box', '');
+    axBox.appendChild(mk('div', 'spine-surface-title', 'Constitutional Root & Direct Axioms'));
+    const axRow = mk('div', 'spine-chip-list', '');
+    axRow.appendChild(mk('span', 'badge ' + trust.cls, trust.label));
+    if (Array.isArray(spineObj.direct_axioms)) {
+      for (const a of spineObj.direct_axioms) axRow.appendChild(mk('span', 'badge badge-neutral mono', a.name || a.hash.slice(0, 10)));
+    }
+    axBox.appendChild(axRow);
+    surf.appendChild(axBox);
+    wrap.appendChild(surf);
+
+    // Collapsible milestone tree with Expand/Collapse all toggle
+    const treeHead = mk('div', 'spine-tree-head', '');
+    treeHead.appendChild(mk('strong', 'small', 'Compiled Milestone Chain'));
+    const toggleAllBtn = mk('button', 'btn btn-sm', 'Expand all');
+    toggleAllBtn.type = 'button';
+    toggleAllBtn.setAttribute('aria-expanded', 'false');
+    treeHead.appendChild(toggleAllBtn);
+    wrap.appendChild(treeHead);
+
+    const tree = mk('div', 'spine-tree', '');
+    const totalOpBytes = spineObj.ops_bytes || r.byte_size || 0;
+    if (Array.isArray(spineObj.milestones) && spineObj.milestones.length > 0) {
+      for (const mn of spineObj.milestones) tree.appendChild(buildSpineNodeEl(mn, totalOpBytes));
+    } else {
+      tree.appendChild(mk('p', 'muted small', 'No milestone nodes recorded.'));
+    }
+    wrap.appendChild(tree);
+
+    const syncToggle = () => {
+      const items = tree.querySelectorAll('details.spine-node');
+      const allOpen = items.length > 0 && Array.prototype.every.call(items, d => d.open);
+      toggleAllBtn.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
+      toggleAllBtn.textContent = allOpen ? 'Collapse all' : 'Expand all';
+    };
+    toggleAllBtn.addEventListener('click', () => {
+      const expand = toggleAllBtn.getAttribute('aria-expanded') !== 'true';
+      for (const d of tree.querySelectorAll('details.spine-node')) d.open = expand;
+      syncToggle();
+    });
+    tree.addEventListener('toggle', syncToggle, { capture: true });
+    syncToggle();
+
+    // Collapsed low-level raw proof details behind the live 52 KB WASM check
+    const rawDet = mk('details', 'readable-details', '');
+    rawDet.appendChild(mk('summary', 'readable-summary', 'Low-Level Verified Certificate Details (collapsed behind WASM check)'));
+    const rawBody = mk('div', 'readable-body', '');
+    rawBody.appendChild(mk('pre', 'receipt-mono', [
+      'byte_size      : ' + r.byte_size.toLocaleString() + ' B (raw ' + (spineObj.raw_bytes || r.byte_size).toLocaleString() + ' B, ' + (spineObj.compression_pct || 0) + '% saved)',
+      'step_gas_used  : ' + r.step_gas_used.toLocaleString(),
+      'spec_hash      : ' + r.spec_hash,
+      'theorem_hash   : ' + r.theorem_hash,
+      'proof_hash     : ' + r.proof_hash,
+      'direct_deps    : ' + (Array.isArray(spineObj.direct_deps) ? spineObj.direct_deps.length : r.dependency_hashes.length),
+      'trans_axioms   : ' + (Array.isArray(spineObj.transitive_axioms) ? spineObj.transitive_axioms.length : r.axiom_hashes.length),
+    ].join('\n')));
+    rawDet.appendChild(rawBody);
+    wrap.appendChild(rawDet);
+    return wrap;
+  }
+
+  function showReceipt(container, title, r, entry, spineObj, lockObj) {
     container.hidden = false;
     container.textContent = '';
     const displayTitle = (entry && entry.title) ? entry.title : title;
@@ -384,21 +606,30 @@
     hdr.appendChild(badge);
     const trust = classifyTrust(r.axiom_hashes, entry);
     hdr.appendChild(mk('span', 'badge ' + trust.cls, trust.label));
+    const rev = resolveReviewFromLock(r, spineObj, lockObj, entry);
+    hdr.appendChild(mk('span', 'badge ' + rev.cls, rev.label));
     if (container !== activeReceipt) hdr.appendChild(mk('strong', '', '  ' + displayTitle));
     container.appendChild(hdr);
 
-    // 3-tab Proof Inspector (Human-Readable | MathLang Code | Cryptographic Receipt)
+    // 4-tab Proof Inspector (Proof Spine | Human-Readable | MathLang Code | Cryptographic Receipt)
     const tablist = mk('div', 'inspector-tabs', '');
     tablist.setAttribute('role', 'tablist');
     tablist.setAttribute('aria-label', 'Proof view');
 
     const tabs = [
+      { id: 'spine', label: 'Proof Spine' },
       { id: 'readable', label: 'Human-Readable Proof' },
       { id: 'code', label: 'MathLang Code' },
       { id: 'receipt', label: 'Cryptographic Receipt' },
     ];
+    const defaultTab = spineObj ? 'spine' : 'readable';
     const panels = {};
     const tabBtns = {};
+
+    const pSpine = mk('div', '', '');
+    pSpine.setAttribute('role', 'tabpanel');
+    pSpine.appendChild(buildSpinePanel(spineObj, r, trust, rev));
+    panels.spine = pSpine;
 
     const pReadable = mk('div', '', '');
     pReadable.setAttribute('role', 'tabpanel');
@@ -484,34 +715,45 @@
       for (const t of tabs) {
         const active = t.id === key;
         tabBtns[t.id].setAttribute('aria-selected', active ? 'true' : 'false');
-        panels[t.id].hidden = !active;
+        panels[t.id].hidden = active ? false : 'until-found';
+        if (active) panels[t.id].setAttribute('tabindex', '0');
+        else panels[t.id].removeAttribute('tabindex');
       }
     };
     for (const t of tabs) {
       const b = mk('button', 'inspector-tab', t.label);
       b.type = 'button';
       b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', t.id === 'readable' ? 'true' : 'false');
+      b.setAttribute('aria-selected', t.id === defaultTab ? 'true' : 'false');
       b.addEventListener('click', () => selectTab(t.id));
       tabBtns[t.id] = b;
+      panels[t.id].addEventListener('beforematch', () => selectTab(t.id));
       tablist.appendChild(b);
     }
     container.appendChild(tablist);
+    container.appendChild(pSpine);
     container.appendChild(pReadable);
     container.appendChild(pCode);
     container.appendChild(pReceipt);
+    selectTab(defaultTab);
   }
 
   async function verifyEntry(entry) {
-    const [spRes, mpRes] = await Promise.all([fetch('./' + entry.spec_file), fetch('./' + entry.proof_file)]);
-    if (!spRes.ok || !mpRes.ok) throw new Error('Failed to load bundle for ' + entry.name);
-    const [spBuf, mpBuf] = await Promise.all([spRes.arrayBuffer(), mpRes.arrayBuffer()]);
+    const reqs = [fetch('./' + entry.spec_file), fetch('./' + entry.proof_file)];
+    if (entry.spine_file) reqs.push(fetch('./' + entry.spine_file));
+    const res = await Promise.all(reqs);
+    if (!res[0].ok || !res[1].ok) throw new Error('Failed to load bundle for ' + entry.name);
+    const [spBuf, mpBuf] = await Promise.all([res[0].arrayBuffer(), res[1].arrayBuffer()]);
+    let spineObj = null;
+    if (res[2] && res[2].ok) {
+      try { spineObj = await res[2].json(); } catch {}
+    }
     const r = window.MathLangWasm.verifyBytes(new Uint8Array(spBuf), new Uint8Array(mpBuf));
     const ok = r.verdict === 'ACCEPT' && r.theorem_hash === entry.theorem_hash && r.proof_hash === entry.proof_hash;
-    verifiedState.set(entry.id, { ok, receipt: r });
+    verifiedState.set(entry.id, { ok, receipt: r, spine: spineObj });
     renderGallery();
     renderLeaderboard();
-    return { ok, receipt: r };
+    return { ok, receipt: r, spine: spineObj };
   }
 
   function renderFilters() {
@@ -548,6 +790,15 @@
         if (e.description) card.appendChild(mk('div', 'card-meta', e.description));
         else if (e.readable && e.readable.summary) card.appendChild(mk('div', 'card-meta', e.readable.summary));
         card.appendChild(mk('div', 'card-meta mono', e.byte_size.toLocaleString() + ' B | gas ' + e.step_gas_used.toLocaleString() + (e.compression_pct > 0 ? ' | -' + e.compression_pct + '% DAG' : '')));
+        if (e.review_state || e.readability_status) {
+          const badges = mk('div', 'spine-meta-row', '');
+          if (e.review_state === 'HUMAN_REVIEWED') badges.appendChild(mk('span', 'badge badge-accept', 'HUMAN-REVIEWED'));
+          else if (e.review_state === 'EMPIRICAL') badges.appendChild(mk('span', 'badge badge-warn', 'EMPIRICAL'));
+          else badges.appendChild(mk('span', 'badge badge-neutral', 'UNREAD'));
+          if (e.readability_status === 'OPAQUE') badges.appendChild(mk('span', 'badge badge-warn', 'OPAQUE'));
+          else if (e.readability_status === 'REVIEWABLE') badges.appendChild(mk('span', 'badge badge-accept', 'REVIEWABLE'));
+          card.appendChild(badges);
+        }
         const foot = mk('div', 'card-foot');
         const st = verifiedState.get(e.id);
         if (st) {
@@ -565,7 +816,7 @@
           btn.disabled = true;
           try {
             const out = await verifyEntry(e);
-            showReceipt(activeReceipt, e.title || e.name, out.receipt, e);
+            showReceipt(activeReceipt, e.title || e.name, out.receipt, e, out.spine, null);
             if (proofDialog && !proofDialog.open) proofDialog.showModal();
           } catch (err) {
             activeReceipt.textContent = 'Error: ' + (err && err.message ? err.message : String(err));
@@ -607,16 +858,25 @@
     const files = Array.from(fileList || []);
     const specF = files.find(f => f.name.endsWith('.mspb'));
     const mpbF = files.find(f => f.name.endsWith('.mpb'));
+    const spineF = files.find(f => f.name.endsWith('.spine.json'));
+    const lockF = files.find(f => f.name === 'reviews.lock.json' || f.name.endsWith('.lock.json'));
     if (!specF || !mpbF) {
       dropResult.hidden = false;
-      dropResult.textContent = 'Please provide both a .mspb spec file and a .mpb proof file.';
+      dropResult.textContent = 'Please provide both a .mspb spec file and a .mpb proof file (optional: .spine.json, reviews.lock.json).';
       return;
     }
-    dropLabel.textContent = 'Selected: ' + specF.name + ' + ' + mpbF.name;
+    const labelParts = [specF.name, mpbF.name];
+    if (spineF) labelParts.push(spineF.name);
+    if (lockF) labelParts.push(lockF.name);
+    dropLabel.textContent = 'Selected: ' + labelParts.join(' + ');
     try {
       const [sb, mb] = await Promise.all([specF.arrayBuffer(), mpbF.arrayBuffer()]);
+      let spineObj = null;
+      let lockObj = null;
+      if (spineF) spineObj = JSON.parse(await spineF.text());
+      if (lockF) lockObj = JSON.parse(await lockF.text());
       const r = window.MathLangWasm.verifyBytes(new Uint8Array(sb), new Uint8Array(mb));
-      showReceipt(dropResult, mpbF.name, r);
+      showReceipt(dropResult, mpbF.name, r, null, spineObj, lockObj);
     } catch (err) {
       dropResult.hidden = false;
       dropResult.textContent = 'Verification error: ' + (err && err.message ? err.message : String(err));
@@ -691,6 +951,9 @@
       renderLeaderboard();
       if (window.MathLangVisuals && typeof window.MathLangVisuals.init === 'function') {
         window.MathLangVisuals.init(indexData);
+      }
+      if (window.MathLangAudit && typeof window.MathLangAudit.init === 'function') {
+        window.MathLangAudit.init(indexData);
       }
       btnVerifyAll.disabled = false;
       btnVerifyPaste.disabled = false;

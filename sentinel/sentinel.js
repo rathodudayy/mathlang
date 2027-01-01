@@ -19,6 +19,7 @@ const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 
 const STRICT = process.argv.includes('--strict');
+const READABILITY_ONLY = process.argv.includes('--readability');
 const ROOT = path.resolve(__dirname, '..');
 const POLICY = JSON.parse(fs.readFileSync(path.join(__dirname, 'policy.lock.json'), 'utf8'));
 const MATH_BIN = path.join(ROOT, 'compiler', 'build', process.platform === 'win32' ? 'math.exe' : 'math');
@@ -384,6 +385,80 @@ function seededIndices(count, pick, seed) {
   return [...chosen].sort((a, b) => a - b);
 }
 
+function runCheck10(status, failures, wv) {
+  console.log('\n[CHECK 10] Readability Gate, Mechanical MPB Decoder & Review Lock');
+  let c10Ok = true;
+  const { evaluateReadability, computeSpineHash, classifyAuditGrade } = require('./readability_gate');
+  const { decodeBundle } = require(path.join(ROOT, 'site', 'mpb_decoder.js'));
+  const siteDir = path.join(ROOT, 'site');
+  const sidx = JSON.parse(fs.readFileSync(path.join(siteDir, 'index.json'), 'utf8'));
+  const rlockPath = path.join(ROOT, 'reviews.lock.json');
+  const rlock = fs.existsSync(rlockPath) ? JSON.parse(fs.readFileSync(rlockPath, 'utf8')) : { schema_version: 1, entries: {} };
+
+  let decOk = 0;
+  for (const e of sidx.entries) {
+    try {
+      const d = decodeBundle(fs.readFileSync(path.join(siteDir, e.spec_file)), fs.readFileSync(path.join(siteDir, e.proof_file)));
+      if (!d.spec_hash_match || !d.theorem_hash_match || d.spec_hash !== e.spec_hash || d.theorem_hash !== e.theorem_hash || d.proof_hash !== e.proof_hash) {
+        c10Ok = false; failures.push(`Check 10: mpb_decoder hash mismatch on ${e.id}`);
+      } else decOk++;
+    } catch (err) {
+      c10Ok = false; failures.push(`Check 10: mpb_decoder error on ${e.id}: ${err.message}`);
+    }
+  }
+  console.log(`  [${decOk === sidx.entries.length ? 'OK' : 'FAIL'}] Mechanical mpb_decoder: ${decOk}/${sidx.entries.length} site bundles decoded (0 errors)`);
+
+  const spineEntries = sidx.entries.filter(e => e.domain === 'Readable Spines');
+  let spinesOk = 0;
+  for (const e of spineEntries) {
+    const sp = JSON.parse(fs.readFileSync(path.join(siteDir, e.spine_file), 'utf8'));
+    const rd = evaluateReadability(sp);
+    const le = rlock.entries && rlock.entries[e.theorem_hash];
+    const liveHashes = { spec_hash: e.spec_hash, theorem_hash: e.theorem_hash, proof_hash: e.proof_hash, spine_hash: computeSpineHash(sp) };
+    const gr = classifyAuditGrade({ isEmpirical: false, wasmAccepted: true, readabilityPass: rd.gate_pass, lockEntry: le, liveHashes });
+    if (!rd.gate_pass || gr.grade !== 'HUMAN-REVIEWED' || !le || le.self_audit !== true) {
+      c10Ok = false; failures.push(`Check 10: flagship spine ${e.id} failed (pass=${rd.gate_pass}, grade=${gr.grade}, reasons=${rd.reasons.join('; ')})`);
+    } else spinesOk++;
+  }
+  console.log(`  [${spinesOk === 4 && spineEntries.length === 4 ? 'OK' : 'FAIL'}] Flagship readable spines: ${spinesOk}/${spineEntries.length} PASS + HUMAN-REVIEWED (self-audit)`);
+  if (spineEntries.length !== 4) { c10Ok = false; failures.push(`Check 10: expected 4 flagship spines, found ${spineEntries.length}`); }
+
+  const opEntry = sidx.entries.find(e => e.id === 'anti-slop_fixture_opaque_lagrange_3sq');
+  let opOk = false;
+  if (opEntry && opEntry.spine_file) {
+    const opSp = JSON.parse(fs.readFileSync(path.join(siteDir, opEntry.spine_file), 'utf8'));
+    const opRd = evaluateReadability(opSp);
+    const opGr = classifyAuditGrade({ isEmpirical: false, wasmAccepted: true, readabilityPass: opRd.gate_pass, lockEntry: null, liveHashes: opEntry });
+    opOk = !opRd.gate_pass && opGr.grade === 'MACHINE-PROVED (OPAQUE)';
+  }
+  console.log(`  [${opOk ? 'OK' : 'FAIL'}] Anti-slop fixture (opaque_lagrange_3sq): flagged MACHINE-PROVED (OPAQUE)`);
+  if (!opOk) { c10Ok = false; failures.push('Check 10: opaque_lagrange_3sq was not flagged MACHINE-PROVED (OPAQUE)'); }
+
+  let revIdeaOk = false;
+  let revMpbOk = false;
+  if (spineEntries.length > 0) {
+    const e0 = spineEntries[0];
+    const sp0 = JSON.parse(fs.readFileSync(path.join(siteDir, e0.spine_file), 'utf8'));
+    const le0 = rlock.entries && rlock.entries[e0.theorem_hash];
+    const drifted = Object.assign({}, sp0, { idea: sp0.idea + '!' });
+    const grDrift = classifyAuditGrade({
+      isEmpirical: false, wasmAccepted: true, readabilityPass: evaluateReadability(drifted).gate_pass,
+      lockEntry: le0,
+      liveHashes: { spec_hash: e0.spec_hash, theorem_hash: e0.theorem_hash, proof_hash: e0.proof_hash, spine_hash: computeSpineHash(drifted) },
+    });
+    revIdeaOk = grDrift.grade === 'MACHINE-PROVED (UNREAD)' && (grDrift.mismatch_fields || []).includes('spine_hash');
+
+    const rawSpec = fs.readFileSync(path.join(siteDir, e0.spec_file));
+    const rawMpb = Buffer.from(fs.readFileSync(path.join(siteDir, e0.proof_file)));
+    rawMpb[Math.floor(rawMpb.length / 2)] ^= 0x01;
+    const wasmFlip = wv.verifyBytes(rawSpec, rawMpb);
+    revMpbOk = wasmFlip.verdict === 'REJECT';
+  }
+  console.log(`  [${revIdeaOk && revMpbOk ? 'OK' : 'FAIL'}] Revocation controls: idea_drift=${revIdeaOk ? 'REVOKED' : 'BROKEN'} | mpb_1byte_flip=${revMpbOk ? 'REJECTED' : 'BROKEN'}`);
+  if (!revIdeaOk || !revMpbOk) { c10Ok = false; failures.push('Check 10: hash-revocation control failed'); }
+  status.check10_readability_and_reviews = c10Ok ? 'PASS' : 'FAIL';
+}
+
 async function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mathlang-sentinel-'));
   const coldStore = path.join(tmp, 'cold_store');
@@ -391,6 +466,22 @@ async function main() {
   const warnings = [];
   const failures = [];
   const status = {};
+
+  if (READABILITY_ONLY) {
+    try {
+      runCheck10(status, failures, wv);
+      if (failures.length) {
+        console.log(`\nFAILURES (${failures.length}):`);
+        for (const f of failures) console.log(`  - ${f}`);
+        process.exitCode = 1;
+      } else {
+        console.log('\nRESULT: CHECK 10 (READABILITY & REVIEW LOCK) PASSED.');
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+    return;
+  }
 
   console.log(`=== MathLang Independent Sentinel (strict=${STRICT}) ===`);
 
@@ -858,9 +949,222 @@ async function main() {
     }
     status.check7_constitutional_roots = c7Ok ? 'PASS' : 'FAIL';
 
+    // ------------------------------------------------------------------
+    // CHECK 8: Proof Spine Readability, @idea Hash Invariance & Review Lock
+    // ------------------------------------------------------------------
+    console.log('\n[CHECK 8] Proof Spine Readability, @idea Hash Invariance & Review Lock');
+    let c8Ok = true;
+    const spDir = path.join(tmp, 'check8_spine');
+    fs.mkdirSync(spDir, { recursive: true });
+    const spBaseSpec = path.join(spDir, 'sp_base.mspec');
+    const spBaseMath = path.join(spDir, 'sp_base.math');
+    const spIdeaSpec = path.join(spDir, 'sp_idea.mspec');
+    const spIdeaMath = path.join(spDir, 'sp_idea.math');
+    fs.writeFileSync(spBaseSpec,
+      'spec sp_demo;\nimport "std/core/nat.mspec";\ndef twice(n: Nat) : Nat := n + n;\ntheorem comm_step (a: Nat, b: Nat) |- twice(a) + b = b + twice(a);\n');
+    fs.writeFileSync(spBaseMath,
+      'proof sp_demo.comm_step (a: Nat, b: Nat) |- twice(a) + b = b + twice(a) := by {\n' +
+      '  step s1: twice(a) + b = b + twice(a) := by {\n' +
+      '    apply add_comm(twice(a), b);\n' +
+      '  };\n' +
+      '  exact s1;\n' +
+      '};\n');
+    fs.writeFileSync(spIdeaSpec,
+      'spec sp_demo;\nimport "std/core/nat.mspec";\n' +
+      '@idea("Double a natural number.")\n' +
+      'def twice(n: Nat) : Nat := n + n;\n' +
+      '@idea("Addition commutes in Peano arithmetic.")\n' +
+      'theorem comm_step (a: Nat, b: Nat) |- twice(a) + b = b + twice(a);\n');
+    fs.writeFileSync(spIdeaMath,
+      '@idea("Invoke the proved commutativity lemma as a named step.")\n' +
+      'proof sp_demo.comm_step (a: Nat, b: Nat) |- twice(a) + b = b + twice(a) := by {\n' +
+      '  @idea("Delegate directly to std.core.nat.add_comm.")\n' +
+      '  step s1: twice(a) + b = b + twice(a) := by {\n' +
+      '    apply add_comm(twice(a), b);\n' +
+      '  };\n' +
+      '  exact s1;\n' +
+      '};\n');
+    // Seed one temp store with std/core/logic.math + std/core/nat.math so `add_comm` dependency resolves cleanly
+    const seedStore = path.join(spDir, 'seed_store');
+    runMath(['check', path.join(ROOT, 'std/core/logic.math'), '--spec', path.join(ROOT, 'std/core/logic.mspec'), '--store', seedStore]);
+    runMath(['check', path.join(ROOT, 'std/core/nat.math'), '--spec', path.join(ROOT, 'std/core/nat.mspec'), '--store', seedStore]);
+    const freshStore = (nm) => {
+      const dst = path.join(spDir, nm);
+      fs.cpSync(seedStore, dst, { recursive: true });
+      return dst;
+    };
+    const s1 = freshStore('s1');
+    const s2 = freshStore('s2');
+    const rSpBase = runMath(['check', spBaseMath, '--spec', spBaseSpec, '--store', s1, '--json']);
+    const rSpIdea = runMath(['check', spIdeaMath, '--spec', spIdeaSpec, '--store', s2, '--json']);
+    const jSpBase = rSpBase.status === 0 ? parseConcatJson(rSpBase.stdout)[0] : null;
+    const jSpIdea = rSpIdea.status === 0 ? parseConcatJson(rSpIdea.stdout)[0] : null;
+    const hashInvOk = !!(jSpBase && jSpIdea &&
+      jSpBase.spec_hash === jSpIdea.spec_hash &&
+      jSpBase.theorem_hash === jSpIdea.theorem_hash &&
+      jSpBase.proof_hash === jSpIdea.proof_hash);
+    console.log(`  [${hashInvOk ? 'OK' : 'FAIL'}] @idea hash invariance (spec/theorem/proof hashes identical)`);
+    if (!hashInvOk) { c8Ok = false; failures.push('Check 8a: @idea altered structural hash'); }
+
+    const rSpJson = runMath(['spine', spIdeaMath, '--spec', spIdeaSpec, '--store', s2]);
+    const spObj = rSpJson.status === 0 ? JSON.parse(rSpJson.stdout) : null;
+    const cleanSpineOk = !!(spObj && spObj.schema === 'mathlang-spine-v1' &&
+      spObj.idea.includes('proved commutativity') &&
+      spObj.metrics.milestone_count >= 1 &&
+      spObj.metrics.idea_count >= 2 &&
+      spObj.metrics.readability_status === 'REVIEWABLE');
+    console.log(`  [${cleanSpineOk ? 'OK' : 'FAIL'}] Clean milestoned spine -> REVIEWABLE (milestones=${spObj ? spObj.metrics.milestone_count : -1}, ideas=${spObj ? spObj.metrics.idea_count : -1})`);
+    if (!cleanSpineOk) { c8Ok = false; failures.push('Check 8b: clean milestoned proof did not compile as REVIEWABLE spine'); }
+
+    // Anti-slop control: monolithic un-milestoned proof (real std/algebra/identities lagrange_3sq_id)
+    const rOpaque = runMath(['spine', path.join(ROOT, 'std/algebra/identities.math'),
+      '--spec', path.join(ROOT, 'std/algebra/identities.mspec'), '--target', 'lagrange_3sq_id']);
+    const opObj = rOpaque.status === 0 ? JSON.parse(rOpaque.stdout) : null;
+    const opaqueOk = !!(opObj && opObj.metrics.readability_status === 'OPAQUE' &&
+      opObj.metrics.max_unmilestoned_bytes > 2048 &&
+      Array.isArray(opObj.metrics.readability_reasons) && opObj.metrics.readability_reasons.length > 0);
+    console.log(`  [${opaqueOk ? 'OK' : 'FAIL'}] Anti-slop control (lagrange_3sq_id): status=${opObj ? opObj.metrics.readability_status : 'ERR'}, max_unmilestoned=${opObj ? opObj.metrics.max_unmilestoned_bytes : -1} B`);
+    if (!opaqueOk) { c8Ok = false; failures.push('Check 8b: bloated un-milestoned proof was not flagged OPAQUE'); }
+
+    // Anti-cheat wrapper control: wrapping monolithic ring; inside a single dummy step MUST still flag OPAQUE
+    const wrSpec = path.join(spDir, 'wrap.mspec');
+    const wrMath = path.join(spDir, 'wrap.math');
+    fs.writeFileSync(wrSpec,
+      'spec wrap_slop;\nimport "std/algebra/ring.mspec";\n' +
+      'theorem big_id (a: R, b: R, c: R, d: R, e: R, f: R) |- (a*a + b*b + c*c) * (d*d + e*e + f*f) = ' +
+      '(a*d + b*e + c*f)*(a*d + b*e + c*f) + (a*e - b*d)*(a*e - b*d) + (a*f - c*d)*(a*f - c*d) + (b*f - c*e)*(b*f - c*e);\n');
+    fs.writeFileSync(wrMath,
+      'proof wrap_slop.big_id (a: R, b: R, c: R, d: R, e: R, f: R) |- (a*a + b*b + c*c) * (d*d + e*e + f*f) = ' +
+      '(a*d + b*e + c*f)*(a*d + b*e + c*f) + (a*e - b*d)*(a*e - b*d) + (a*f - c*d)*(a*f - c*d) + (b*f - c*e)*(b*f - c*e) := by {\n' +
+      '  step fake: (a*a + b*b + c*c) * (d*d + e*e + f*f) = ' +
+      '(a*d + b*e + c*f)*(a*d + b*e + c*f) + (a*e - b*d)*(a*e - b*d) + (a*f - c*d)*(a*f - c*d) + (b*f - c*e)*(b*f - c*e) := by {\n' +
+      '    ring;\n' +
+      '  };\n' +
+      '  exact fake;\n' +
+      '};\n');
+    const rWrap = runMath(['spine', wrMath, '--spec', wrSpec]);
+    const wrObj = rWrap.status === 0 ? JSON.parse(rWrap.stdout) : null;
+    const wrapOk = !!(wrObj && wrObj.metrics.readability_status === 'OPAQUE');
+    console.log(`  [${wrapOk ? 'OK' : 'FAIL'}] Anti-slop wrapper control (1 dummy step around ring;): status=${wrObj ? wrObj.metrics.readability_status : 'ERR'}`);
+    if (!wrapOk) { c8Ok = false; failures.push('Check 8b: single dummy step bypassed anti-slop OPAQUE check'); }
+
+    // 8c: Hash-pinned reviews.lock.json 3-state & auto-demotion controls
+    const lockTmp = path.join(spDir, 'reviews.lock.json');
+    const baseRcpt = path.join(spDir, 'base_rcpt.json');
+    fs.writeFileSync(baseRcpt, JSON.stringify({ ...jSpBase, theorem_name: 'comm_step' }, null, 2));
+    const rUnl = runMath(['review', 'status', baseRcpt, '--lock', lockTmp, '--json']);
+    const jUnl = rUnl.status === 0 ? JSON.parse(rUnl.stdout) : null;
+    const unlOk = !!(jUnl && jUnl.review_state === 'MACHINE_PROVED_UNREAD');
+
+    const rApp = runMath(['review', 'approve', baseRcpt, '--lock', lockTmp, '--reviewer', 'sentinel-audit', '--note', 'control check', '--json']);
+    const rRev = runMath(['review', 'status', baseRcpt, '--lock', lockTmp, '--json']);
+    const jRev = rRev.status === 0 ? JSON.parse(rRev.stdout) : null;
+    const appOk = !!(rApp.status === 0 && jRev && jRev.review_state === 'HUMAN_REVIEWED');
+
+    // Editing @idea only keeps identical hashes -> still HUMAN_REVIEWED
+    const ideaRcpt = path.join(spDir, 'idea_rcpt.json');
+    fs.writeFileSync(ideaRcpt, JSON.stringify({ ...jSpIdea, theorem_name: 'comm_step' }, null, 2));
+    const rKeep = runMath(['review', 'status', ideaRcpt, '--lock', lockTmp, '--json']);
+    const jKeep = rKeep.status === 0 ? JSON.parse(rKeep.stdout) : null;
+    const keepOk = !!(jKeep && jKeep.review_state === 'HUMAN_REVIEWED');
+
+    // Proof change (1 byte / alt proof_hash) -> auto-demote to MACHINE_PROVED_UNREAD
+    const altMath = path.join(spDir, 'sp_alt.math');
+    fs.writeFileSync(altMath,
+      'proof sp_demo.comm_step (a: Nat, b: Nat) |- twice(a) + b = b + twice(a) := by {\n' +
+      '  apply add_comm(twice(a), b);\n' +
+      '};\n');
+    const rAlt = runMath(['check', altMath, '--spec', spBaseSpec, '--store', freshStore('s3'), '--json']);
+    const jAlt = rAlt.status === 0 ? parseConcatJson(rAlt.stdout)[0] : null;
+    const altRcpt = path.join(spDir, 'alt_rcpt.json');
+    fs.writeFileSync(altRcpt, JSON.stringify({ ...jAlt, theorem_name: 'comm_step' }, null, 2));
+    const rDemP = runMath(['review', 'status', altRcpt, '--lock', lockTmp, '--json']);
+    const jDemP = rDemP.status === 0 ? JSON.parse(rDemP.stdout) : null;
+    const demPrfOk = !!(jDemP && jDemP.review_state === 'MACHINE_PROVED_UNREAD' &&
+      jDemP.demoted_from === 'HUMAN_REVIEWED' && (jDemP.mismatch_fields || []).includes('proof_hash'));
+
+    // Statement change (different theorem_hash, same name) -> auto-demote
+    const mutThmSpec = path.join(spDir, 'sp_mut_thm.mspec');
+    const mutThmMath = path.join(spDir, 'sp_mut_thm.math');
+    fs.writeFileSync(mutThmSpec, 'spec sp_demo;\nimport "std/core/nat.mspec";\ntheorem comm_step (a: Nat) |- a + 0 = a;\n');
+    fs.writeFileSync(mutThmMath, 'proof sp_demo.comm_step (a: Nat) |- a + 0 = a := by {\n  apply add_zero(a);\n};\n');
+    const rMt = runMath(['check', mutThmMath, '--spec', mutThmSpec, '--store', freshStore('s4'), '--json']);
+    const jMt = rMt.status === 0 ? parseConcatJson(rMt.stdout)[0] : null;
+    const mtRcpt = path.join(spDir, 'mt_rcpt.json');
+    fs.writeFileSync(mtRcpt, JSON.stringify({ ...jMt, theorem_name: 'comm_step' }, null, 2));
+    const rDemT = runMath(['review', 'status', mtRcpt, '--lock', lockTmp, '--json']);
+    const jDemT = rDemT.status === 0 ? JSON.parse(rDemT.stdout) : null;
+    const demThmOk = !!(jDemT && jDemT.review_state === 'MACHINE_PROVED_UNREAD' &&
+      jDemT.demoted_from === 'HUMAN_REVIEWED' && (jDemT.mismatch_fields || []).includes('theorem_hash'));
+
+    // Spec change (different spec_hash, same theorem_hash) -> auto-demote
+    const mutSpec = path.join(spDir, 'sp_mut_spec.mspec');
+    fs.writeFileSync(mutSpec, 'spec sp_demo;\nimport "std/core/nat.mspec";\ndef twice(n: Nat) : Nat := n + n;\ntheorem extra_t (a: Nat) |- a = a;\ntheorem comm_step (a: Nat, b: Nat) |- twice(a) + b = b + twice(a);\n');
+    const rMs = runMath(['check', spBaseMath, '--spec', mutSpec, '--store', freshStore('s5'), '--json']);
+    const jMs = rMs.status === 0 ? parseConcatJson(rMs.stdout)[0] : null;
+    const msRcpt = path.join(spDir, 'ms_rcpt.json');
+    fs.writeFileSync(msRcpt, JSON.stringify({ ...jMs, theorem_name: 'comm_step' }, null, 2));
+    const rDemS = runMath(['review', 'status', msRcpt, '--lock', lockTmp, '--json']);
+    const jDemS = rDemS.status === 0 ? JSON.parse(rDemS.stdout) : null;
+    const demSpecOk = !!(jDemS && jDemS.review_state === 'MACHINE_PROVED_UNREAD' &&
+      jDemS.demoted_from === 'HUMAN_REVIEWED' && (jDemS.mismatch_fields || []).includes('spec_hash'));
+
+    const revOk = unlOk && appOk && keepOk && demPrfOk && demThmOk && demSpecOk;
+    console.log(`  [${revOk ? 'OK' : 'FAIL'}] reviews.lock.json transitions (unlisted=${unlOk}, approve=${appOk}, idea_keep=${keepOk}, demote_proof=${demPrfOk}, demote_thm=${demThmOk}, demote_spec=${demSpecOk})`);
+    if (!revOk) { c8Ok = false; failures.push('Check 8c: reviews.lock.json transition or auto-demotion failed'); }
+    status.check8_spine_audit = c8Ok ? 'PASS' : 'FAIL';
+
+    // ------------------------------------------------------------------
+    // CHECK 9: Ordered Ring, linarith, SOS & field_simp Negative Controls
+    // ------------------------------------------------------------------
+    console.log('\n[CHECK 9] Ordered Ring, linarith, SOS & field_simp Audit');
+    let c9Ok = true;
+    const oStore = path.join(tmp, 'check9_store');
+    const rOr = runMath(['check', path.join(ROOT, 'std/algebra/ordered_ring.math'),
+      '--spec', path.join(ROOT, 'std/algebra/ordered_ring.mspec'), '--store', oStore, '--json']);
+    const jOr = rOr.status === 0 ? parseConcatJson(rOr.stdout) : [];
+    const orOk = rOr.status === 0 && jOr.length === 11 && jOr.every(x => x.verdict === 'ACCEPT' && x.kernel_rust === 'ACCEPT');
+    console.log(`  [${orOk ? 'OK' : 'FAIL'}] std/algebra/ordered_ring.math (${jOr.length}/11 dual-verified)`);
+    if (!orOk) { c9Ok = false; failures.push('Check 9a: ordered_ring.math verification failed'); }
+
+    const rOf = runMath(['check', path.join(ROOT, 'std/algebra/ordered_field.math'),
+      '--spec', path.join(ROOT, 'std/algebra/ordered_field.mspec'), '--store', oStore, '--json']);
+    const jOf = rOf.status === 0 ? parseConcatJson(rOf.stdout) : [];
+    const ofOk = rOf.status === 0 && jOf.length === 10 && jOf.every(x => x.verdict === 'ACCEPT' && x.kernel_rust === 'ACCEPT');
+    console.log(`  [${ofOk ? 'OK' : 'FAIL'}] std/algebra/ordered_field.math (${jOf.length}/10 dual-verified)`);
+    if (!ofOk) { c9Ok = false; failures.push('Check 9b: ordered_field.math verification failed'); }
+
+    const oDir = path.join(tmp, 'check9_neg');
+    fs.mkdirSync(oDir, { recursive: true });
+    const negOrder = (label, sp, ma) => {
+      const spF = path.join(oDir, 'neg.mspec');
+      const mF = path.join(oDir, 'neg.math');
+      fs.writeFileSync(spF, sp);
+      fs.writeFileSync(mF, ma);
+      const r = runMath(['check', mF, '--spec', spF, '--store', path.join(oDir, 'st')]);
+      const ok = r.status !== 0;
+      console.log(`  [${ok ? 'OK' : 'FAIL'}] Negative control: ${label} (exit=${r.status})`);
+      if (!ok) { c9Ok = false; failures.push(`Check 9c: ${label} unexpectedly passed`); }
+    };
+    negOrder('div-by-zero 1/0 = 0',
+      'spec n;\nimport "std/algebra/ordered_field.mspec";\ntheorem t |- 1 / 0 = 0;\n',
+      'proof n.t |- 1 / 0 = 0 := by { field_simp; };\n');
+    negOrder('unsigned denominator on inequality',
+      'spec n;\nimport "std/algebra/ordered_field.mspec";\ntheorem t (a: R, x: R) [hx: x != 0] |- a / x <= (a + 1) / x;\n',
+      'proof n.t (a: R, x: R) [hx: x != 0] |- a / x <= (a + 1) / x := by { field_simp; };\n');
+    negOrder('false SOS x^2 - 1 >= 0',
+      'spec n;\nimport "std/algebra/ordered_ring.mspec";\ntheorem t (x: R) |- 0 <= x ^ 2 - 1;\n',
+      'proof n.t (x: R) |- 0 <= x ^ 2 - 1 := by { ordered_ring; };\n');
+    negOrder('strict leak from non-strict hyps',
+      'spec n;\nimport "std/algebra/ordered_ring.mspec";\ntheorem t (x: R, y: R) [h1: x <= y] [h2: y <= x] |- x < y;\n',
+      'proof n.t (x: R, y: R) [h1: x <= y] [h2: y <= x] |- x < y := by { linarith; };\n');
+    status.check9_ordered_field = c9Ok ? 'PASS' : 'FAIL';
+
+    runCheck10(status, failures, wv);
+
     // Summary
     console.log('\n=== SENTINEL SUMMARY ===');
-    for (const [k, v] of Object.entries(status)) console.log(`  ${k.padEnd(28)}: ${v}`);
+    for (const [k, v] of Object.entries(status)) console.log(`  ${k.padEnd(32)}: ${v}`);
     if (warnings.length) {
       console.log(`\nWARNINGS (${warnings.length}):`);
       for (const w of warnings) console.log(`  - ${w}`);
@@ -870,7 +1174,7 @@ async function main() {
       for (const f of failures) console.log(`  - ${f}`);
       process.exitCode = 1;
     } else {
-      console.log(`\nRESULT: ALL 7 SENTINEL CHECKS ${warnings.length ? 'PASSED WITH WARNINGS (run --strict to fail on drift)' : 'PASSED'}.`);
+      console.log(`\nRESULT: ALL ${Object.keys(status).length} SENTINEL CHECKS ${warnings.length ? 'PASSED WITH WARNINGS (run --strict to fail on drift)' : 'PASSED'}.`);
     }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

@@ -1,0 +1,180 @@
+import "examples/grh_2026_fields_heights_magnitudes.mspec";
+
+proof examples.grh_2026_fields_heights_magnitudes.eq_cong_succ (a: R) (b: R) [h: a = b] |- succ(a) = succ(b) := by {
+    calc { succ(a) = a + 1 by { rw r_succ_eq; }; = b + 1 by { rw h; }; = succ(b) by { rw <- r_succ_eq; }; };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.r_add_succ (a: R) (b: R) |- a + succ(b) = succ(a + b) := by {
+    calc {
+        a + succ(b) = a + (b + 1) by { rw r_succ_eq; };
+                    = (a + b) + 1 by { rw <- r_add_assoc; };
+                    = succ(a + b) by { rw <- r_succ_eq; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.r_mul_succ (a: R) (b: R) |- a * succ(b) = a * b + a := by {
+    calc {
+        a * succ(b) = a * (b + 1) by { rw r_succ_eq; };
+                    = a * b + a * 1 by { rw r_mul_add_l; };
+                    = a * b + a by { rw r_mul_one; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.r_add_10 (a: R)
+    |- a + 10 = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) := by {
+    calc {
+        a + 10 = succ(a + 9) by { rw r_add_succ; };
+               = succ(succ(a + 8)) by { rw r_add_succ; };
+               = succ(succ(succ(a + 7))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(a + 6)))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(a + 5))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(a + 4)))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(a + 3))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(a + 2)))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 1))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 0)))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) by { rw r_add_zero; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.height_prod_formula_term
+    (log_num: R) (log_den: R) (vp_num: R) (vp_den: R)
+    [hn: log_num = vp_num] [hd: log_den = vp_den]
+    |- (log_num - log_den) + (vp_den - vp_num) = 0 := by {
+    calc {
+        (log_num - log_den) + (vp_den - vp_num) = (vp_num - log_den) + (vp_den - vp_num) by { rw hn; };
+                                                = (vp_num - vp_den) + (vp_den - vp_num) by { rw hd; };
+                                                = 0 by { ring; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.height_mul_sum_bound
+    (a1: R) (h1: R) (s1: R) (c1: R) (a2: R) (h2: R) (s2: R) (c2: R)
+    [hb1: a1 + h1 + s1 = c1] [hb2: a2 + h2 + s2 = c2]
+    |- (a1 + a2) + (h1 + h2) + (s1 + s2) = c1 + c2 := by {
+    calc {
+        (a1 + a2) + (h1 + h2) + (s1 + s2) = (a1 + h1 + s1) + (a2 + h2 + s2) by { ring; };
+                                          = c1 + (a2 + h2 + s2) by { rw hb1; };
+                                          = c1 + c2 by { rw hb2; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.height_neg_le_from_one (cp: R) (c: R) (s: R) [h1: cp + c = s]
+    |- (cp + c) - s = 0 := by {
+    calc {
+        (cp + c) - s = s - s by { rw h1; };
+                     = 0 by { ring; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.height_rpow_cancel (e_den: R) (q_num: R) (e_num: R) [h: e_den * q_num = e_num]
+    |- q_num * e_den = e_num := by {
+    calc {
+        q_num * e_den = e_den * q_num by { ring; };
+                      = e_num by { rw h; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.height_mono_slack (a: R) (h: R) (s1: R) (s2: R) (c: R) (cp: R)
+    [h1: a + h + s1 = c] [h2: c + s2 = cp]
+    |- a + h + (s1 + s2) = cp := by {
+    calc {
+        a + h + (s1 + s2) = (a + h + s1) + s2 by { ring; };
+                          = c + s2 by { rw h1; };
+                          = cp by { rw h2; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.d_mod_eight_factor (d: R) (t: R) [hd: d = 8 * t + 7]
+    |- 2 * (d + 1) = 8 * (2 * (t + 1)) := by {
+    calc {
+        2 * (d + 1) = 2 * ((8 * t + 7) + 1) by { rw hd; };
+                    = 8 * (2 * (t + 1)) by { ring; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.d_add_one_div_four_even (d: R) (t: R) [hd: d = 8 * t + 7]
+    |- d + 1 = 4 * (2 * (t + 1)) := by {
+    calc {
+        d + 1 = (8 * t + 7) + 1 by { rw hd; };
+              = 4 * (2 * (t + 1)) by { ring; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.chiK_jacobi_shift_id (p: R) (k: R) [hk: k + 1 = 4 * p]
+    |- 1 + k = 4 * p := by {
+    calc {
+        1 + k = k + 1 by { ring; };
+              = 4 * p by { rw hk; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.sixty_four_lt_d_witness (d: R) (q_half: R) (u: R) (v: R)
+    [hd: 2 * (d + 1) = (2 * q_half) * u] [hu: u = 1 + v]
+    |- 2 * (d - (q_half - 1)) = (2 * q_half) * v := by {
+    have h2: 2 * (d + 1) = 2 * q_half + (2 * q_half) * v := by {
+        calc {
+            2 * (d + 1) = (2 * q_half) * u by { rw hd; };
+                        = (2 * q_half) * (1 + v) by { rw hu; };
+                        = 2 * q_half + (2 * q_half) * v by { ring; };
+        };
+    };
+    calc {
+        2 * (d - (q_half - 1)) = 2 * (d + 1) - 2 * q_half by { ring; };
+                               = (2 * q_half + (2 * q_half) * v) - 2 * q_half by { rw h2; };
+                               = (2 * q_half) * v by { ring; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.q1_mul_d_dvd_q2_exp (s: R)
+    |- (s + 5) + 1 = s + 6 := by { ring; };
+
+proof examples.grh_2026_fields_heights_magnitudes.tower_deg_rec (p3: R) (p2: R)
+    |- 3 * (p3 * p2) = (3 * p3) * p2 := by { ring; };
+
+proof examples.grh_2026_fields_heights_magnitudes.magnitudes_const_bound_ge_d
+    (vac: R) (d: R) (q0: R) (abs_cs: R) (sum_w: R) (c: R)
+    [hc: c = vac + (2 * d + 6) + (q0 + abs_cs + sum_w)]
+    |- c = d + (vac + d + 6 + q0 + abs_cs + sum_w) := by {
+    calc {
+        c = vac + (2 * d + 6) + (q0 + abs_cs + sum_w) by { rw hc; };
+          = d + (vac + d + 6 + q0 + abs_cs + sum_w) by { ring; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.magnitudes_lift_weight_eq (kappa: R) (j: R) (hg: R)
+    |- kappa + j * (2 * hg) + hg = kappa + (2 * j + 1) * hg := by { ring; };
+
+proof examples.grh_2026_fields_heights_magnitudes.magnitudes_weight_choice_zero (w: R) (nb: R) (ow: R) [hw: w = nb]
+    |- (w - nb) * (w - ow) = 0 := by {
+    calc {
+        (w - nb) * (w - ow) = (nb - nb) * (w - ow) by { rw hw; };
+                            = 0 by { ring; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.magnitudes_mem_icc_upper (F: R) (H: R) (E: R) (s1: R) (s2: R)
+    [h1: H = F + s1] [h2: E = H + s2]
+    |- E = F + (s1 + s2) := by {
+    calc {
+        E = H + s2 by { rw h2; };
+          = (F + s1) + s2 by { rw h1; };
+          = F + (s1 + s2) by { ring; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.magnitudes_pow_exp (A: R) (l: R) (s: R)
+    |- A * l + A * s = A * (l + s) := by { ring; };
+
+proof examples.grh_2026_fields_heights_magnitudes.magnitudes_sqrt_exp (lh: R) (sh: R) (l: R) (s: R)
+    [hl: 2 * lh = l] [hs: 2 * sh = s]
+    |- 2 * (lh + sh) = l + s := by {
+    calc {
+        2 * (lh + sh) = 2 * lh + 2 * sh by { ring; };
+                      = l + 2 * sh by { rw hl; };
+                      = l + s by { rw hs; };
+    };
+};
+
+proof examples.grh_2026_fields_heights_magnitudes.magnitudes_mul_exp (l1: R) (l2: R) (s1: R) (s2: R)
+    |- (l1 + l2) + (s1 + s2) = (l1 + s1) + (l2 + s2) := by { ring; };

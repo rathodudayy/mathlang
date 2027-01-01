@@ -1,0 +1,456 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "f_hm_le_am",
+  "idea": "Harmonic mean <= arithmetic mean for positive a, b clears to (a - b)^2 >= 0.",
+  "statement": "le(div(succ(succ(zero)), add(div(succ(zero), a), div(succ(zero), b))), div(add(a, b), succ(succ(zero))))",
+  "spec_hash": "7d52b6843f165cddf8a8635986309b7127e5b843f64e612424aa7c56cab2c1ae",
+  "theorem_hash": "fb8e8b28c4b8389ab1dd7b7f5b7a27a7b2eda9f0b4e66f46df3cefb839e1df6f",
+  "proof_hash": "254d433ba6c5ab6ccc1a10a75d5148ddec5d17fbc88a71f5cf9ebdb376bd2d8e",
+  "byte_size": 32472,
+  "raw_bytes": 184508,
+  "ops_bytes": 31206,
+  "compression_pct": 82.4,
+  "direct_axioms": [
+    {
+      "name": "ord_lt_imp_le",
+      "hash": "0f9f7b8d9d53d80d39736891e6597e2e34d7e93787c42a5bf95850a5430cd946"
+    },
+    {
+      "name": "eq_cong_add",
+      "hash": "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5"
+    },
+    {
+      "name": "ord_lt_cong",
+      "hash": "16c61286849427e43066cb24b85a8ef08967f275900fe79c5623c8c63d051f75"
+    },
+    {
+      "name": "eq_cong_sub",
+      "hash": "17d75bfff6fdec50809b30c077f32e741d03197af903cde28be3b5966a06e251"
+    },
+    {
+      "name": "r_mul_neg_l",
+      "hash": "193cbbc3a589aaeb72343150ad4f8966bd038f9520422887057b6cbe7f8d9257"
+    },
+    {
+      "name": "eq_cong_neg",
+      "hash": "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e"
+    },
+    {
+      "name": "r_mul_add_r",
+      "hash": "2fc2c1b92c6a580723f508aec948375da679052001cee79f6f6bbb27e81fabf5"
+    },
+    {
+      "name": "r_succ_eq",
+      "hash": "38c61d586f55e30dab4a9f33818141b6de7d86de4311febc1567c3c6c03ba798"
+    },
+    {
+      "name": "ord_sq_nonneg",
+      "hash": "3a0fd04a8671443466da7ad417f5a6e1f5d96543cc77882ead7b1637ebf1c184"
+    },
+    {
+      "name": "eq_trans",
+      "hash": "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce"
+    },
+    {
+      "name": "f_ne_zero_of_pos",
+      "hash": "47080baac0a741346429c8b022bd20c6d202067e361259c59769ecadf894538e"
+    },
+    {
+      "name": "r_one_mul",
+      "hash": "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce"
+    },
+    {
+      "name": "ord_add_l",
+      "hash": "56d338bb8e2d1b2f064f9467251b66eb2ab62beffbcec8166ff0be397fed6b53"
+    },
+    {
+      "name": "r_mul_add_l",
+      "hash": "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4"
+    },
+    {
+      "name": "r_mul_one",
+      "hash": "6ce4ab3670063a0e99e976c0bf39fa5a7f2ed53b9ff8a2e000f3d912e8fde4f6"
+    },
+    {
+      "name": "r_add_comm",
+      "hash": "7b58180f64d3658f4341c2e975c7da8b5227b9cbefc9550762fcbc6ee1b21483"
+    },
+    {
+      "name": "ord_le_of_sub_nonneg",
+      "hash": "81c2e668d37efb7a4c70a47c2803ce6d763e8689e69461b3671daaebfdf126e9"
+    },
+    {
+      "name": "r_mul_neg_r",
+      "hash": "82bf6b17d5d82e683c1815641fde637060d3c56f3b12971669ab30c8d32e3fb8"
+    },
+    {
+      "name": "ord_le_cong",
+      "hash": "835147a082eae7f4e46a91a9a48bbc75418435e40a3e9e10dd4dab6d50f63171"
+    },
+    {
+      "name": "r_mul_assoc",
+      "hash": "846e9a44228ed4ec8abc6ef1de5e5a6c5e5558f961e026c7a58feb6772e69894"
+    },
+    {
+      "name": "eq_refl",
+      "hash": "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661"
+    },
+    {
+      "name": "r_mul_comm",
+      "hash": "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd"
+    },
+    {
+      "name": "f_div_def",
+      "hash": "9159d3a6abd0c5efbbc1408069372292739fbfdd5227a973fcacdc46cd34f0ce"
+    },
+    {
+      "name": "eq_cong_mul",
+      "hash": "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584"
+    },
+    {
+      "name": "ord_mul_nonneg",
+      "hash": "a620a4de3a2486be5d446341235265857d9b648449233e2174f922f64303a39a"
+    },
+    {
+      "name": "r_add_neg_r",
+      "hash": "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0"
+    },
+    {
+      "name": "r_add_assoc",
+      "hash": "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99"
+    },
+    {
+      "name": "ord_zero_lt_one",
+      "hash": "b7ce3eb728d2ffb04cf35ce929dc879ed465449d7cbf8977711cd183e23b6bff"
+    },
+    {
+      "name": "r_sub_def",
+      "hash": "ba40a16209efd2b5b50ab02c902a0cc1cdf41fa25b6473495b9b9a3d89ac67c1"
+    },
+    {
+      "name": "f_inv_pos",
+      "hash": "bb20561fba0a3e84d0007a755b64127894c562a7d05826d4233f039c19467ce3"
+    },
+    {
+      "name": "ord_lt_trans_l",
+      "hash": "cc82e96113c43d59eb8a7a86ad1ca5a19c5f4fc78c46a2d0a2c2a84f38bc5d87"
+    },
+    {
+      "name": "ord_lt_mul_pos",
+      "hash": "cf49e5f716370d2593d901ae7f8e0556ebd7f484d853dd608856cddccb405ca8"
+    },
+    {
+      "name": "r_neg_mul_neg",
+      "hash": "d0469a19612064c3bbb40da07f9ab580a13adf37b449d73261c96cd855067a84"
+    },
+    {
+      "name": "f_mul_inv_r",
+      "hash": "d34f5d79b9b8defdffe4224a59b3ff290b239a94be38380c9a67c4cc0cfbd5af"
+    },
+    {
+      "name": "eq_symm",
+      "hash": "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127"
+    },
+    {
+      "name": "r_add_zero",
+      "hash": "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0"
+    },
+    {
+      "name": "r_zero_add",
+      "hash": "fc9c8f6539053be3a6c1a6da1d3631c098ecd29c32e8ee8127064e28ce495002"
+    }
+  ],
+  "direct_deps": [],
+  "definitions": [],
+  "metrics": {
+    "milestone_count": 0,
+    "idea_count": 1,
+    "max_depth": 0,
+    "max_unmilestoned_bytes": 31206,
+    "max_unmilestoned_raw_bytes": 183242,
+    "max_unmilestoned_ops": 13885,
+    "readability_status": "OPAQUE",
+    "readability_reasons": [
+      "single un-milestoned segment emits 31206 op bytes (limit 2048)",
+      "proof emits 31206 op bytes with 0 named milestones"
+    ]
+  },
+  "milestones": [
+    {
+      "kind": "tactic",
+      "name": "",
+      "idea": "",
+      "statement": "le(div(succ(succ(zero)), add(div(succ(zero), a), div(succ(zero), b))), div(add(a, b), succ(succ(zero))))",
+      "tactic": "field_simp",
+      "line": 54,
+      "depth": 0,
+      "byte_size": 31206,
+      "raw_bytes": 183242,
+      "op_count": 13885,
+      "children": []
+    }
+  ],
+  "step_gas_used": 77547,
+  "transitive_axioms": [
+    "0f9f7b8d9d53d80d39736891e6597e2e34d7e93787c42a5bf95850a5430cd946",
+    "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5",
+    "16c61286849427e43066cb24b85a8ef08967f275900fe79c5623c8c63d051f75",
+    "17d75bfff6fdec50809b30c077f32e741d03197af903cde28be3b5966a06e251",
+    "193cbbc3a589aaeb72343150ad4f8966bd038f9520422887057b6cbe7f8d9257",
+    "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e",
+    "2fc2c1b92c6a580723f508aec948375da679052001cee79f6f6bbb27e81fabf5",
+    "38c61d586f55e30dab4a9f33818141b6de7d86de4311febc1567c3c6c03ba798",
+    "3a0fd04a8671443466da7ad417f5a6e1f5d96543cc77882ead7b1637ebf1c184",
+    "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce",
+    "47080baac0a741346429c8b022bd20c6d202067e361259c59769ecadf894538e",
+    "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce",
+    "56d338bb8e2d1b2f064f9467251b66eb2ab62beffbcec8166ff0be397fed6b53",
+    "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4",
+    "6ce4ab3670063a0e99e976c0bf39fa5a7f2ed53b9ff8a2e000f3d912e8fde4f6",
+    "7b58180f64d3658f4341c2e975c7da8b5227b9cbefc9550762fcbc6ee1b21483",
+    "81c2e668d37efb7a4c70a47c2803ce6d763e8689e69461b3671daaebfdf126e9",
+    "82bf6b17d5d82e683c1815641fde637060d3c56f3b12971669ab30c8d32e3fb8",
+    "835147a082eae7f4e46a91a9a48bbc75418435e40a3e9e10dd4dab6d50f63171",
+    "846e9a44228ed4ec8abc6ef1de5e5a6c5e5558f961e026c7a58feb6772e69894",
+    "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661",
+    "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd",
+    "9159d3a6abd0c5efbbc1408069372292739fbfdd5227a973fcacdc46cd34f0ce",
+    "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584",
+    "a620a4de3a2486be5d446341235265857d9b648449233e2174f922f64303a39a",
+    "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0",
+    "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99",
+    "b7ce3eb728d2ffb04cf35ce929dc879ed465449d7cbf8977711cd183e23b6bff",
+    "ba40a16209efd2b5b50ab02c902a0cc1cdf41fa25b6473495b9b9a3d89ac67c1",
+    "bb20561fba0a3e84d0007a755b64127894c562a7d05826d4233f039c19467ce3",
+    "cc82e96113c43d59eb8a7a86ad1ca5a19c5f4fc78c46a2d0a2c2a84f38bc5d87",
+    "cf49e5f716370d2593d901ae7f8e0556ebd7f484d853dd608856cddccb405ca8",
+    "d0469a19612064c3bbb40da07f9ab580a13adf37b449d73261c96cd855067a84",
+    "d34f5d79b9b8defdffe4224a59b3ff290b239a94be38380c9a67c4cc0cfbd5af",
+    "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127",
+    "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0",
+    "fc9c8f6539053be3a6c1a6da1d3631c098ecd29c32e8ee8127064e28ce495002"
+  ],
+  "trust_tier": "CUSTOM AXIOMS (+14 unknown)",
+  "unknown_axioms": [
+    "0f9f7b8d9d53d80d39736891e6597e2e34d7e93787c42a5bf95850a5430cd946",
+    "16c61286849427e43066cb24b85a8ef08967f275900fe79c5623c8c63d051f75",
+    "3a0fd04a8671443466da7ad417f5a6e1f5d96543cc77882ead7b1637ebf1c184",
+    "47080baac0a741346429c8b022bd20c6d202067e361259c59769ecadf894538e",
+    "56d338bb8e2d1b2f064f9467251b66eb2ab62beffbcec8166ff0be397fed6b53",
+    "81c2e668d37efb7a4c70a47c2803ce6d763e8689e69461b3671daaebfdf126e9",
+    "835147a082eae7f4e46a91a9a48bbc75418435e40a3e9e10dd4dab6d50f63171",
+    "9159d3a6abd0c5efbbc1408069372292739fbfdd5227a973fcacdc46cd34f0ce",
+    "a620a4de3a2486be5d446341235265857d9b648449233e2174f922f64303a39a",
+    "b7ce3eb728d2ffb04cf35ce929dc879ed465449d7cbf8977711cd183e23b6bff",
+    "bb20561fba0a3e84d0007a755b64127894c562a7d05826d4233f039c19467ce3",
+    "cc82e96113c43d59eb8a7a86ad1ca5a19c5f4fc78c46a2d0a2c2a84f38bc5d87",
+    "cf49e5f716370d2593d901ae7f8e0556ebd7f484d853dd608856cddccb405ca8",
+    "d34f5d79b9b8defdffe4224a59b3ff290b239a94be38380c9a67c4cc0cfbd5af"
+  ],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "std/algebra/ordered_field.math",
+  "semantic_surface": {
+    "target_statement": "le(div(succ(succ(zero)), add(div(succ(zero), a), div(succ(zero), b))), div(add(a, b), succ(succ(zero))))",
+    "trust_tier": "CUSTOM AXIOMS (+14 unknown)",
+    "axioms": [
+      {
+        "name": "ord_lt_imp_le",
+        "hash": "0f9f7b8d9d53d80d39736891e6597e2e34d7e93787c42a5bf95850a5430cd946"
+      },
+      {
+        "name": "eq_cong_add",
+        "hash": "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5"
+      },
+      {
+        "name": "ord_lt_cong",
+        "hash": "16c61286849427e43066cb24b85a8ef08967f275900fe79c5623c8c63d051f75"
+      },
+      {
+        "name": "eq_cong_sub",
+        "hash": "17d75bfff6fdec50809b30c077f32e741d03197af903cde28be3b5966a06e251"
+      },
+      {
+        "name": "r_mul_neg_l",
+        "hash": "193cbbc3a589aaeb72343150ad4f8966bd038f9520422887057b6cbe7f8d9257"
+      },
+      {
+        "name": "eq_cong_neg",
+        "hash": "2c8b97b19c49da51eb4e192c1431275eb09a874b2056ddd650b7477a349f274e"
+      },
+      {
+        "name": "r_mul_add_r",
+        "hash": "2fc2c1b92c6a580723f508aec948375da679052001cee79f6f6bbb27e81fabf5"
+      },
+      {
+        "name": "r_succ_eq",
+        "hash": "38c61d586f55e30dab4a9f33818141b6de7d86de4311febc1567c3c6c03ba798"
+      },
+      {
+        "name": "ord_sq_nonneg",
+        "hash": "3a0fd04a8671443466da7ad417f5a6e1f5d96543cc77882ead7b1637ebf1c184"
+      },
+      {
+        "name": "eq_trans",
+        "hash": "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce"
+      },
+      {
+        "name": "f_ne_zero_of_pos",
+        "hash": "47080baac0a741346429c8b022bd20c6d202067e361259c59769ecadf894538e"
+      },
+      {
+        "name": "r_one_mul",
+        "hash": "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce"
+      },
+      {
+        "name": "ord_add_l",
+        "hash": "56d338bb8e2d1b2f064f9467251b66eb2ab62beffbcec8166ff0be397fed6b53"
+      },
+      {
+        "name": "r_mul_add_l",
+        "hash": "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4"
+      },
+      {
+        "name": "r_mul_one",
+        "hash": "6ce4ab3670063a0e99e976c0bf39fa5a7f2ed53b9ff8a2e000f3d912e8fde4f6"
+      },
+      {
+        "name": "r_add_comm",
+        "hash": "7b58180f64d3658f4341c2e975c7da8b5227b9cbefc9550762fcbc6ee1b21483"
+      },
+      {
+        "name": "ord_le_of_sub_nonneg",
+        "hash": "81c2e668d37efb7a4c70a47c2803ce6d763e8689e69461b3671daaebfdf126e9"
+      },
+      {
+        "name": "r_mul_neg_r",
+        "hash": "82bf6b17d5d82e683c1815641fde637060d3c56f3b12971669ab30c8d32e3fb8"
+      },
+      {
+        "name": "ord_le_cong",
+        "hash": "835147a082eae7f4e46a91a9a48bbc75418435e40a3e9e10dd4dab6d50f63171"
+      },
+      {
+        "name": "r_mul_assoc",
+        "hash": "846e9a44228ed4ec8abc6ef1de5e5a6c5e5558f961e026c7a58feb6772e69894"
+      },
+      {
+        "name": "eq_refl",
+        "hash": "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661"
+      },
+      {
+        "name": "r_mul_comm",
+        "hash": "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd"
+      },
+      {
+        "name": "f_div_def",
+        "hash": "9159d3a6abd0c5efbbc1408069372292739fbfdd5227a973fcacdc46cd34f0ce"
+      },
+      {
+        "name": "eq_cong_mul",
+        "hash": "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584"
+      },
+      {
+        "name": "ord_mul_nonneg",
+        "hash": "a620a4de3a2486be5d446341235265857d9b648449233e2174f922f64303a39a"
+      },
+      {
+        "name": "r_add_neg_r",
+        "hash": "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0"
+      },
+      {
+        "name": "r_add_assoc",
+        "hash": "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99"
+      },
+      {
+        "name": "ord_zero_lt_one",
+        "hash": "b7ce3eb728d2ffb04cf35ce929dc879ed465449d7cbf8977711cd183e23b6bff"
+      },
+      {
+        "name": "r_sub_def",
+        "hash": "ba40a16209efd2b5b50ab02c902a0cc1cdf41fa25b6473495b9b9a3d89ac67c1"
+      },
+      {
+        "name": "f_inv_pos",
+        "hash": "bb20561fba0a3e84d0007a755b64127894c562a7d05826d4233f039c19467ce3"
+      },
+      {
+        "name": "ord_lt_trans_l",
+        "hash": "cc82e96113c43d59eb8a7a86ad1ca5a19c5f4fc78c46a2d0a2c2a84f38bc5d87"
+      },
+      {
+        "name": "ord_lt_mul_pos",
+        "hash": "cf49e5f716370d2593d901ae7f8e0556ebd7f484d853dd608856cddccb405ca8"
+      },
+      {
+        "name": "r_neg_mul_neg",
+        "hash": "d0469a19612064c3bbb40da07f9ab580a13adf37b449d73261c96cd855067a84"
+      },
+      {
+        "name": "f_mul_inv_r",
+        "hash": "d34f5d79b9b8defdffe4224a59b3ff290b239a94be38380c9a67c4cc0cfbd5af"
+      },
+      {
+        "name": "eq_symm",
+        "hash": "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127"
+      },
+      {
+        "name": "r_add_zero",
+        "hash": "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0"
+      },
+      {
+        "name": "r_zero_add",
+        "hash": "fc9c8f6539053be3a6c1a6da1d3631c098ecd29c32e8ee8127064e28ce495002"
+      }
+    ],
+    "definitions": [],
+    "statement_dependencies": []
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 77547,
+    "mpb_bytes": 32472,
+    "raw_bytes": 184508,
+    "compression_pct": 82.4,
+    "hidden_internal_deps": [],
+    "internal_steps_collapsed": 77509,
+    "review_cone_reduction_pct": 100
+  },
+  "spine_chunks": [
+    {
+      "id": "chunk_1",
+      "kind": "tactic",
+      "name": "field_simp",
+      "idea": "",
+      "statement": "le(div(succ(succ(zero)), add(div(succ(zero), a), div(succ(zero), b))), div(add(a, b), succ(succ(zero))))",
+      "tactic": "field_simp",
+      "line": 54,
+      "byte_size": 31206,
+      "raw_bytes": 183242,
+      "kernel_step_count": 13885,
+      "chunk_theorem_hash": "0479e97742dcb6d6cff51677f17341625608447e19646289f4dc49c579741046"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 13885,
+    "max_chunk_bytes": 31206,
+    "missing_idea_count": 0,
+    "chunk_count": 1,
+    "max_dep_fanout": 37,
+    "review_cone_reduction_pct": 100,
+    "reasons": [
+      "chunk 'field_simp' uses 13885 kernel steps (limit 1200)",
+      "chunk 'field_simp' emits 31206 B (limit 2048 B)",
+      "single un-milestoned segment emits 31206 op bytes (limit 2048)",
+      "proof emits 31206 op bytes with 0 named milestones",
+      "dependency fanout is 37 (limit 24)"
+    ]
+  },
+  "spine_hash": "835bf8193554d7c8c454267256653e83a5d27a3cea0767f0fa3cbcb2c7242de9",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

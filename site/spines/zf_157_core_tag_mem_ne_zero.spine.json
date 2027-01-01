@@ -1,0 +1,133 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "tag_mem_ne_zero",
+  "idea": "",
+  "statement": "neg(eq(tag_mem(a, b), zero))",
+  "spec_hash": "3e57cd99c8471f8395f8e5417385cad1feac8db22c54a8c35fe97ab408d226a2",
+  "theorem_hash": "50367c7646277609f07f49bc393f329da802041be72b2264cf13b899dbe6f53c",
+  "proof_hash": "613bea1820da357fe4aa661a732f2408925ee98bec63a45225fd9e684f7594a1",
+  "byte_size": 152,
+  "raw_bytes": 152,
+  "ops_bytes": 40,
+  "compression_pct": 0,
+  "direct_axioms": [
+    {
+      "name": "succ_ne_zero",
+      "hash": "cbe36d551092846d27cfbf2d50ff80963a08bbf0f13d0260fceb0bcc1e3f7613"
+    }
+  ],
+  "direct_deps": [],
+  "definitions": [
+    {
+      "name": "tag_mem",
+      "idea": ""
+    }
+  ],
+  "metrics": {
+    "milestone_count": 0,
+    "idea_count": 0,
+    "max_depth": 0,
+    "max_unmilestoned_bytes": 20,
+    "max_unmilestoned_raw_bytes": 20,
+    "max_unmilestoned_ops": 10,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "tactic",
+      "name": "tag_mem",
+      "idea": "",
+      "statement": "neg(eq(tag_mem(a, b), zero))",
+      "tactic": "unfold tag_mem",
+      "line": 124,
+      "depth": 0,
+      "byte_size": 0,
+      "raw_bytes": 0,
+      "op_count": 0,
+      "children": []
+    },
+    {
+      "kind": "tactic",
+      "name": "succ_ne_zero",
+      "idea": "",
+      "statement": "neg(eq(succ(mul(succ(succ(succ(succ(zero)))), cantor_d(a, b))), zero))",
+      "tactic": "apply succ_ne_zero",
+      "line": 125,
+      "depth": 0,
+      "byte_size": 20,
+      "raw_bytes": 20,
+      "op_count": 10,
+      "children": []
+    }
+  ],
+  "step_gas_used": 1334,
+  "transitive_axioms": [
+    "cbe36d551092846d27cfbf2d50ff80963a08bbf0f13d0260fceb0bcc1e3f7613"
+  ],
+  "trust_tier": "CANONICAL (PEANO)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "examples/zf_157_core.math",
+  "semantic_surface": {
+    "target_statement": "neg(eq(tag_mem(a, b), zero))",
+    "trust_tier": "CANONICAL (PEANO)",
+    "axioms": [
+      {
+        "name": "succ_ne_zero",
+        "hash": "cbe36d551092846d27cfbf2d50ff80963a08bbf0f13d0260fceb0bcc1e3f7613"
+      }
+    ],
+    "definitions": [
+      {
+        "name": "tag_mem",
+        "idea": ""
+      }
+    ],
+    "statement_dependencies": []
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 1334,
+    "mpb_bytes": 152,
+    "raw_bytes": 152,
+    "compression_pct": 0,
+    "hidden_internal_deps": [],
+    "internal_steps_collapsed": 1331,
+    "review_cone_reduction_pct": 99.8
+  },
+  "spine_chunks": [
+    {
+      "id": "succ_ne_zero",
+      "kind": "tactic",
+      "name": "succ_ne_zero",
+      "idea": "",
+      "statement": "neg(eq(succ(mul(succ(succ(succ(succ(zero)))), cantor_d(a, b))), zero))",
+      "tactic": "apply succ_ne_zero",
+      "line": 125,
+      "byte_size": 20,
+      "raw_bytes": 20,
+      "kernel_step_count": 10,
+      "chunk_theorem_hash": "959dbbfe817402effd28e8253b3029dd1b01e98942cd00217cda813d9d2f3613"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 10,
+    "max_chunk_bytes": 20,
+    "missing_idea_count": 1,
+    "chunk_count": 1,
+    "max_dep_fanout": 1,
+    "review_cone_reduction_pct": 99.8,
+    "reasons": [
+      "missing top-level @idea explanation"
+    ]
+  },
+  "spine_hash": "172aee8e4c01634fb661f0e823de98075122afd4700c4375e56dab120e0344ca",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

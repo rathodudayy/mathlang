@@ -1,0 +1,740 @@
+{
+  "generated_from": "grh-lean-study/grh-lean-main (static scan, no Lean execution)",
+  "editions": {
+    "grh": {
+      "edition": "grh",
+      "files": 803,
+      "total_lines": 477927,
+      "code_lines": 299902,
+      "declarations_approx": 23698,
+      "external_imports_count": 7,
+      "reachable_from_Main": 803,
+      "unreachable_from_Main_count": 0,
+      "unreachable_sample": [],
+      "import_dag_cycles": 0,
+      "max_import_depth": 54,
+      "top_fan_in_bottlenecks": [
+        {
+          "module": "Lib.Base",
+          "fan_in": 20,
+          "lines": 18
+        },
+        {
+          "module": "Lib.General.NumberTheory.PadicLimitsValuation",
+          "fan_in": 11,
+          "lines": 370
+        },
+        {
+          "module": "Lib.Shimura.Uniformisation.HolomorphicFamilies",
+          "fan_in": 11,
+          "lines": 979
+        },
+        {
+          "module": "Lib.General.Groups.CongruenceSubgroups",
+          "fan_in": 10,
+          "lines": 482
+        },
+        {
+          "module": "Lib.Cohomology.Etale.Basic",
+          "fan_in": 10,
+          "lines": 1212
+        },
+        {
+          "module": "Lib.General.LinearAlgebra.Eigenvalues",
+          "fan_in": 9,
+          "lines": 786
+        },
+        {
+          "module": "Lib.General.Analysis.HolomorphicIntegrals",
+          "fan_in": 9,
+          "lines": 692
+        },
+        {
+          "module": "Lib.General.LinearAlgebra.BlockEmbeddings",
+          "fan_in": 9,
+          "lines": 408
+        },
+        {
+          "module": "New.UpperBound.Objects.Rows",
+          "fan_in": 9,
+          "lines": 875
+        },
+        {
+          "module": "Lib.Adelic.Unitary.Defs",
+          "fan_in": 8,
+          "lines": 591
+        },
+        {
+          "module": "Lib.Weil.Unramified.HeckeGL",
+          "fan_in": 8,
+          "lines": 663
+        },
+        {
+          "module": "Lib.PadicComparison.Descent.TestCategory",
+          "fan_in": 8,
+          "lines": 658
+        },
+        {
+          "module": "Lib.Shimura.HeckeTower.HeckeData",
+          "fan_in": 8,
+          "lines": 1001
+        },
+        {
+          "module": "Lib.Adelic.Witt.WittTheorem",
+          "fan_in": 8,
+          "lines": 808
+        },
+        {
+          "module": "Lib.Adelic.QuotientMeasure.Basic",
+          "fan_in": 7,
+          "lines": 874
+        }
+      ],
+      "hazard_hits": {
+        "sorry": {
+          "count": 0,
+          "sample": []
+        },
+        "admit": {
+          "count": 0,
+          "sample": []
+        },
+        "axiom": {
+          "count": 0,
+          "sample": []
+        },
+        "unsafe": {
+          "count": 0,
+          "sample": []
+        },
+        "native_decide": {
+          "count": 0,
+          "sample": []
+        },
+        "implemented_by": {
+          "count": 0,
+          "sample": []
+        },
+        "extern": {
+          "count": 0,
+          "sample": []
+        },
+        "partial_def": {
+          "count": 0,
+          "sample": []
+        }
+      },
+      "folder_stats": {
+        "Lib/Adelic": {
+          "files": 54,
+          "lines": 27399,
+          "code_lines": 16465,
+          "decls": 1724,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Analytic": {
+          "files": 10,
+          "lines": 3555,
+          "code_lines": 2555,
+          "decls": 149,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Base.lean": {
+          "files": 1,
+          "lines": 18,
+          "code_lines": 7,
+          "decls": 1,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/CM": {
+          "files": 16,
+          "lines": 8834,
+          "code_lines": 5566,
+          "decls": 575,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/ClassField": {
+          "files": 42,
+          "lines": 23699,
+          "code_lines": 14573,
+          "decls": 1097,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Cohomology": {
+          "files": 30,
+          "lines": 20620,
+          "code_lines": 12780,
+          "decls": 999,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Cyclotomic": {
+          "files": 5,
+          "lines": 3765,
+          "code_lines": 2522,
+          "decls": 136,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/DiscreteSeries": {
+          "files": 40,
+          "lines": 24660,
+          "code_lines": 15726,
+          "decls": 1292,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/GLn": {
+          "files": 13,
+          "lines": 8366,
+          "code_lines": 5063,
+          "decls": 417,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/GaloisRep": {
+          "files": 31,
+          "lines": 19164,
+          "code_lines": 12446,
+          "decls": 680,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/General": {
+          "files": 68,
+          "lines": 28367,
+          "code_lines": 16983,
+          "decls": 1788,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/LocalGL": {
+          "files": 13,
+          "lines": 9578,
+          "code_lines": 6025,
+          "decls": 412,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/PadicComparison": {
+          "files": 18,
+          "lines": 11784,
+          "code_lines": 7164,
+          "decls": 515,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/PadicHodge": {
+          "files": 24,
+          "lines": 17027,
+          "code_lines": 10326,
+          "decls": 973,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Shimura": {
+          "files": 43,
+          "lines": 29465,
+          "code_lines": 18884,
+          "decls": 1227,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/SiegelWeil": {
+          "files": 27,
+          "lines": 14970,
+          "code_lines": 9707,
+          "decls": 668,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Speed.lean": {
+          "files": 1,
+          "lines": 78,
+          "code_lines": 56,
+          "decls": 2,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Weil": {
+          "files": 59,
+          "lines": 34234,
+          "code_lines": 20644,
+          "decls": 1906,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Main.lean": {
+          "files": 1,
+          "lines": 23,
+          "code_lines": 7,
+          "decls": 5,
+          "status": "TOP_THEOREM_STATEMENTS"
+        },
+        "New/Appendix": {
+          "files": 9,
+          "lines": 4988,
+          "code_lines": 3328,
+          "decls": 264,
+          "status": "ISLAND_DISCRETE_SERIES"
+        },
+        "New/Congruences": {
+          "files": 53,
+          "lines": 34864,
+          "code_lines": 22283,
+          "decls": 1430,
+          "status": "ISLAND_GALOIS_SELMER_KISIN"
+        },
+        "New/Derivatives": {
+          "files": 23,
+          "lines": 12414,
+          "code_lines": 7669,
+          "decls": 695,
+          "status": "ISLAND_THETA_AND_FORMAL_GROUPS"
+        },
+        "New/Determinant": {
+          "files": 33,
+          "lines": 21740,
+          "code_lines": 13759,
+          "decls": 940,
+          "status": "ISLAND_SIEGEL_WEIL_EXCHANGE"
+        },
+        "New/Main.lean": {
+          "files": 1,
+          "lines": 66,
+          "code_lines": 32,
+          "decls": 2,
+          "status": "OTHER"
+        },
+        "New/OneLift": {
+          "files": 24,
+          "lines": 17347,
+          "code_lines": 10681,
+          "decls": 720,
+          "status": "ISLAND_HECKE_LVALUES"
+        },
+        "New/Reduction": {
+          "files": 17,
+          "lines": 6170,
+          "code_lines": 3527,
+          "decls": 448,
+          "status": "PARTIAL_NATIVE_AND_EMPIRICAL"
+        },
+        "New/Spanning": {
+          "files": 91,
+          "lines": 59342,
+          "code_lines": 39368,
+          "decls": 2790,
+          "status": "ISLAND_BESSEL_AND_SECOND_MOMENT"
+        },
+        "New/UpperBound": {
+          "files": 55,
+          "lines": 35373,
+          "code_lines": 21744,
+          "decls": 1839,
+          "status": "ISLAND_AUTOMORPHIC_SEESAW"
+        },
+        "Statements.lean": {
+          "files": 1,
+          "lines": 17,
+          "code_lines": 12,
+          "decls": 4,
+          "status": "TOP_THEOREM_STATEMENTS"
+        }
+      }
+    },
+    "grh-compact": {
+      "edition": "grh-compact",
+      "files": 794,
+      "total_lines": 113621,
+      "code_lines": 76149,
+      "declarations_approx": 9833,
+      "external_imports_count": 1,
+      "reachable_from_Main": 794,
+      "unreachable_from_Main_count": 0,
+      "unreachable_sample": [],
+      "import_dag_cycles": 0,
+      "max_import_depth": 55,
+      "top_fan_in_bottlenecks": [
+        {
+          "module": "Lib.General.LinearAlgebra.Base",
+          "fan_in": 11,
+          "lines": 156
+        },
+        {
+          "module": "Lib.Cohomology.Etale.TestRings",
+          "fan_in": 7,
+          "lines": 80
+        },
+        {
+          "module": "Lib.General.Analysis.OstrowskiTaussky",
+          "fan_in": 6,
+          "lines": 107
+        },
+        {
+          "module": "Lib.Adelic.Witt.FrameAction",
+          "fan_in": 6,
+          "lines": 191
+        },
+        {
+          "module": "Lib.General.LinearAlgebra.CommonEigenvectors",
+          "fan_in": 6,
+          "lines": 134
+        },
+        {
+          "module": "Lib.Shimura.IntegralModel.NeatLevel",
+          "fan_in": 6,
+          "lines": 339
+        },
+        {
+          "module": "Lib.General.Groups.ValuationPair",
+          "fan_in": 5,
+          "lines": 399
+        },
+        {
+          "module": "Lib.Adelic.Adeles.AdeleIdempotent",
+          "fan_in": 5,
+          "lines": 78
+        },
+        {
+          "module": "Lib.ClassField.Places.AdeleNorm",
+          "fan_in": 5,
+          "lines": 168
+        },
+        {
+          "module": "Lib.Adelic.CuspForms.Petersson",
+          "fan_in": 5,
+          "lines": 192
+        },
+        {
+          "module": "Lib.Weil.Unramified.SphericalHecke",
+          "fan_in": 5,
+          "lines": 259
+        },
+        {
+          "module": "Lib.CM.FormalGroup.FormalHeight",
+          "fan_in": 5,
+          "lines": 205
+        },
+        {
+          "module": "Lib.Adelic.Witt.SpaceOperations",
+          "fan_in": 5,
+          "lines": 228
+        },
+        {
+          "module": "Lib.General.LinearAlgebra.ExpSurjective",
+          "fan_in": 5,
+          "lines": 241
+        },
+        {
+          "module": "Lib.ClassField.Places.UnramifiedCharacters",
+          "fan_in": 5,
+          "lines": 137
+        }
+      ],
+      "hazard_hits": {
+        "sorry": {
+          "count": 0,
+          "sample": []
+        },
+        "admit": {
+          "count": 0,
+          "sample": []
+        },
+        "axiom": {
+          "count": 0,
+          "sample": []
+        },
+        "unsafe": {
+          "count": 0,
+          "sample": []
+        },
+        "native_decide": {
+          "count": 0,
+          "sample": []
+        },
+        "implemented_by": {
+          "count": 0,
+          "sample": []
+        },
+        "extern": {
+          "count": 0,
+          "sample": []
+        },
+        "partial_def": {
+          "count": 0,
+          "sample": []
+        }
+      },
+      "folder_stats": {
+        "Lib/Adelic": {
+          "files": 56,
+          "lines": 7227,
+          "code_lines": 4336,
+          "decls": 837,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Analytic": {
+          "files": 5,
+          "lines": 707,
+          "code_lines": 510,
+          "decls": 40,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/CM": {
+          "files": 11,
+          "lines": 1879,
+          "code_lines": 1249,
+          "decls": 147,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/ClassField": {
+          "files": 55,
+          "lines": 6768,
+          "code_lines": 4383,
+          "decls": 643,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Cohomology": {
+          "files": 45,
+          "lines": 7169,
+          "code_lines": 4687,
+          "decls": 716,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Cyclotomic": {
+          "files": 5,
+          "lines": 880,
+          "code_lines": 671,
+          "decls": 36,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/DiscreteSeries": {
+          "files": 50,
+          "lines": 6097,
+          "code_lines": 3982,
+          "decls": 565,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/GLn": {
+          "files": 16,
+          "lines": 1756,
+          "code_lines": 1102,
+          "decls": 159,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/GaloisRep": {
+          "files": 32,
+          "lines": 4353,
+          "code_lines": 3234,
+          "decls": 221,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/General": {
+          "files": 82,
+          "lines": 8464,
+          "code_lines": 5107,
+          "decls": 1054,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/LocalGL": {
+          "files": 23,
+          "lines": 3243,
+          "code_lines": 2265,
+          "decls": 233,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/PadicComparison": {
+          "files": 24,
+          "lines": 3541,
+          "code_lines": 2366,
+          "decls": 297,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/PadicHodge": {
+          "files": 37,
+          "lines": 5904,
+          "code_lines": 3792,
+          "decls": 636,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Shimura": {
+          "files": 52,
+          "lines": 8541,
+          "code_lines": 5972,
+          "decls": 652,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/SiegelWeil": {
+          "files": 13,
+          "lines": 2325,
+          "code_lines": 1700,
+          "decls": 138,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Lib/Weil": {
+          "files": 67,
+          "lines": 9569,
+          "code_lines": 5924,
+          "decls": 965,
+          "status": "ISLAND_MATHLIB_BACKGROUND"
+        },
+        "Main.lean": {
+          "files": 1,
+          "lines": 14,
+          "code_lines": 7,
+          "decls": 5,
+          "status": "TOP_THEOREM_STATEMENTS"
+        },
+        "New/Columns": {
+          "files": 7,
+          "lines": 1383,
+          "code_lines": 975,
+          "decls": 104,
+          "status": "OTHER"
+        },
+        "New/Core": {
+          "files": 2,
+          "lines": 112,
+          "code_lines": 63,
+          "decls": 10,
+          "status": "OTHER"
+        },
+        "New/Curve": {
+          "files": 12,
+          "lines": 1537,
+          "code_lines": 1106,
+          "decls": 85,
+          "status": "OTHER"
+        },
+        "New/Data": {
+          "files": 7,
+          "lines": 1240,
+          "code_lines": 694,
+          "decls": 222,
+          "status": "OTHER"
+        },
+        "New/DiscreteSeries": {
+          "files": 5,
+          "lines": 829,
+          "code_lines": 661,
+          "decls": 35,
+          "status": "OTHER"
+        },
+        "New/Endgame": {
+          "files": 4,
+          "lines": 484,
+          "code_lines": 299,
+          "decls": 29,
+          "status": "OTHER"
+        },
+        "New/Exchange": {
+          "files": 31,
+          "lines": 4289,
+          "code_lines": 3012,
+          "decls": 295,
+          "status": "OTHER"
+        },
+        "New/Filling": {
+          "files": 31,
+          "lines": 6528,
+          "code_lines": 4780,
+          "decls": 468,
+          "status": "OTHER"
+        },
+        "New/Forms": {
+          "files": 1,
+          "lines": 180,
+          "code_lines": 108,
+          "decls": 16,
+          "status": "OTHER"
+        },
+        "New/GaloisRep": {
+          "files": 1,
+          "lines": 60,
+          "code_lines": 45,
+          "decls": 2,
+          "status": "OTHER"
+        },
+        "New/Heights": {
+          "files": 2,
+          "lines": 228,
+          "code_lines": 137,
+          "decls": 17,
+          "status": "OTHER"
+        },
+        "New/Lift": {
+          "files": 8,
+          "lines": 1881,
+          "code_lines": 1342,
+          "decls": 135,
+          "status": "OTHER"
+        },
+        "New/Main.lean": {
+          "files": 1,
+          "lines": 205,
+          "code_lines": 64,
+          "decls": 5,
+          "status": "OTHER"
+        },
+        "New/Patching": {
+          "files": 2,
+          "lines": 424,
+          "code_lines": 334,
+          "decls": 10,
+          "status": "OTHER"
+        },
+        "New/RealPlace": {
+          "files": 18,
+          "lines": 3135,
+          "code_lines": 2328,
+          "decls": 218,
+          "status": "OTHER"
+        },
+        "New/Rows": {
+          "files": 19,
+          "lines": 3250,
+          "code_lines": 2252,
+          "decls": 211,
+          "status": "OTHER"
+        },
+        "New/Seesaw": {
+          "files": 21,
+          "lines": 3164,
+          "code_lines": 2102,
+          "decls": 302,
+          "status": "OTHER"
+        },
+        "New/Selmer": {
+          "files": 32,
+          "lines": 4136,
+          "code_lines": 3054,
+          "decls": 196,
+          "status": "OTHER"
+        },
+        "New/SiegelWeil": {
+          "files": 2,
+          "lines": 269,
+          "code_lines": 231,
+          "decls": 8,
+          "status": "OTHER"
+        },
+        "New/Trace": {
+          "files": 4,
+          "lines": 485,
+          "code_lines": 290,
+          "decls": 45,
+          "status": "OTHER"
+        },
+        "New/TwistedHecke": {
+          "files": 8,
+          "lines": 1312,
+          "code_lines": 948,
+          "decls": 71,
+          "status": "OTHER"
+        },
+        "New/Weil": {
+          "files": 1,
+          "lines": 36,
+          "code_lines": 25,
+          "decls": 1,
+          "status": "OTHER"
+        },
+        "Statements.lean": {
+          "files": 1,
+          "lines": 17,
+          "code_lines": 12,
+          "decls": 4,
+          "status": "TOP_THEOREM_STATEMENTS"
+        }
+      }
+    }
+  }
+}

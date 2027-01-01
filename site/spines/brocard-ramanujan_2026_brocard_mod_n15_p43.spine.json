@@ -1,0 +1,224 @@
+{
+  "schema": "mathlang-spine-v1",
+  "theorem_name": "brocard_mod_n15_p43",
+  "idea": "",
+  "statement": "eq(add(add(f15, succ(zero)), mul(succ(zero), succ(zero))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))))), add(add(mul(add(mul(add(mul(add(mul(add(mul(mul(add(mul(add(mul(add(mul(add(mul(succ(succ(zero)), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(zero))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(zero)))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))), succ(succ(zero))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))), succ(zero))))",
+  "spec_hash": "7fd18438560300033aaf15ee94af8862d4d2adcc96aff0c24858c92a3a9b7c21",
+  "theorem_hash": "e15160d809d6cc39f7dfbca99a7bac8b6c4b0651e844471f537ae9baf5fcd732",
+  "proof_hash": "253baf5da2111c438439b16ada03d0d214c78aa8940b20eb93667b98e8272c18",
+  "byte_size": 488,
+  "raw_bytes": 759,
+  "ops_bytes": 311,
+  "compression_pct": 35.7,
+  "direct_axioms": [],
+  "direct_deps": [
+    {
+      "name": "mod_close",
+      "hash": "7a45b474cfe0269a30020da2e7181e9e5813beeed756dc12066971970d9d4e31"
+    },
+    {
+      "name": "mc_n15_p43",
+      "hash": "7cf0ff4698c03fcff45cb47560b0a2932d7ffab92af221f8ab205e7d7129b4b7"
+    },
+    {
+      "name": "mf_p43_k15",
+      "hash": "a67a45443e4d42a45ae3903769495e400754be54b72737be50ad19ac310afcaf"
+    }
+  ],
+  "definitions": [
+    {
+      "name": "f15",
+      "idea": ""
+    }
+  ],
+  "metrics": {
+    "milestone_count": 2,
+    "idea_count": 0,
+    "max_depth": 1,
+    "max_unmilestoned_bytes": 303,
+    "max_unmilestoned_raw_bytes": 574,
+    "max_unmilestoned_ops": 172,
+    "readability_status": "REVIEWABLE",
+    "readability_reasons": []
+  },
+  "milestones": [
+    {
+      "kind": "have",
+      "name": "__h1",
+      "idea": "",
+      "statement": "eq(f15, add(mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))))), add(mul(add(mul(add(mul(add(mul(add(mul(mul(add(mul(add(mul(add(mul(add(mul(succ(succ(zero)), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(zero))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(zero)))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))), succ(succ(zero))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))",
+      "tactic": "exact",
+      "line": 259,
+      "depth": 0,
+      "byte_size": 4,
+      "raw_bytes": 4,
+      "op_count": 2,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "",
+          "idea": "",
+          "statement": "eq(f15, add(mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))))), add(mul(add(mul(add(mul(add(mul(add(mul(mul(add(mul(add(mul(add(mul(add(mul(succ(succ(zero)), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(zero))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(zero)))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))), succ(succ(zero))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))",
+          "tactic": "exact",
+          "line": 259,
+          "depth": 1,
+          "byte_size": 3,
+          "raw_bytes": 3,
+          "op_count": 1,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "have",
+      "name": "__h2",
+      "idea": "",
+      "statement": "eq(add(add(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))), succ(zero)), mul(succ(zero), succ(zero))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))))), succ(zero)))",
+      "tactic": "exact",
+      "line": 259,
+      "depth": 0,
+      "byte_size": 4,
+      "raw_bytes": 4,
+      "op_count": 2,
+      "children": [
+        {
+          "kind": "tactic",
+          "name": "",
+          "idea": "",
+          "statement": "eq(add(add(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))), succ(zero)), mul(succ(zero), succ(zero))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))))), succ(zero)))",
+          "tactic": "exact",
+          "line": 259,
+          "depth": 1,
+          "byte_size": 3,
+          "raw_bytes": 3,
+          "op_count": 1,
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "tactic",
+      "name": "mod_close",
+      "idea": "",
+      "statement": "eq(add(add(f15, succ(zero)), mul(succ(zero), succ(zero))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))))), add(add(mul(add(mul(add(mul(add(mul(add(mul(mul(add(mul(add(mul(add(mul(add(mul(succ(succ(zero)), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(zero))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(zero)))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))), succ(succ(zero))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))), succ(zero))))",
+      "tactic": "apply mod_close",
+      "line": 259,
+      "depth": 0,
+      "byte_size": 303,
+      "raw_bytes": 574,
+      "op_count": 172,
+      "children": []
+    }
+  ],
+  "step_gas_used": 17337,
+  "transitive_axioms": [
+    "100bafe7d84ad502c33b32c1b2c95a8fae293556d6270580ac872437fb305de5",
+    "2fc2c1b92c6a580723f508aec948375da679052001cee79f6f6bbb27e81fabf5",
+    "38c61d586f55e30dab4a9f33818141b6de7d86de4311febc1567c3c6c03ba798",
+    "3d35e3b782ea5f640d974d115d0a4d1a7bd04ddd0b56dd509fc0810360760bce",
+    "51a8025ef806477026d898075aca720290271732516a66cfee4d3b4330f253ce",
+    "64e1df2bb63ebedca4655688b81b1a0ece8047c3ffe81d51acb44fd45b1a04c4",
+    "6ce4ab3670063a0e99e976c0bf39fa5a7f2ed53b9ff8a2e000f3d912e8fde4f6",
+    "7b58180f64d3658f4341c2e975c7da8b5227b9cbefc9550762fcbc6ee1b21483",
+    "846e9a44228ed4ec8abc6ef1de5e5a6c5e5558f961e026c7a58feb6772e69894",
+    "84c5e56c2ccf6237ca98862b2a826c15ffe3e8d779db1628150c4eaf4fbe3661",
+    "8fa3bec67403b12b14e99ba2f477e5e0b6ab15868cb77ee32dc33254e4a747bd",
+    "984aa994999908b5883166d3014d1e5796c4e2baa41be32791db909d95108584",
+    "aa5b8dd43411f9b952cfda23e7cd65048aa354af21c05e8d3e9df142b557aca0",
+    "b43a707f4a43f2d5cff0f8c36c885889879ebd13e8f5007a3c1a6b5100858f99",
+    "dbb544d49fe9b3b6d64b5fec1b8b088015262c08ade606e9c01662fcdd113127",
+    "ea49256148dc31cda94c03f6e82f3714e1c1d99d45f3071f55bf7544aa4a0cb0",
+    "fc9c8f6539053be3a6c1a6da1d3631c098ecd29c32e8ee8127064e28ce495002"
+  ],
+  "trust_tier": "PARAMETRIC (RING)",
+  "unknown_axioms": [],
+  "review_state": "MACHINE_PROVED_UNREAD",
+  "demoted_from": "",
+  "mismatch_fields": [],
+  "reviewer": "",
+  "reviewed_at": "",
+  "review_note": "",
+  "source_file": "examples/brocard_ramanujan_2026.math",
+  "semantic_surface": {
+    "target_statement": "eq(add(add(f15, succ(zero)), mul(succ(zero), succ(zero))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))))), add(add(mul(add(mul(add(mul(add(mul(add(mul(mul(add(mul(add(mul(add(mul(add(mul(succ(succ(zero)), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(zero))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(zero)))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))), succ(succ(zero))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))), succ(zero))))",
+    "trust_tier": "PARAMETRIC (RING)",
+    "axioms": [],
+    "definitions": [
+      {
+        "name": "f15",
+        "idea": ""
+      }
+    ],
+    "statement_dependencies": [
+      {
+        "name": "mod_close",
+        "hash": "7a45b474cfe0269a30020da2e7181e9e5813beeed756dc12066971970d9d4e31"
+      },
+      {
+        "name": "mc_n15_p43",
+        "hash": "7cf0ff4698c03fcff45cb47560b0a2932d7ffab92af221f8ab205e7d7129b4b7"
+      },
+      {
+        "name": "mf_p43_k15",
+        "hash": "a67a45443e4d42a45ae3903769495e400754be54b72737be50ad19ac310afcaf"
+      }
+    ]
+  },
+  "proof_internals_summary": {
+    "total_kernel_steps": 17337,
+    "mpb_bytes": 488,
+    "raw_bytes": 759,
+    "compression_pct": 35.7,
+    "hidden_internal_deps": [
+      "mod_close",
+      "mc_n15_p43",
+      "mf_p43_k15"
+    ],
+    "internal_steps_collapsed": 17335,
+    "review_cone_reduction_pct": 100
+  },
+  "spine_chunks": [
+    {
+      "id": "__h1",
+      "kind": "have",
+      "name": "__h1",
+      "idea": "",
+      "statement": "eq(f15, add(mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))))), add(mul(add(mul(add(mul(add(mul(add(mul(mul(add(mul(add(mul(add(mul(add(mul(succ(succ(zero)), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(zero))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(zero)))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))), succ(succ(succ(succ(succ(succ(zero))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))), succ(succ(succ(succ(succ(succ(succ(zero)))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))), succ(zero)), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))), succ(succ(zero))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))), succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero)))))))))))))))))))))))))))))))))))))))))))",
+      "tactic": "exact",
+      "line": 259,
+      "byte_size": 4,
+      "raw_bytes": 4,
+      "kernel_step_count": 2,
+      "chunk_theorem_hash": "44863646f8e3819c06d91ef4a0766f170b52dfe2a24b479082310543739ab23a"
+    },
+    {
+      "id": "__h2",
+      "kind": "have",
+      "name": "__h2",
+      "idea": "",
+      "statement": "eq(add(add(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))), succ(zero)), mul(succ(zero), succ(zero))), mul(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(zero))))))))))))))))))))))))))))))))))))))))))), succ(zero)))",
+      "tactic": "exact",
+      "line": 259,
+      "byte_size": 4,
+      "raw_bytes": 4,
+      "kernel_step_count": 2,
+      "chunk_theorem_hash": "97dbf60da8facd5e2bb7cc8a2b0db00528cbbc2f0dd81a500b1029574c5754d4"
+    }
+  ],
+  "readability": {
+    "gate_pass": false,
+    "status": "OPAQUE",
+    "max_chunk_steps": 2,
+    "max_chunk_bytes": 4,
+    "missing_idea_count": 3,
+    "chunk_count": 2,
+    "max_dep_fanout": 3,
+    "review_cone_reduction_pct": 100,
+    "reasons": [
+      "missing top-level @idea explanation",
+      "one or more named step milestones lack an @idea explanation"
+    ]
+  },
+  "spine_hash": "e4ab5959de9ebfa1626faf4b3222edc54954acc2b7afe981bc8b268ce5e2f375",
+  "audit_grade": "MACHINE-PROVED (OPAQUE)"
+}

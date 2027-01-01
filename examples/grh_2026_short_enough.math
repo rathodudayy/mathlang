@@ -1,0 +1,203 @@
+import "examples/grh_2026_short_enough.mspec";
+
+proof examples.grh_2026_short_enough.eq_cong_succ (a: R) (b: R) [h: a = b] |- succ(a) = succ(b) := by {
+    calc { succ(a) = a + 1 by { rw r_succ_eq; }; = b + 1 by { rw h; }; = succ(b) by { rw <- r_succ_eq; }; };
+};
+
+proof examples.grh_2026_short_enough.r_add_succ (a: R) (b: R) |- a + succ(b) = succ(a + b) := by {
+    calc {
+        a + succ(b) = a + (b + 1) by { rw r_succ_eq; };
+                    = (a + b) + 1 by { rw <- r_add_assoc; };
+                    = succ(a + b) by { rw <- r_succ_eq; };
+    };
+};
+
+proof examples.grh_2026_short_enough.r_mul_succ (a: R) (b: R) |- a * succ(b) = a * b + a := by {
+    calc {
+        a * succ(b) = a * (b + 1) by { rw r_succ_eq; };
+                    = a * b + a * 1 by { rw r_mul_add_l; };
+                    = a * b + a by { rw r_mul_one; };
+    };
+};
+
+proof examples.grh_2026_short_enough.r_add_10 (a: R)
+    |- a + 10 = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) := by {
+    calc {
+        a + 10 = succ(a + 9) by { rw r_add_succ; };
+               = succ(succ(a + 8)) by { rw r_add_succ; };
+               = succ(succ(succ(a + 7))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(a + 6)))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(a + 5))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(a + 4)))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(a + 3))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(a + 2)))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 1))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a + 0)))))))))) by { rw r_add_succ; };
+               = succ(succ(succ(succ(succ(succ(succ(succ(succ(succ(a)))))))))) by { rw r_add_zero; };
+    };
+};
+
+proof examples.grh_2026_short_enough.span_short_gain_cancel
+    (mainA: R) (m: R) (rem: R) (gainSum: R) (errU: R) (x99: R) (b: R)
+    (logCB: R) (beta: R) (target: R) (s1: R) (s2: R) (f_a_lb4: R)
+    [hb: beta = mainA - m * rem + 2 * gainSum + errU]
+    [ht: target = x99 + (errU + beta)]
+    [hc: logCB + s1 = errU + b - gainSum]
+    [he: x99 + 4 * errU + 2 * b + s2 = f_a_lb4]
+    |- (2 * logCB + target) + (2 * s1 + s2) = mainA - m * rem + f_a_lb4 := by {
+    calc {
+        (2 * logCB + target) + (2 * s1 + s2)
+            = 2 * (logCB + s1) + (target + s2) by { ring; };
+            = 2 * (errU + b - gainSum) + (target + s2) by { rw hc; };
+            = 2 * (errU + b - gainSum) + ((x99 + (errU + beta)) + s2) by { rw ht; };
+            = 2 * (errU + b - gainSum) + ((x99 + (errU + (mainA - m * rem + 2 * gainSum + errU))) + s2) by { rw hb; };
+            = mainA - m * rem + (x99 + 4 * errU + 2 * b + s2) by { ring; };
+            = mainA - m * rem + f_a_lb4 by { rw he; };
+    };
+};
+
+proof examples.grh_2026_short_enough.log_inv_gain_factor_term
+    (g_l: R) (gain_l: R) (err_l: R) (log_l: R) (s: R)
+    [hg: gain_l - err_l = g_l + s]
+    |- (-g_l) * log_l + (1 - s) * log_l = (-gain_l + err_l + 1) * log_l := by {
+    calc {
+        (-g_l) * log_l + (1 - s) * log_l = (-(g_l + s) + 1) * log_l by { ring; };
+                                         = (-(gain_l - err_l) + 1) * log_l by { rw <- hg; };
+                                         = (-gain_l + err_l + 1) * log_l by { ring; };
+    };
+};
+
+proof examples.grh_2026_short_enough.finrank_source_half (dx: R) (dsrc: R) (s: R)
+    [h: dx + s = 2 * dsrc]
+    |- dx + s = 2 * dsrc := by { exact h; };
+
+proof examples.grh_2026_short_enough.index_le_two_mul_src (dx: R) (dsrc: R) (errU: R) (s: R)
+    [h: dx + s = 2 * dsrc]
+    |- dx * errU + s * errU = dsrc * (2 * errU) := by {
+    calc {
+        dx * errU + s * errU = (dx + s) * errU by { rw <- r_mul_add_r; };
+                             = (2 * dsrc) * errU by { rw h; };
+                             = dsrc * (2 * errU) by { ring; };
+    };
+};
+
+proof examples.grh_2026_short_enough.theorem_b_eps_cancel (b_sq: R)
+    |- 16 * b_sq - 2 * (8 * b_sq) = 0 := by { ring; };
+
+proof examples.grh_2026_short_enough.theorem_b_log_arg_slack (b_sq: R)
+    |- (2 * (1 + 2 * b_sq)) - b_sq = 2 + 3 * b_sq := by { ring; };
+
+proof examples.grh_2026_short_enough.theorem_b_span_share (b_sq: R)
+    |- (b_sq - 2) - 2 = b_sq - 4 := by { ring; };
+
+proof examples.grh_2026_short_enough.star_compact_error_sum
+    (d: R) (n: R) (mainA: R) (m: R) (rem: R) (L: R) (delta: R) (h: R) (s1: R) (s2: R)
+    [hdef: h = mainA - m * rem + L]
+    [hlong: d * (mainA - 3 * L) + s1 = d * h + (d - n) * (-h) + 2 * delta]
+    [hpos: n * (mainA + L) + s2 = d * (mainA + L)]
+    |- n * (m * rem) + (s1 + s2) = 4 * d * L + 2 * delta := by {
+    have h1: d * (mainA - 3 * L) + s1 = n * (mainA - m * rem + L) + 2 * delta := by {
+        calc {
+            d * (mainA - 3 * L) + s1 = d * h + (d - n) * (-h) + 2 * delta by { rw hlong; };
+                                     = n * h + 2 * delta by { ring; };
+                                     = n * (mainA - m * rem + L) + 2 * delta by { rw hdef; };
+        };
+    };
+    have hlhs: (d * (mainA - 3 * L) + s1) + (n * (mainA + L) + s2)
+        = (n * (mainA - m * rem + L) + 2 * delta) + d * (mainA + L) := by {
+        calc {
+            (d * (mainA - 3 * L) + s1) + (n * (mainA + L) + s2)
+                = (n * (mainA - m * rem + L) + 2 * delta) + (n * (mainA + L) + s2) by { rw h1; };
+                = (n * (mainA - m * rem + L) + 2 * delta) + d * (mainA + L) by { rw hpos; };
+        };
+    };
+    calc {
+        n * (m * rem) + (s1 + s2)
+            = ((d * (mainA - 3 * L) + s1) + (n * (mainA + L) + s2))
+              + (n * (m * rem) - n * (mainA + L) + 4 * d * L - d * (mainA + L)) by { ring; };
+            = ((n * (mainA - m * rem + L) + 2 * delta) + d * (mainA + L))
+              + (n * (m * rem) - n * (mainA + L) + 4 * d * L - d * (mainA + L)) by { rw hlhs; };
+            = 4 * d * L + 2 * delta by { ring; };
+    };
+};
+
+proof examples.grh_2026_short_enough.one_sided_thick_cancel (logB: R) (tops: R) (phi: R) (a: R) (m: R) (thick: R)
+    [ht: tops = thick * logB]
+    |- logB^2 * (tops * a * logB^3 * phi) = (m * a * thick) * (phi * logB^6) - (m - 1) * (a * thick * phi * logB^6) := by {
+    calc {
+        logB^2 * (tops * a * logB^3 * phi) = logB^2 * ((thick * logB) * a * logB^3 * phi) by { rw ht; };
+                                           = (m * a * thick) * (phi * logB^6) - (m - 1) * (a * thick * phi * logB^6) by { ring; };
+    };
+};
+
+proof examples.grh_2026_short_enough.grh_eps_51_upper (eps: R) (min_re: R) (s: R)
+    [he: 2 * min_re = 1 + 102 * eps]
+    [hm: min_re + s = 1]
+    |- 102 * eps + 2 * s = 1 := by {
+    have h2: 2 * (min_re + s) = 2 := by {
+        calc { 2 * (min_re + s) = 2 * 1 by { rw hm; }; = 2 by { ring; }; };
+    };
+    calc {
+        102 * eps + 2 * s = (1 + 102 * eps) + 2 * s - 1 by { ring; };
+                          = 2 * min_re + 2 * s - 1 by { rw <- he; };
+                          = 2 * (min_re + s) - 1 by { ring; };
+                          = 2 - 1 by { rw h2; };
+                          = 1 by { ring; };
+    };
+};
+
+proof examples.grh_2026_short_enough.grh_eps_51_beta_gap (eps: R) (min_re: R)
+    [he: 2 * min_re = 1 + 102 * eps]
+    |- 2 * min_re - (1 + 16 * eps) = 86 * eps := by {
+    calc {
+        2 * min_re - (1 + 16 * eps) = (1 + 102 * eps) - (1 + 16 * eps) by { rw he; };
+                                    = 86 * eps by { ring; };
+    };
+};
+
+proof examples.grh_2026_short_enough.log_level_min_upper_slack (m: R) (lb: R)
+    |- m * lb + 22 * (m - 1) * lb + (m - 1) * lb + 23 * lb = 24 * m * lb := by { ring; };
+
+proof examples.grh_2026_short_enough.log_N_upper_30 (m: R) (lb: R)
+    |- 24 * m * lb + 6 * m * lb = 30 * m * lb := by { ring; };
+
+proof examples.grh_2026_short_enough.a_div_x1_lower_exp (lx: R) (lx1: R) (lb: R) (s1: R) (s2: R)
+    [h1: lx1 = 1000 * lx + s1]
+    [h2: lb = lx1 + s2]
+    |- (lx + lb) - lx1 = lx + s2 := by {
+    calc {
+        (lx + lb) - lx1 = (lx + (lx1 + s2)) - lx1 by { rw h2; };
+                        = lx + s2 by { ring; };
+    };
+};
+
+proof examples.grh_2026_short_enough.a_div_x1_upper_exp (lx: R) (lx1: R) (lb: R) (s1: R)
+    [h1: lx1 = 1000 * lx + s1]
+    |- (lx + lb) - lx1 + 999 * lx + s1 = lb := by {
+    calc {
+        (lx + lb) - lx1 + 999 * lx + s1 = (lx + lb) - (1000 * lx + s1) + 999 * lx + s1 by { rw h1; };
+                                        = lb by { ring; };
+    };
+};
+
+proof examples.grh_2026_short_enough.log_M_div_omega_exp (lM: R) (l_inv_om: R) (lb: R) (sM: R) (so: R)
+    [hM: lM + sM = 22 * lb]
+    [ho: l_inv_om + so = lb]
+    |- (lM + l_inv_om) + (sM + so) = 23 * lb := by {
+    calc {
+        (lM + l_inv_om) + (sM + so) = (lM + sM) + (l_inv_om + so) by { ring; };
+                                    = 22 * lb + (l_inv_om + so) by { rw hM; };
+                                    = 22 * lb + lb by { rw ho; };
+                                    = 23 * lb by { ring; };
+    };
+};
+
+proof examples.grh_2026_short_enough.behrend_strict_convexity (a: R) (ap: R) (u: R) (v: R) (w: R)
+    [hc: (a + ap) * v = a * u + ap * w]
+    |- (a + ap) * (a * u^2 + ap * w^2) - ((a + ap) * v)^2 = a * ap * (u - w)^2 := by {
+    calc {
+        (a + ap) * (a * u^2 + ap * w^2) - ((a + ap) * v)^2
+            = (a + ap) * (a * u^2 + ap * w^2) - (a * u + ap * w)^2 by { rw hc; };
+            = a * ap * (u - w)^2 by { ring; };
+    };
+};
